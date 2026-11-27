@@ -28,7 +28,7 @@ baby_danger_signs_hint:
   - "fast breathing" # TODO(verify) replace with the full list from the official form
 
 # Words that can turn a statement around. Keep every word in quotes: YAML reads a bare `no`
-# as false. The verifier flags a quote that has one of these just before or after it.
+# as false. The verifier flags a quote that has one of these close before or after it.
 # TODO(verify) a Hindi speaker should review this list (spellings and missing words).
 negation_words:
   # Roman script
@@ -43,6 +43,13 @@ negation_words:
   - "none"
   - "without"
   - "never"
+  # TODO(verify) added in P1c; a Hindi speaker should review these six.
+  - "nahee"
+  - "nhin"
+  - "nai"
+  - "nahii"
+  - "bagair"
+  - "nil"
   # Devanagari
   - "नहीं"
   - "नही"
@@ -50,6 +57,10 @@ negation_words:
   - "ना"
   - "मत"
   - "बिना"
+
+# How many words before and after a quote are checked for a negation word.
+# A whole number, 1 or more. Wider catches more, and also raises more false flags.
+negation_window: 3
 
 # Fields where the model also says "present" or "absent", so code can cross-check the quote.
 # TODO(verify) whether this is the right set of fields.

@@ -99,11 +99,11 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     recap can never be such a run, so it is cleared. The 3-character minimum stays. Cost: a quote
     with one spelling slip by the model is now cleared.
 37. **Statuses.** `empty`, `verified_exact`, `cleared`. `verified_fuzzy` is removed.
-38. **Negation guard.** Up to 2 tokens before and 2 after every occurrence, overlaps included.
+38. **(Window size replaced in P1c) Negation guard.** Up to 2 tokens before and 2 after every occurrence, overlaps included.
     "Not part of the quote" is read as position: a token outside the matched span counts, even if
     the quote has the same word elsewhere. Punctuation is removed first, so a negation in the next
     sentence also warns. That is an accepted false flag. The warning is added once per field.
-39. **Polarity.** Checked only for `polarity_fields`, and only when `polarity` is set. "Contains a
+39. **("None does nothing" replaced in P1c) Polarity.** Checked only for `polarity_fields`, and only when `polarity` is set. "Contains a
     negation word" means a whole token of the quote.
 40. **Guard config fails loudly.** A missing `negation_words` or `polarity_fields` key, a
     non-text negation word, or an unknown polarity field raises an error.
@@ -119,7 +119,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     `test_quote_longer_than_recap_is_cleared`). The other P1 verifier tests now pass the fixture
     rules in, so they no longer read the real YAML.
 45. **Frontend types.** Item 27 still applies; `ExtractedField.polarity` is also missing there.
-46. **Open gaps (confirmed by a probe with the real rules).** Each passes with no warning:
+46. **(Partly closed in P1c, see item 52) Open gaps (confirmed by a probe with the real rules).** Each passes with no warning:
     - a decimal cut at the point: quote "temperature 98" against a spoken "98.6", because
       normalization splits "98.6" into the tokens "98" and "6";
     - a negation three or more words away ("bukhar bilkul bhi nahi");
@@ -130,3 +130,31 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     Possible fixes, not applied: keep digits joined by "." as one token (changes the specified
     normalization); flag a polarity field that has a value but no polarity (the spec says to do
     nothing).
+
+## P1c: remaining verifier gaps
+
+47. **Decimals (approved change to item 20).** A "." with a digit on both sides is kept, checked
+    after the Devanagari digits are converted. Every other "." becomes a space. So "98.6." is the
+    token "98.6", and "1.2.3" stays one token. A comma is not a decimal point.
+48. **Number check.** It compares whole numbers, decimals included, and also finds them inside a
+    token such as "2.5kg". "98" does not match "98.6", and "98.60" does not match "98.6", which
+    raises a flag. This refines item 24.
+49. **Missing polarity.** A `polarity_fields` field that keeps a value and has no `polarity` gets
+    `polarity_missing`. Empty and cleared fields get no warning.
+50. **Negation window.** `negation_window` in the rules, now 3. It must be a whole number of 1 or
+    more; missing, text, decimals, true/false, 0 and negatives raise an error, because 0 would
+    switch the guard off.
+51. **Spellings.** Added nahee, nhin, nai, nahii, bagair, nil. TODO(verify). No Devanagari form of
+    "bagair" was added, because only the listed words were requested.
+52. **Open gaps (confirmed by a probe with the real rules).** Each passes with no warning:
+    - a number cut where the decimal is not written as digit-dot-digit: "98 point 6",
+      "98. 6" or "2,5" (a quote ending at "98" or "2" still matches);
+    - a negation four or more words away;
+    - a word that is not in `negation_words`, for example Devanagari "बगैर";
+    - a wrong `value` beside a correct quote: on any field outside `polarity_fields`, or on a
+      polarity field when `polarity` agrees with the quote but the value text does not. The review
+      screen must show the value next to the quote.
+    How Wispr Flow types spoken decimals has not been tested.
+53. **P1b tests changed.** The "outside the window" test now uses four words, the overlapping
+    occurrences test has one more filler word, and the two `polarity=None` cases now expect
+    `polarity_missing`.

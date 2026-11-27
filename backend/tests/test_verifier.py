@@ -1,6 +1,6 @@
 import pytest
 
-from app.schemas import FIELD_KEYS, ExtractedField
+from app.schemas import FIELD_KEYS, ExtractedField, VerifiedExtraction
 from app.services.gaps import find_gaps
 from app.services.verifier import normalize, verify_extraction, verify_field
 
@@ -190,8 +190,8 @@ def test_negation_next_to_quote_warns_and_keeps_field(check, quote, raw) -> None
     assert result.warnings == [NEGATION]
 
 
-@pytest.mark.parametrize("raw", ["bukhar aaj subah nahi", "nahi aaj subah bukhar"])
-def test_negation_three_tokens_away_is_outside_the_window(check, raw) -> None:
+@pytest.mark.parametrize("raw", ["bukhar aaj subah se nahi", "nahi aaj subah se bukhar"])
+def test_negation_four_tokens_away_is_outside_the_window(check, raw) -> None:
     assert check("fever", "bukhar", raw).warnings == []
 
 
@@ -221,7 +221,7 @@ def test_quote_appearing_twice_once_next_to_negation_warns_once(check) -> None:
 
 
 def test_overlapping_occurrences_are_all_checked(check) -> None:
-    assert check("x", "ha ha", "ha ha ha ok ok nahi").warnings == []
+    assert check("x", "ha ha", "ha ha ha ok ok ok nahi").warnings == []
     assert check("x", "ha ha", "ha ha ha nahi").warnings == [NEGATION]
 
 
@@ -253,8 +253,8 @@ PRESENT = "polarity_present_with_negation"
         ("present", "खून नहीं बह रहा", [PRESENT]),
         ("absent", "bleeding nahi hai", []),
         ("present", "zyada bleeding hai", []),
-        (None, "zyada bleeding hai", []),
-        (None, "bleeding nahi hai", []),
+        (None, "zyada bleeding hai", ["polarity_missing"]),
+        (None, "bleeding nahi hai", ["polarity_missing"]),
     ],
 )
 def test_polarity_cross_check(check, polarity, quote, expected) -> None:
@@ -323,3 +323,120 @@ def test_cleared_optional_field_keeps_its_reason_and_raises_no_gap(make_extracti
     assert verified.referral_noted.reason == "quote_not_found"
     assert verified.model_dump()["referral_noted"]["reason"] == "quote_not_found"
     assert find_gaps(verified, 14, rules) == []
+
+
+# --- P1c: decimal numbers stay one token ---
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("98.6", "98.6"),
+        ("Temp 98.6.", "temp 98.6"),
+        ("वजन ९८.६।", "वजन 98.6"),
+        ("end. 5 din", "end 5 din"),
+        ("din 3. 4 baar", "din 3 4 baar"),
+        ("a.b 9..8 .5 7.", "a b 9 8 5 7"),
+        ("98,6 98-6", "98 6 98 6"),
+    ],
+)
+def test_normalize_keeps_only_a_dot_between_two_digits(text, expected) -> None:
+    assert normalize(text) == expected
+
+
+@pytest.mark.parametrize("quote", ["temperature 98", "6 hai"])
+def test_quote_cut_at_the_decimal_point_is_cleared(check, quote) -> None:
+    assert_cleared(check("x", quote, "baby ka temperature 98.6 hai"), "quote_not_found")
+
+
+def test_quote_without_decimal_in_recap_does_not_match_a_decimal_quote(check) -> None:
+    assert_cleared(check("x", "temperature 98.6", "temperature 98 hai"), "quote_not_found")
+
+
+@pytest.mark.parametrize(
+    ("quote", "raw"),
+    [
+        ("98.6", "98.6"),
+        ("98.6", "temperature 98.6."),
+        ("98.6.", "temperature 98.6 hai"),
+        ("तापमान ९८.६", "बच्चे का तापमान ९८.६ है"),
+        ("तापमान 98.6", "बच्चे का तापमान ९८.६ है"),
+    ],
+)
+def test_decimal_quote_matches(check, quote, raw) -> None:
+    result = check("98.6", quote, raw)
+    assert (result.status, result.warnings) == ("verified_exact", [])
+
+
+@pytest.mark.parametrize(
+    ("value", "quote"),
+    [("98.6", "temperature 98"), ("98", "temperature 98.6"), ("6", "temperature 98.6")],
+)
+def test_number_check_compares_whole_decimals(check, value, quote) -> None:
+    result = check(value, quote, quote)
+    assert result.warnings == ["number_not_in_quote"]
+
+
+def test_number_check_finds_a_decimal_stuck_to_a_unit(check) -> None:
+    assert check("2.5 kg", "vajan 2.5kg", "vajan 2.5kg hai").warnings == []
+
+
+# --- P1c: missing polarity ---
+
+
+@pytest.mark.parametrize("field_key", ["mother_bleeding", "baby_danger_signs"])
+def test_value_without_polarity_warns_on_a_polarity_field(check, field_key) -> None:
+    result = check("bleeding present", "bleeding nahi hai", "bleeding nahi hai", field_key=field_key)
+    assert (result.status, result.warnings) == ("verified_exact", ["polarity_missing"])
+    gaps = find_gaps(VerifiedExtraction(**{field_key: result}), 14, {})
+    assert [(g.field_key, g.kind) for g in gaps] == [(field_key, "needs_check")]
+
+
+@pytest.mark.parametrize(
+    ("value", "quote"), [(None, None), ("x", None), ("x", "never said this")]
+)
+def test_empty_or_cleared_polarity_field_does_not_warn(check, value, quote) -> None:
+    result = check(value, quote, "bleeding nahi hai", field_key="mother_bleeding")
+    assert result.value is None
+    assert result.warnings == []
+
+
+def test_non_polarity_field_without_polarity_does_not_warn(check) -> None:
+    assert check("x", "naal sookhi", "naal sookhi", field_key="cord").warnings == []
+
+
+# --- P1c: the negation window is a setting ---
+
+
+@pytest.mark.parametrize(("window", "expected"), [(3, [NEGATION]), (2, [])])
+def test_negation_window_comes_from_rules(check, rules, window, expected) -> None:
+    rules["negation_window"] = window
+    result = check("fever", "bachche ko bukhar", "bachche ko bukhar bilkul bhi nahi hai")
+    assert result.warnings == expected
+
+
+def test_negation_window_also_applies_before_the_quote(check, rules) -> None:
+    raw = "nahi bilkul bhi bukhar"
+    assert check("x", "bukhar", raw).warnings == [NEGATION]
+    rules["negation_window"] = 2
+    assert check("x", "bukhar", raw).warnings == []
+
+
+def test_missing_negation_window_raises(check, rules) -> None:
+    del rules["negation_window"]
+    with pytest.raises(KeyError, match="negation_window"):
+        check("x", "naal sookhi", "naal sookhi")
+
+
+@pytest.mark.parametrize("window", ["3", 2.5, 3.0, None, True, 0, -1])
+def test_bad_negation_window_raises(check, rules, window) -> None:
+    rules["negation_window"] = window
+    with pytest.raises(ValueError, match="negation_window"):
+        check("x", "naal sookhi", "naal sookhi")
+
+
+# --- P1c: more spellings of "no" ---
+
+
+def test_quote_next_to_nai_warns(check) -> None:
+    assert check("fever", "bachche ko bukhar", "bachche ko bukhar nai hai").warnings == [NEGATION]

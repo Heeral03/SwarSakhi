@@ -19,19 +19,26 @@ from app.schemas import (
 from app.services.rules import Rules, load_rules
 
 MIN_QUOTE_CHARS = 3
-NEGATION_WINDOW = 2  # tokens checked on each side of a matched quote
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
+def _is_decimal_point(text: str, i: int) -> bool:
+    return text[i] == "." and 0 < i < len(text) - 1 and text[i - 1].isdecimal() and text[i + 1].isdecimal()
 
 
 def normalize(text: str) -> str:
     """NFKC, lowercase, ASCII digits; keep only letters, marks and numbers, single-spaced.
 
+    A "." between two digits is also kept, so "98.6" stays one token.
     Marks (category M) are kept on purpose: Devanagari vowel signs are marks.
     Do not replace this with a `\\w` regex, which drops them.
     """
     text = unicodedata.normalize("NFKC", text).lower().translate(_DEVANAGARI_DIGITS)
-    kept = (char if unicodedata.category(char)[0] in "LMN" else " " for char in text)
+    kept = (
+        char if unicodedata.category(char)[0] in "LMN" or _is_decimal_point(text, i) else " "
+        for i, char in enumerate(text)
+    )
     return " ".join("".join(kept).split())
 
 
@@ -41,6 +48,16 @@ def _negation_words(rules: Rules) -> set[str]:
     if not all(isinstance(word, str) for word in words):
         raise ValueError("negation_words must all be text; quote words like \"no\" in the YAML")
     return {normalize(word) for word in words}
+
+
+def _negation_window(rules: Rules) -> int:
+    if "negation_window" not in rules:
+        raise KeyError("negation_window is missing from the rules")
+    window = rules["negation_window"]
+    # type() rather than isinstance(): True is an int. Below 1 would switch the guard off.
+    if type(window) is not int or window < 1:
+        raise ValueError(f"negation_window must be a whole number of 1 or more, got {window!r}")
+    return window
 
 
 def _polarity_fields(rules: Rules) -> set[str]:
@@ -61,7 +78,8 @@ def _cleared(reason: ClearReason) -> VerifiedField:
 
 
 def _numbers(normalized: str) -> set[str]:
-    return set(re.findall(r"\d+", normalized))
+    """Whole numbers, decimals included. Found inside tokens too, as in "2.5kg"."""
+    return set(re.findall(r"\d+(?:\.\d+)*", normalized))
 
 
 def verify_field(
@@ -84,6 +102,7 @@ def verify_field(
     """
     rules = load_rules() if rules is None else rules
     negations = _negation_words(rules)
+    window = _negation_window(rules)
     polarity_fields = _polarity_fields(rules)
 
     if field.value is None or not field.value.strip():
@@ -110,14 +129,16 @@ def verify_field(
     neighbours = set()
     for start in starts:
         end = start + len(quote_tokens)
-        neighbours.update(recap_tokens[max(0, start - NEGATION_WINDOW) : start])
-        neighbours.update(recap_tokens[end : end + NEGATION_WINDOW])
+        neighbours.update(recap_tokens[max(0, start - window) : start])
+        neighbours.update(recap_tokens[end : end + window])
     if neighbours & negations:
         warnings.append("negation_next_to_quote")
 
-    if field_key in polarity_fields and field.polarity is not None:
+    if field_key in polarity_fields:
         quote_is_negated = bool(negations.intersection(quote_tokens))
-        if field.polarity == "absent" and not quote_is_negated:
+        if field.polarity is None:
+            warnings.append("polarity_missing")
+        elif field.polarity == "absent" and not quote_is_negated:
             warnings.append("polarity_absent_without_negation")
         elif field.polarity == "present" and quote_is_negated:
             warnings.append("polarity_present_with_negation")
