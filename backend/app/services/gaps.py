@@ -10,7 +10,7 @@ def find_gaps(verified: VerifiedExtraction, visit_day: int) -> list[Gap]:
     `required_by_visit_day` for the given visit_day).
 
     Args:
-        verified: Output of verifier.verify.
+        verified: Output of verifier.verify_extraction.
         visit_day: The HBNC visit day, used to pick the extra required fields.
 
     Returns:

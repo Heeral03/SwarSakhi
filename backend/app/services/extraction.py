@@ -14,6 +14,6 @@ def extract_hbnc(raw_text: str, visit_day: int) -> HBNCExtraction:
         visit_day: The HBNC visit day (for example 3 or 7). Used only for the prompt.
 
     Returns:
-        The unverified extraction. Pass it through verifier.verify before use.
+        The unverified extraction. Pass it through verifier.verify_extraction before use.
     """
     raise NotImplementedError("implement in build phase")

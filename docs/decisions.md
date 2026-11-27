@@ -39,3 +39,29 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     plain date arithmetic with no `today`, so it does not check this.
 19. **Rules loading.** `services/rules.py` (new file) loads `rules/hbnc.yaml` once and caches it.
     Passing `rules={}` is respected; only `None` loads the file.
+
+## P1: verifier
+
+20. **Normalization.** Unicode NFKC, lowercase, Devanagari digits to ASCII, then every character
+    outside Unicode categories `L`, `M` and `N` becomes a space, and spaces are collapsed. `\w` is
+    not used because it drops Devanagari vowel signs. This also turns zero-width joiners into spaces.
+21. **Minimum quote.** A normalized quote under 3 characters is cleared (`quote_too_short`).
+22. **Fuzzy match.** Exact substring first. Fuzzy only for normalized quotes of at least 12
+    characters, with `rapidfuzz.fuzz.partial_ratio` of 90 or more.
+23. **Fuzzy length guard (added).** No fuzzy match when the quote is longer than the recap.
+    `partial_ratio` would then score 100 for a quote that adds words around the whole recap.
+24. **Number check.** Each digit sequence in the value must be a whole digit sequence in the
+    normalized quote ("9" does not match "98"). If not, the value is kept with the warning
+    `number_not_in_quote`, because spoken numbers may be written in words.
+25. **Statuses.** `empty`, `verified_exact`, `verified_fuzzy`, and `cleared` (with `reason`).
+    A blank string counts as no value or no quote.
+26. **Known limits (confirmed by a probe, open).** Each of these passes verification with no warning:
+    - fuzzy: a long quote that drops "nahi" (also "नहीं") from the recap, which flips the meaning;
+    - fuzzy: a long quote with one digit changed (99.6 against a spoken 98.6). The number check
+      compares the value with the quote, not with the recap, so it does not catch this;
+    - exact: a quote cut off mid-word, or cut just before "nahi", because it is still a substring.
+    Possible fix, not applied because it changes the specified rule: for fuzzy matches, require the
+    digits and negation words to be the same as in the matched part of the recap, and flag any
+    quote that is followed or preceded by a negation word in the recap.
+27. **Frontend types.** `frontend/src/lib/types.ts` still has the old `VerifiedField` and `Gap`
+    shapes, because P1 excludes frontend changes. Update it before the review screen is built.

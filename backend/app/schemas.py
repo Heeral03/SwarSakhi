@@ -36,12 +36,18 @@ class HBNCExtraction(BaseModel):
 FIELD_KEYS: tuple[str, ...] = tuple(HBNCExtraction.model_fields.keys())
 
 
+VerifyStatus = Literal["empty", "verified_exact", "verified_fuzzy", "cleared"]
+ClearReason = Literal["no_quote", "quote_too_short", "quote_not_found"]
+
+
 class VerifiedField(BaseModel):
-    """A field after the verifier ran. `verified` is False when the quote was not found in the recap."""
+    """A field after the verifier ran. A cleared field has no value or quote, only a reason."""
 
     value: Optional[str] = None
     quote: Optional[str] = None
-    verified: bool = False
+    status: VerifyStatus = "empty"
+    reason: Optional[ClearReason] = None
+    warnings: list[str] = Field(default_factory=list)
 
 
 class VerifiedExtraction(BaseModel):

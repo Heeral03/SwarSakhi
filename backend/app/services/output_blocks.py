@@ -9,7 +9,7 @@ def build_blocks(verified: VerifiedExtraction) -> list[Block]:
     Only verified values are written. Empty fields are left out, not invented.
 
     Args:
-        verified: Output of verifier.verify, after the ASHA has fixed her flags.
+        verified: Output of verifier.verify_extraction, after the ASHA has fixed her flags.
 
     Returns:
         One Block per configured copy block, in order.
