@@ -36,5 +36,5 @@ with the expected extraction and expected gaps.
 
 - Use fictional content only. No real patient data.
 - Expected values must appear in `text` (verifier rule). Do not expect a value the text does not contain.
-- Every key in `expected` is one of the 15 keys in `HBNCExtraction`.
+- Every key in `expected` is one of the 12 keys in `HBNCExtraction`.
 - Add a case with a missing required field so the gap rule is tested.

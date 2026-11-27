@@ -79,3 +79,14 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     required raises no gap; its `reason` stays on the `VerifiedField` for the review screen.
 32. **Rules typos.** A field key in the rules file that is not in the schema raises an error
     instead of being skipped. Missing `required_fields` or `required_by_visit_day` means none.
+
+## LLM model
+
+33. **Model.** `openai/gpt-oss-120b` on Groq, checked 27 Nov 2026. It is not on the Groq
+    deprecation page and supports strict JSON schema output, which fits the fixed form. Limits seen
+    on this account: 1,000 requests per day and 8,000 tokens per minute (the Groq docs also list
+    30 requests per minute and 200,000 tokens per day). `openai/gpt-oss-20b` is the lighter
+    fallback. Hinglish extraction accuracy is not yet measured; use the eval set to compare.
+    Strict mode requires every field in `required` and `additionalProperties: false`.
+34. **One env file.** The real file is `.env` in the folder above the repo; `asha-voice/.env`
+    is a git-ignored symlink to it.
