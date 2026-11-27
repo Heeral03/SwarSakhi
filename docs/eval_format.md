@@ -30,7 +30,7 @@ with the expected extraction and expected gaps.
 | `visit_day` | int | HBNC visit day (1, 3, 7, ...) |
 | `text` | string | The recap exactly as dictated (Hinglish, Wispr output) |
 | `expected` | object | Each field key from `HBNCExtraction` mapped to the expected value, or `null` when the recap does not say it |
-| `expected_gaps` | list of strings | Field keys the gap rules should flag for this visit day |
+| `expected_gaps` | list of strings | Field keys the gap rules should flag for this visit day (either gap kind) |
 
 ## Rules for writing cases
 

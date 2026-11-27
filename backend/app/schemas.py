@@ -67,11 +67,15 @@ class VerifiedExtraction(BaseModel):
     referral_noted: VerifiedField = Field(default_factory=VerifiedField)
 
 
+GapKind = Literal["missing", "needs_check"]
+
+
 class Gap(BaseModel):
-    """A required field that is missing or unverified. The app flags it; it never fills it."""
+    """A field the ASHA should look at. The app flags it; it never fills it."""
 
     field_key: str
-    reason: str
+    kind: GapKind
+    message_key: str  # i18n key, for example "gap.missing"
 
 
 class Block(BaseModel):

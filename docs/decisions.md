@@ -65,3 +65,17 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     quote that is followed or preceded by a negation word in the recap.
 27. **Frontend types.** `frontend/src/lib/types.ts` still has the old `VerifiedField` and `Gap`
     shapes, because P1 excludes frontend changes. Update it before the review screen is built.
+
+## P1: gap rules
+
+28. **One gap per field.** `missing` when a required field has no value, otherwise `needs_check`
+    when it has the `number_not_in_quote` warning. `message_key` is `gap.<kind>`. The i18n
+    strings are not added yet (no frontend changes in P1).
+29. **Order.** `required_fields`, then `required_by_visit_day` keys, in rules-file order. Warned
+    fields that the rules do not list follow in form-schema order.
+30. **Warnings do not depend on rules.** `needs_check` applies to any warned field. So empty rules
+    give no `missing` gaps, but a warning is still flagged. A check is never hidden by config.
+31. **Cleared fields.** A cleared required field is `missing`. A cleared field that is not
+    required raises no gap; its `reason` stays on the `VerifiedField` for the review screen.
+32. **Rules typos.** A field key in the rules file that is not in the schema raises an error
+    instead of being skipped. Missing `required_fields` or `required_by_visit_day` means none.
