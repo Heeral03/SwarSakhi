@@ -1,0 +1,52 @@
+# HBNC rules. Configuration, not code.
+# Every uncertain item is marked TODO(verify). Do not invent medical content here.
+
+# Visit days counted from the day-offset base. Home delivery adds day 1.
+visit_days:
+  institutional: [3, 7, 14, 21, 28, 42]
+  home: [1, 3, 7, 14, 21, 28, 42]
+
+# Due date = birth_date + (visit_day + day_offset).
+day_offset: 0 # TODO(verify) whether days count from birth or from discharge
+
+# Fields the app must flag when missing, for every visit.
+required_fields:
+  - feeding
+  - cord
+  - baby_temperature
+  - baby_danger_signs
+  - mother_bleeding
+
+# Extra required fields on specific visit days.
+required_by_visit_day:
+  baby_weight: [3, 7, 42] # TODO(verify) against the official home visit form
+
+# Baby danger signs hint, shown to the ASHA as examples. Partial list.
+baby_danger_signs_hint:
+  - "not able to feed" # TODO(verify) replace with the full list from the official form
+  - "convulsion" # TODO(verify) replace with the full list from the official form
+  - "fast breathing" # TODO(verify) replace with the full list from the official form
+
+# Copy blocks in the order of the government form.
+# TODO(verify) the whole order and the block labels against the official form.
+copy_blocks:
+  - label: "Baby examination" # TODO(verify)
+    fields:
+      - baby_weight
+      - baby_temperature
+      - cord
+      - eyes
+      - activity
+      - baby_danger_signs
+  - label: "Feeding" # TODO(verify)
+    fields:
+      - feeding
+  - label: "Mother" # TODO(verify)
+    fields:
+      - mother_bleeding
+      - mother_temperature
+      - mother_general
+  - label: "Visit" # TODO(verify)
+    fields:
+      - advice_given
+      - referral_noted

@@ -1,0 +1,82 @@
+# CLAUDE.md: ASHA Voice
+
+## Product summary
+
+Voice-first HBNC (newborn home visit) record for ASHA workers in India. The ASHA dictates a
+30 to 60 second Hinglish recap with Wispr Flow. Wispr types it into one big text box. The app
+never records audio and never calls a speech API. The app extracts fields with quotes, verifies
+the quotes, flags missing required fields, and produces copy blocks for the government form.
+Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
+
+## Stack (decided, do not change)
+
+- Backend: Python 3.11+, FastAPI, Pydantic v2, SQLModel (SQLite), PyYAML, rapidfuzz, httpx, pytest.
+  Extra: pydantic-settings (config), uvicorn (server). LLM via OpenAI-compatible endpoint (Groq default).
+- Frontend: React, TypeScript, Vite, Tailwind CSS v3, React Router, lucide-react. Mobile-first. No PWA yet.
+- Secrets: `.env` only. Never print or commit keys.
+
+## Folder map
+
+```
+backend/app/          main.py config.py db.py models.py schemas.py
+backend/app/routers/ households.py visits.py followups.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py
+backend/app/prompts/  hbnc_extraction.md
+backend/app/rules/    hbnc.yaml           (config: visit days, required fields, copy blocks)
+backend/data/         mock_recaps.json    (eval cases, mock only)
+backend/scripts/      seed.py
+backend/tests/        test_*.py
+backend/eval/         run_eval.py
+frontend/src/pages/     Home Recap Review Output Week
+frontend/src/components/ Button PageHeader StatusPill FieldCard CopyBlock
+frontend/src/lib/       api.ts types.ts i18n.ts
+frontend/src/styles/    index.css
+docs/                   product.md architecture.md decisions.md eval_format.md
+```
+
+## Commands
+
+- `make install`: create `backend/.venv`, install backend deps, install frontend deps.
+- `make backend`: run the API on http://localhost:8000.
+- `make frontend`: run the Vite dev server on http://localhost:5173.
+- `make test`: run pytest in `backend/`.
+- `make seed`: seed 8 fictional households (skipped if any exist).
+
+## Safety rules (never break these)
+
+- No medical advice, no diagnosis, no risk score, no inference. Record and flag only.
+- Never fill a field the ASHA did not say. Every value needs a `quote` from her recap.
+- The verifier clears any field whose quote is not in the recap.
+- Gap rules flag; they never fill.
+- The ASHA confirms before anything is saved.
+- Keep the audit log: raw text, every edit, every flag.
+- Mock data only. No real patient data in code, tests, seeds or docs.
+- Do not claim integration with any government system. Output is copy-paste blocks.
+- Dates come from plain code (scheduling.py), never from the LLM.
+
+## Design rules
+
+- Colours: background `#FFFFFF`; card surface `#F8FAFC` with 1px border `#E5E7EB`; text `#111111`;
+  secondary text `#4B5563`; primary blue `#1D4ED8` (hover `#1E40AF`) for the main button, links and
+  "confirmed"; orange `#EA580C` (light `#FFF7ED`) only for flags and missing info.
+  Orange text uses `#9A3412` for WCAG AA (see `docs/decisions.md` item 7).
+- No green, no red. Palette: black, white, grey, blue, orange only.
+- Font: system-ui, Noto Sans, Noto Sans Devanagari. Base 18px, line height 1.5, headings 24 to 28px.
+- Tap targets at least 48px high. One main action per screen, full width at the bottom on mobile.
+- Content max width 480px, centred. Radius 12px. No heavy shadows.
+- No modals, no tables, no icon-only buttons. Every button has a text label. Icons are small and support the text.
+- Dictation box at least 40% of screen height. Placeholder: "Hold the Wispr key and speak. / Wispr dabakar boliye."
+- Transitions 150ms at most. Respect `prefers-reduced-motion`.
+- Colour contrast meets WCAG AA.
+
+## TODO(verify) convention
+
+Anything uncertain in medical content, form order, or rules is marked `TODO(verify)` in the file
+where it lives (currently `backend/app/rules/hbnc.yaml`). Do not remove a marker until the item is
+checked against the official home visit form. Do not invent medical content to fill a gap.
+
+## Working agreements
+
+- Setup is done. Build features only when asked, one step at a time.
+- Record new choices in `docs/decisions.md`.
+- Commit messages end with the attribution line given by the harness.

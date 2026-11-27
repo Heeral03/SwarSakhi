@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #FFFFFF;
+    color: #111111;
+  }
+
+  body {
+    @apply bg-bg text-ink font-sans text-base leading-normal antialiased;
+  }
+
+  h1 {
+    @apply text-heading-lg font-semibold;
+  }
+
+  h2 {
+    @apply text-heading-md font-semibold;
+  }
+
+  a {
+    @apply text-primary underline-offset-2 hover:underline;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+}
+
+/* Keep transitions at or under 150ms, and drop them for users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

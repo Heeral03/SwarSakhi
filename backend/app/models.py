@@ -1,0 +1,65 @@
+"""SQLModel tables. Status fields are plain strings; allowed values are listed in each docstring."""
+
+from datetime import date, datetime, timezone
+from typing import Optional
+
+from sqlmodel import Field, SQLModel
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Household(SQLModel, table=True):
+    """One mother and baby. Fictional data only in version 1."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    mother_name: str
+    baby_name: str
+    village: str
+    delivery_type: str  # "institutional" | "home"
+    birth_date: date
+
+
+class Visit(SQLModel, table=True):
+    """One HBNC visit. visit_day is the day count from the rules file (1, 3, 7, ...)."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    household_id: int = Field(foreign_key="household.id", index=True)
+    visit_day: int
+    status: str = "draft"  # "draft" | "saved"
+    raw_text: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+    saved_at: Optional[datetime] = None
+
+
+class VisitField(SQLModel, table=True):
+    """One form field on a visit, with the quote it was copied from."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    visit_id: int = Field(foreign_key="visit.id", index=True)
+    field_key: str
+    value: Optional[str] = None
+    quote: Optional[str] = None
+    status: str = "missing"  # "confirmed" | "flagged" | "missing" | "edited"
+
+
+class FollowUp(SQLModel, table=True):
+    """A next step for the household, such as the next visit date."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    household_id: int = Field(foreign_key="household.id", index=True)
+    due_date: date
+    kind: str  # e.g. "next_visit" | "referral"
+    note: str = ""
+    done: bool = False
+
+
+class AuditLog(SQLModel, table=True):
+    """Append-only record of raw text, edits and flags. payload_json holds a JSON string."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    visit_id: Optional[int] = Field(default=None, foreign_key="visit.id", index=True)
+    event: str
+    payload_json: str = "{}"
+    created_at: datetime = Field(default_factory=utcnow)
