@@ -20,7 +20,7 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 ```
 backend/app/          main.py config.py db.py models.py schemas.py
 backend/app/routers/ households.py visits.py followups.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: visit days, required fields, copy blocks)
 backend/data/         mock_recaps.json    (eval cases, mock only)
@@ -72,7 +72,7 @@ docs/                   product.md architecture.md decisions.md eval_format.md
 ## TODO(verify) convention
 
 Anything uncertain in medical content, form order, or rules is marked `TODO(verify)` in the file
-where it lives (currently `backend/app/rules/hbnc.yaml`). Do not remove a marker until the item is
+where it lives (currently `backend/app/rules/hbnc.yaml` and `backend/app/services/scheduling.py`). Do not remove a marker until the item is
 checked against the official home visit form. Do not invent medical content to fill a gap.
 
 ## Working agreements

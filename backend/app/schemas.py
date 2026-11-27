@@ -1,6 +1,7 @@
-"""Pydantic schemas for LLM output, verified output, gaps and copy blocks."""
+"""Pydantic schemas for LLM output, verified output, gaps, visit states and copy blocks."""
 
-from typing import Optional
+from datetime import date
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -73,6 +74,17 @@ class Block(BaseModel):
     label: str
     field_keys: list[str]
     lines: list[str] = Field(default_factory=list)
+
+
+VisitState = Literal["done", "due_today", "overdue", "upcoming"]
+
+
+class VisitStatus(BaseModel):
+    """One scheduled HBNC visit, computed by plain code."""
+
+    visit_day: int
+    due_date: date
+    state: VisitState
 
 
 class HealthResponse(BaseModel):
