@@ -10,7 +10,7 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 
 ## Stack (decided, do not change)
 
-- Backend: Python 3.11+, FastAPI, Pydantic v2, SQLModel (SQLite), PyYAML, rapidfuzz, httpx, pytest.
+- Backend: Python 3.11+, FastAPI, Pydantic v2, SQLModel (SQLite), PyYAML, httpx, pytest.
   Extra: pydantic-settings (config), uvicorn (server). LLM via OpenAI-compatible endpoint (Groq default).
 - Frontend: React, TypeScript, Vite, Tailwind CSS v3, React Router, lucide-react. Mobile-first. No PWA yet.
 - Secrets: `.env` only. Never print or commit keys.
@@ -46,7 +46,9 @@ docs/                   product.md architecture.md decisions.md eval_format.md
 
 - No medical advice, no diagnosis, no risk score, no inference. Record and flag only.
 - Never fill a field the ASHA did not say. Every value needs a `quote` from her recap.
-- The verifier clears any field whose quote is not in the recap.
+- The verifier clears any field whose quote is not in the recap, word for word. No fuzzy matching.
+- Fail closed: when the verifier is unsure, it clears or flags the field. A wrong flag costs one tap;
+  a wrong accepted fact becomes a wrong health record.
 - Gap rules flag; they never fill.
 - The ASHA confirms before anything is saved.
 - Keep the audit log: raw text, every edit, every flag.
@@ -68,6 +70,12 @@ docs/                   product.md architecture.md decisions.md eval_format.md
 - Dictation box at least 40% of screen height. Placeholder: "Hold the Wispr key and speak. / Wispr dabakar boliye."
 - Transitions 150ms at most. Respect `prefers-reduced-motion`.
 - Colour contrast meets WCAG AA.
+
+## UI rules
+
+- The review screen must show each value next to its quote.
+- A cleared field shows why it was cleared.
+- A field with a warning is shown in orange and asks the ASHA to check it.
 
 ## TODO(verify) convention
 

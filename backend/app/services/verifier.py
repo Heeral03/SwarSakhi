@@ -1,12 +1,12 @@
 """Code verifier: checks that each quote the LLM returned is really in the recap.
 
-A field that cannot be verified is cleared (value and quote set to None). Nothing is invented.
+It fails closed. A quote that cannot be matched word for word is cleared (value and quote set
+to None). A match that may not mean what it seems to is kept and given a warning, which the
+gap rules turn into a "needs_check" flag. Nothing is invented.
 """
 
 import re
 import unicodedata
-
-from rapidfuzz import fuzz
 
 from app.schemas import (
     FIELD_KEYS,
@@ -16,10 +16,10 @@ from app.schemas import (
     VerifiedExtraction,
     VerifiedField,
 )
+from app.services.rules import Rules, load_rules
 
 MIN_QUOTE_CHARS = 3
-MIN_FUZZY_CHARS = 12
-FUZZY_THRESHOLD = 90
+NEGATION_WINDOW = 2  # tokens checked on each side of a matched quote
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
@@ -35,6 +35,27 @@ def normalize(text: str) -> str:
     return " ".join("".join(kept).split())
 
 
+def _negation_words(rules: Rules) -> set[str]:
+    # A missing key raises KeyError: a config mistake must not switch the guard off.
+    words = rules["negation_words"]
+    if not all(isinstance(word, str) for word in words):
+        raise ValueError("negation_words must all be text; quote words like \"no\" in the YAML")
+    return {normalize(word) for word in words}
+
+
+def _polarity_fields(rules: Rules) -> set[str]:
+    fields = set(rules["polarity_fields"])
+    if unknown := fields - set(FIELD_KEYS):
+        raise ValueError(f"unknown polarity_fields: {sorted(unknown)}")
+    return fields
+
+
+def _find_runs(needle: list[str], haystack: list[str]) -> list[int]:
+    """Every start index where `needle` is a contiguous run of tokens in `haystack`."""
+    size = len(needle)
+    return [i for i in range(len(haystack) - size + 1) if haystack[i : i + size] == needle]
+
+
 def _cleared(reason: ClearReason) -> VerifiedField:
     return VerifiedField(status="cleared", reason=reason)
 
@@ -43,11 +64,28 @@ def _numbers(normalized: str) -> set[str]:
     return set(re.findall(r"\d+", normalized))
 
 
-def verify_field(field: ExtractedField, raw_text: str) -> VerifiedField:
+def verify_field(
+    field: ExtractedField,
+    raw_text: str,
+    rules: Rules | None = None,
+    *,
+    field_key: str | None = None,
+) -> VerifiedField:
     """Verify one field's quote against the recap.
 
     A blank value counts as no value, and a blank quote as no quote.
+
+    Args:
+        field: One field of the LLM output.
+        raw_text: The ASHA's recap, exactly as dictated.
+        rules: Rules dict; rules/hbnc.yaml is loaded when None.
+        field_key: The form field name. The polarity check runs only when it is given
+            and listed in `polarity_fields`. verify_extraction always gives it.
     """
+    rules = load_rules() if rules is None else rules
+    negations = _negation_words(rules)
+    polarity_fields = _polarity_fields(rules)
+
     if field.value is None or not field.value.strip():
         return VerifiedField(status="empty")
     if field.quote is None or not field.quote.strip():
@@ -57,29 +95,46 @@ def verify_field(field: ExtractedField, raw_text: str) -> VerifiedField:
     if len(quote) < MIN_QUOTE_CHARS:
         return _cleared("quote_too_short")
 
-    recap = normalize(raw_text)
-    if quote in recap:
-        status = "verified_exact"
-    elif (
-        # A quote longer than the recap is rejected: partial_ratio would then look for
-        # the recap inside the quote and accept extra words that were never said.
-        MIN_FUZZY_CHARS <= len(quote) <= len(recap)
-        and fuzz.partial_ratio(quote, recap) >= FUZZY_THRESHOLD
-    ):
-        status = "verified_fuzzy"
-    else:
+    quote_tokens = quote.split()
+    recap_tokens = normalize(raw_text).split()
+    starts = _find_runs(quote_tokens, recap_tokens)
+    if not starts:  # also covers a quote longer than the recap
         return _cleared("quote_not_found")
 
-    # Spoken numbers may be written in words, so a mismatch warns instead of clearing.
     warnings = []
+    # Spoken numbers may be written in words, so a mismatch warns instead of clearing.
     if not _numbers(normalize(field.value)) <= _numbers(quote):
         warnings.append("number_not_in_quote")
 
-    return VerifiedField(value=field.value, quote=field.quote, status=status, warnings=warnings)
+    # Tokens just outside the quote, at every place it occurs.
+    neighbours = set()
+    for start in starts:
+        end = start + len(quote_tokens)
+        neighbours.update(recap_tokens[max(0, start - NEGATION_WINDOW) : start])
+        neighbours.update(recap_tokens[end : end + NEGATION_WINDOW])
+    if neighbours & negations:
+        warnings.append("negation_next_to_quote")
+
+    if field_key in polarity_fields and field.polarity is not None:
+        quote_is_negated = bool(negations.intersection(quote_tokens))
+        if field.polarity == "absent" and not quote_is_negated:
+            warnings.append("polarity_absent_without_negation")
+        elif field.polarity == "present" and quote_is_negated:
+            warnings.append("polarity_present_with_negation")
+
+    return VerifiedField(
+        value=field.value, quote=field.quote, status="verified_exact", warnings=warnings
+    )
 
 
-def verify_extraction(extraction: HBNCExtraction, raw_text: str) -> VerifiedExtraction:
+def verify_extraction(
+    extraction: HBNCExtraction, raw_text: str, rules: Rules | None = None
+) -> VerifiedExtraction:
     """Run verify_field on every field. The input is not changed."""
+    rules = load_rules() if rules is None else rules
     return VerifiedExtraction(
-        **{key: verify_field(getattr(extraction, key), raw_text) for key in FIELD_KEYS}
+        **{
+            key: verify_field(getattr(extraction, key), raw_text, rules, field_key=key)
+            for key in FIELD_KEYS
+        }
     )

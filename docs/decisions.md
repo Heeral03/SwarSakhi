@@ -46,16 +46,16 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     outside Unicode categories `L`, `M` and `N` becomes a space, and spaces are collapsed. `\w` is
     not used because it drops Devanagari vowel signs. This also turns zero-width joiners into spaces.
 21. **Minimum quote.** A normalized quote under 3 characters is cleared (`quote_too_short`).
-22. **Fuzzy match.** Exact substring first. Fuzzy only for normalized quotes of at least 12
+22. **(Replaced in P1b) Fuzzy match.** Exact substring first. Fuzzy only for normalized quotes of at least 12
     characters, with `rapidfuzz.fuzz.partial_ratio` of 90 or more.
-23. **Fuzzy length guard (added).** No fuzzy match when the quote is longer than the recap.
+23. **(Replaced in P1b) Fuzzy length guard (added).** No fuzzy match when the quote is longer than the recap.
     `partial_ratio` would then score 100 for a quote that adds words around the whole recap.
 24. **Number check.** Each digit sequence in the value must be a whole digit sequence in the
     normalized quote ("9" does not match "98"). If not, the value is kept with the warning
     `number_not_in_quote`, because spoken numbers may be written in words.
-25. **Statuses.** `empty`, `verified_exact`, `verified_fuzzy`, and `cleared` (with `reason`).
+25. **(Replaced in P1b) Statuses.** `empty`, `verified_exact`, `verified_fuzzy`, and `cleared` (with `reason`).
     A blank string counts as no value or no quote.
-26. **Known limits (confirmed by a probe, open).** Each of these passes verification with no warning:
+26. **(Replaced in P1b) Known limits (confirmed by a probe, open).** Each of these passes verification with no warning:
     - fuzzy: a long quote that drops "nahi" (also "नहीं") from the recap, which flips the meaning;
     - fuzzy: a long quote with one digit changed (99.6 against a spoken 98.6). The number check
       compares the value with the quote, not with the recap, so it does not catch this;
@@ -90,3 +90,43 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     Strict mode requires every field in `required` and `additionalProperties: false`.
 34. **One env file.** The real file is `.env` in the folder above the repo; `asha-voice/.env`
     is a git-ignored symlink to it.
+
+## P1b: fail-closed verifier
+
+35. **Principle.** When unsure, clear or flag. These replace items 22, 23, 25 and 26.
+36. **Whole tokens only.** The normalized quote's tokens must be a contiguous run in the recap's
+    tokens. Fuzzy matching is gone, and so is the `rapidfuzz` dependency. A quote longer than the
+    recap can never be such a run, so it is cleared. The 3-character minimum stays. Cost: a quote
+    with one spelling slip by the model is now cleared.
+37. **Statuses.** `empty`, `verified_exact`, `cleared`. `verified_fuzzy` is removed.
+38. **Negation guard.** Up to 2 tokens before and 2 after every occurrence, overlaps included.
+    "Not part of the quote" is read as position: a token outside the matched span counts, even if
+    the quote has the same word elsewhere. Punctuation is removed first, so a negation in the next
+    sentence also warns. That is an accepted false flag. The warning is added once per field.
+39. **Polarity.** Checked only for `polarity_fields`, and only when `polarity` is set. "Contains a
+    negation word" means a whole token of the quote.
+40. **Guard config fails loudly.** A missing `negation_words` or `polarity_fields` key, a
+    non-text negation word, or an unknown polarity field raises an error.
+41. **verify_field signature.** `verify_field(field, raw_text, rules=None, *, field_key=None)`.
+    Without `field_key` the polarity check cannot run; `verify_extraction` always passes it.
+42. **Gaps.** Any verifier warning gives one `needs_check` gap, so a new warning cannot be missed.
+43. **Cleared fields.** `reason` stays on the result, optional fields included. No gap is added
+    for an optional one.
+44. **P1 tests changed.** Removed `test_fuzzy_match_on_long_quote_with_one_wrong_character`
+    (replaced by `test_one_wrong_character_in_a_long_quote_is_cleared`, which expects the
+    opposite), `test_fuzzy_match_not_allowed_on_short_quote` (no fuzzy path left; covered by the
+    whole-token tests) and `test_fuzzy_not_used_when_quote_is_longer_than_recap` (renamed
+    `test_quote_longer_than_recap_is_cleared`). The other P1 verifier tests now pass the fixture
+    rules in, so they no longer read the real YAML.
+45. **Frontend types.** Item 27 still applies; `ExtractedField.polarity` is also missing there.
+46. **Open gaps (confirmed by a probe with the real rules).** Each passes with no warning:
+    - a decimal cut at the point: quote "temperature 98" against a spoken "98.6", because
+      normalization splits "98.6" into the tokens "98" and "6";
+    - a negation three or more words away ("bukhar bilkul bhi nahi");
+    - a spelling that is not in `negation_words` ("nai");
+    - a wrong `value` beside a correct quote when `polarity` is not set, or on any field outside
+      `polarity_fields`. The value is only checked for its numbers. The review screen shows the
+      value next to its quote so the ASHA can catch it.
+    Possible fixes, not applied: keep digits joined by "." as one token (changes the specified
+    normalization); flag a polarity field that has a value but no polarity (the spec says to do
+    nothing).

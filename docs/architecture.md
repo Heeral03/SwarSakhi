@@ -2,7 +2,7 @@
 
 ## Stack
 
-- Backend: Python 3.11+, FastAPI, Pydantic v2, SQLModel with SQLite, PyYAML, rapidfuzz, httpx, pytest.
+- Backend: Python 3.11+, FastAPI, Pydantic v2, SQLModel with SQLite, PyYAML, httpx, pytest.
   LLM through an OpenAI-compatible endpoint. Default provider Groq. Base URL and model come from env vars.
 - Frontend: React, TypeScript, Vite, Tailwind CSS, React Router, lucide-react. Mobile-first.
 - Secrets live in `.env` only (never committed).

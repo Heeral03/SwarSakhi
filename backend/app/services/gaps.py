@@ -3,14 +3,12 @@
 from app.schemas import FIELD_KEYS, Gap, GapKind, VerifiedExtraction
 from app.services.rules import Rules, load_rules
 
-_CHECK_WARNING = "number_not_in_quote"
-
 
 def find_gaps(verified: VerifiedExtraction, visit_day: int, rules: Rules | None = None) -> list[Gap]:
     """Return at most one Gap per field.
 
     "missing": a required field (always, or on this visit day) has no value.
-    "needs_check": a field has a number_not_in_quote warning, whether or not it is required.
+    "needs_check": a field has any verifier warning, whether or not it is required.
 
     Order: `required_fields`, then `required_by_visit_day`, both in rules-file order,
     then any other warned fields in form-schema order.
@@ -32,7 +30,7 @@ def find_gaps(verified: VerifiedExtraction, visit_day: int, rules: Rules | None 
         kind: GapKind
         if key in required and field.value is None:
             kind = "missing"
-        elif _CHECK_WARNING in field.warnings:
+        elif field.warnings:
             kind = "needs_check"
         else:
             continue

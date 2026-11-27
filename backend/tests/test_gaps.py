@@ -39,6 +39,20 @@ def test_number_warning_gives_needs_check(rules) -> None:
     assert gaps == [Gap(field_key="cord", kind="needs_check", message_key="gap.needs_check")]
 
 
+@pytest.mark.parametrize(
+    "warning",
+    ["negation_next_to_quote", "polarity_absent_without_negation", "polarity_present_with_negation"],
+)
+def test_verifier_warnings_give_needs_check(rules, warning) -> None:
+    verified = VerifiedExtraction(feeding=ok(), cord=ok("said", warning))
+    assert summary(find_gaps(verified, 14, rules)) == [("cord", "needs_check")]
+
+
+def test_two_warnings_on_one_field_give_one_gap(rules) -> None:
+    cord = ok("2", "number_not_in_quote", "negation_next_to_quote")
+    assert summary(find_gaps(VerifiedExtraction(feeding=ok(), cord=cord), 14, rules)) == [("cord", "needs_check")]
+
+
 def test_warning_on_a_field_not_in_the_rules_is_still_flagged(rules) -> None:
     verified = VerifiedExtraction(feeding=ok(), cord=ok(), eyes=ok("2", "number_not_in_quote"))
     assert summary(find_gaps(verified, 14, rules)) == [("eyes", "needs_check")]

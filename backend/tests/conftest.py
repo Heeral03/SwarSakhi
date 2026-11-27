@@ -17,6 +17,8 @@ def rules() -> dict:
         "day_offset": 0,
         "required_fields": ["feeding", "cord"],
         "required_by_visit_day": {"baby_weight": [3, 7]},
+        "negation_words": ["nahi", "na", "no", "not", "Without", "नहीं", "ना", "मत"],
+        "polarity_fields": ["baby_danger_signs", "mother_bleeding"],
     }
 
 

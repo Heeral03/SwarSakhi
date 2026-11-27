@@ -11,6 +11,8 @@ class ExtractedField(BaseModel):
 
     value: Optional[str] = None
     quote: Optional[str] = None
+    # Set only for the polarity fields in the rules file: is the thing there or not?
+    polarity: Optional[Literal["present", "absent"]] = None
 
 
 class HBNCExtraction(BaseModel):
@@ -36,7 +38,7 @@ class HBNCExtraction(BaseModel):
 FIELD_KEYS: tuple[str, ...] = tuple(HBNCExtraction.model_fields.keys())
 
 
-VerifyStatus = Literal["empty", "verified_exact", "verified_fuzzy", "cleared"]
+VerifyStatus = Literal["empty", "verified_exact", "cleared"]
 ClearReason = Literal["no_quote", "quote_too_short", "quote_not_found"]
 
 

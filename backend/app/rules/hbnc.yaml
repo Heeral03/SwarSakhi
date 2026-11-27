@@ -27,6 +27,36 @@ baby_danger_signs_hint:
   - "convulsion" # TODO(verify) replace with the full list from the official form
   - "fast breathing" # TODO(verify) replace with the full list from the official form
 
+# Words that can turn a statement around. Keep every word in quotes: YAML reads a bare `no`
+# as false. The verifier flags a quote that has one of these just before or after it.
+# TODO(verify) a Hindi speaker should review this list (spellings and missing words).
+negation_words:
+  # Roman script
+  - "nahi"
+  - "nahin"
+  - "nhi"
+  - "na"
+  - "mat"
+  - "bina"
+  - "no"
+  - "not"
+  - "none"
+  - "without"
+  - "never"
+  # Devanagari
+  - "नहीं"
+  - "नही"
+  - "न"
+  - "ना"
+  - "मत"
+  - "बिना"
+
+# Fields where the model also says "present" or "absent", so code can cross-check the quote.
+# TODO(verify) whether this is the right set of fields.
+polarity_fields:
+  - baby_danger_signs
+  - mother_bleeding
+
 # Copy blocks in the order of the government form.
 # TODO(verify) the whole order and the block labels against the official form.
 copy_blocks:
