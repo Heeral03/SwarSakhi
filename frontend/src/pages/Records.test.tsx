@@ -11,7 +11,7 @@ import Output from './Output';
 import Records from './Records';
 
 const row = (id: number, over: Partial<RecordRow> = {}): RecordRow => ({
-  id, mother_name: `माँ ${id}`, baby_name: '', twin_order: null, age_days: 3, status: 'pending',
+  id, mother_name: `माँ ${id}`, baby_name: '', twin_order: null, birth_date: '2026-11-25', age_days: 3, status: 'pending',
   next_visit_day: 3, next_visit_due: '2026-11-28', ...over,
 });
 const rows = [
@@ -46,6 +46,8 @@ beforeEach(() => {
   vi.spyOn(api, 'records').mockResolvedValue(rows);
   vi.spyOn(api, 'baby').mockResolvedValue(detail());
   vi.spyOn(api, 'babyVisits').mockResolvedValue(saved);
+  vi.spyOn(api, 'babyEntries').mockResolvedValue([]);
+  vi.spyOn(api, 'mothers').mockResolvedValue([]);
 });
 afterEach(() => {
   cleanup();
@@ -73,11 +75,12 @@ const search = (text: string) =>
 const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 test('records lists every baby with age, next visit and a status in words', async () => {
-  open('/records');
-  await screen.findByText('मीरा का बच्चा');
+  open('/records?show=babies');
+  await screen.findByText('मीरा');
   const [one, two, three] = cards();
-  expect(one).toContain('माँ: मीरा');
-  expect(one).toContain(t('register.age', { days: 3 }));
+  expect(one).toContain('मीरा'); // the mother leads the card
+  expect(one).toContain('3 दिन');
+  expect(one).toContain('जन्म 25 नव');
   expect(one).toContain('अगली विज़िट: दिन 3');
   expect(one).toContain('विज़िट बाकी');
   expect(two).toContain('Munni');
@@ -89,18 +92,18 @@ test('records lists every baby with age, next visit and a status in words', asyn
 
 test('a late baby past 42 days still shows the visit that was missed', async () => {
   vi.mocked(api.records).mockResolvedValue([row(5, { status: 'over_42', age_days: 45, next_visit_day: 28 })]);
-  open('/records');
-  await screen.findByText('माँ 5 का बच्चा');
+  open('/records?show=babies');
+  await screen.findByText('माँ 5');
   expect(cards()[0]).toContain('अगली विज़िट: दिन 28');
   expect(cards()[0]).toContain('42 दिन पूरे');
 });
 
 test.each([
-  ['munni', ['Munni']], ['  MUN ', ['Munni']], ['geeta', ['Munni']], ['मीरा।', ['मीरा का बच्चा']],
-  ['जुड़वाँ 2', ['सीता का बच्चा']],
+  ['munni', ['Munni']], ['  MUN ', ['Munni']], ['geeta', ['Munni']], ['मीरा।', ['मीरा']],
+  ['जुड़वाँ 2', ['सीता (जुड़वाँ 2)']],
 ])('searching %s filters by baby or mother name, with no call', async (typed, expected) => {
-  open('/records');
-  await screen.findByText('मीरा का बच्चा');
+  open('/records?show=babies');
+  await screen.findByText('मीरा');
   search(typed);
   expect(cards()).toHaveLength(expected.length);
   expected.forEach((name, i) => expect(cards()[i]).toContain(name));
@@ -108,20 +111,20 @@ test.each([
 });
 
 test('no match and no babies each say so', async () => {
-  open('/records');
-  await screen.findByText('मीरा का बच्चा');
+  open('/records?show=babies');
+  await screen.findByText('मीरा');
   search('zzz');
   expect(screen.getByText(t('records.noMatch'))).toBeTruthy();
   cleanup();
   vi.mocked(api.records).mockResolvedValue([]);
-  open('/records');
+  open('/records?show=babies');
   await screen.findByText(t('records.none'));
   expect(screen.queryByText(t('records.noMatch'))).toBeNull();
 });
 
 test('records has a big button to add a baby, and each card opens that baby', async () => {
-  open('/records');
-  await screen.findByText('मीरा का बच्चा');
+  open('/records?show=babies');
+  await screen.findByText('मीरा');
   const add = screen.getByRole('button', { name: t('home.addBaby') });
   expect(add.className).toContain('min-h-[56px]');
   fireEvent.click(within(screen.getAllByRole('listitem')[1]).getByRole('button'));
@@ -129,7 +132,7 @@ test('records has a big button to add a baby, and each card opens that baby', as
 });
 
 test('the add button goes to the register page', async () => {
-  open('/records');
+  open('/records?show=babies');
   tap(t('home.addBaby'));
   expect(at).toBe('/register');
 });
@@ -142,6 +145,7 @@ test('the profile shows the baby, the next date big, and each saved visit', asyn
   const next = screen.getByTestId('next-date');
   expect(next.textContent).toBe('25 नवंबर');
   expect(next.className).toContain('text-[32px]');
+  tap(t('baby.visitsTab'));
   const visits = await screen.findByRole('list', { name: t('profile.visits') });
   expect(within(visits).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
     expect.stringMatching(/^दिन 3, 28 नव/), expect.stringMatching(/^दिन 1, 19 नव/),
@@ -178,13 +182,13 @@ test.each(nothingDue)('with no visit due there is no speak button, and it says w
 
 test('a baby with no saved visit says so in Hindi', async () => {
   vi.mocked(api.babyVisits).mockResolvedValue([]);
-  open('/baby/4');
+  open('/baby/4?tab=visits');
   await screen.findByText('इस बच्चे की अभी कोई विज़िट सेव नहीं हुई।');
 });
 
 test('if the visits cannot load, the profile says so and can retry', async () => {
   vi.mocked(api.babyVisits).mockRejectedValueOnce(new Error('offline')).mockResolvedValue(saved);
-  open('/baby/4');
+  open('/baby/4?tab=visits');
   await screen.findByText(t('profile.visitsError'));
   expect(screen.queryByText(t('profile.noVisits'))).toBeNull(); // never "none" when unknown
   tap(t('retry'));
@@ -195,7 +199,7 @@ test('a visit opens its copy page, and back returns to this baby', async () => {
   vi.spyOn(api, 'output').mockResolvedValue({
     visit_id: 12, household_id: 4, mother_name: 'मीरा', baby_name: 'गुड़िया', visit_day: 3, blocks: [], follow_ups: [],
   } satisfies VisitOutput);
-  open('/baby/4');
+  open('/baby/4?tab=visits');
   await screen.findByRole('list', { name: t('profile.visits') });
   fireEvent.click(screen.getAllByRole('button', { name: new RegExp(t('profile.view')) })[0]);
   expect(at).toBe('/visit/12/output');

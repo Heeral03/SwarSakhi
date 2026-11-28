@@ -21,8 +21,10 @@ const baby = (id: number, due_state: HouseholdSummary['due_state']): HouseholdSu
 
 test('Home is a Hindi question and one big button per baby, in the order given', async () => {
   vi.spyOn(api, 'households').mockResolvedValue([baby(1, 'overdue'), baby(2, 'due')]);
+  vi.spyOn(api, 'mothers').mockResolvedValue([]);
+  vi.spyOn(api, 'records').mockResolvedValue([]);
   render(<MemoryRouter><Home /></MemoryRouter>);
-  await screen.findByText('Baby 1');
+  await screen.findByText('Mother 1'); // the list leads with the mother
   expect(screen.getByRole('heading', { name: 'आज किसके घर जाना है?' })).toBeTruthy();
   const rows = screen.getAllByRole('listitem');
   expect(rows).toHaveLength(2);

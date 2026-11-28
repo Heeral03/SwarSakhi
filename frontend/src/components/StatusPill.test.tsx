@@ -21,6 +21,8 @@ const expected: Record<PillStatus, string> = {
   pending: 'विज़िट बाकी',
   allDone: 'सब पूरी',
   over42: '42 दिन पूरे',
+  pregnant: 'गर्भवती',
+  mother: 'प्रसव के बाद',
 };
 
 test.each(Object.entries(expected))('StatusPill %s shows "%s"', (status, text) => {

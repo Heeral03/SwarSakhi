@@ -23,6 +23,8 @@ function Spy() {
 }
 
 beforeEach(() => {
+  vi.spyOn(api, 'mothers').mockResolvedValue([]);
+  vi.spyOn(api, 'records').mockResolvedValue([]);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(api, 'me').mockRejectedValue(new ApiError(401));
   vi.spyOn(api, 'demoAccounts').mockResolvedValue(ACCOUNTS);

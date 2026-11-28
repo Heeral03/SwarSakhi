@@ -15,7 +15,7 @@ export type Tab = (typeof TABS)[number]['id'];
  * one task with one way out, and so is adding a baby.
  */
 export function tabFor(pathname: string): Tab | null {
-  if (/^\/baby\/\d+\/?$/.test(pathname)) return 'records';
+  if (/^\/(baby|mother)\/\d+\/?$/.test(pathname)) return 'records';
   return TABS.find((tab) => tab.to === pathname)?.id ?? null;
 }
 

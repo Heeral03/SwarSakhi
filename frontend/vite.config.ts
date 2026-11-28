@@ -14,5 +14,5 @@ export default defineConfig({
     proxy: { '/api': 'http://127.0.0.1:8000' },
     allowedHosts: ['.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app'],
   },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', setupFiles: ['./src/test/setup.ts'] },
 })

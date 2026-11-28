@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Choices from '../components/Choices';
+import MotherChooser, { askedAbout } from '../components/MotherChooser';
 import PageHeader from '../components/PageHeader';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -12,6 +13,7 @@ import {
   addDays, ageInDays, EMPTY_REGISTRATION, formProblems, HBNC_LAST_DAY, MAX_AGE_DAYS, todayIso,
   type FormField, type Problem, type RegisterForm,
 } from '../lib/register';
+import type { MotherBrief } from '../lib/types';
 
 const inputClass = 'mt-1 block w-full min-w-0 rounded-card border border-border bg-surface p-3 text-base';
 
@@ -39,7 +41,8 @@ function Reason({ id, problem }: { id: string; problem?: Problem }) {
 
 export default function Register() {
   const navigate = useNavigate();
-  const from = (useLocation().state as { backTo?: string } | null)?.backTo ?? '/';
+  const arrived = useLocation().state as { backTo?: string; mother?: { id: number; name: string; village: string } } | null;
+  const from = arrived?.backTo ?? '/';
   const { state } = useAuth();
   const { registration: form, setRegistration } = useDraft();
   const [saving, setSaving] = useState(false);
@@ -47,7 +50,18 @@ export default function Register() {
   const [duplicate, setDuplicate] = useState<number | null>(null);
   const [refused, setRefused] = useState<Partial<Record<FormField, Problem>>>({});
   const sending = useRef(false);
+  const [asked, setAsked] = useState<MotherBrief[] | null>(null);
   useEffect(() => window.scrollTo(0, 0), []);
+
+  // From a mother's profile the form starts with her. Opened any other way, it is not hers.
+  // (The check keeps what is typed when the language switch redraws the page.)
+  useEffect(() => {
+    const mother = arrived?.mother;
+    if (mother && form.motherId !== mother.id) {
+      setRegistration({ ...EMPTY_REGISTRATION, motherName: mother.name, motherId: mother.id, village: mother.village });
+    } else if (!mother && form.motherId !== null) setRegistration(EMPTY_REGISTRATION);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const today = todayIso();
   const village = form.village ?? (state.status === 'in' ? state.asha.village_or_ward : '');
@@ -60,18 +74,22 @@ export default function Register() {
     setFailed(false);
     setDuplicate(null);
     setRefused({});
+    setAsked(null);
   }
 
-  async function save() {
+  /** `choice` answers "is it the same woman?". */
+  async function save(choice: { mother_id?: number; new_mother?: boolean } = {}) {
     if (!ready || sending.current) return;
     sending.current = true;
     setSaving(true);
     setFailed(false);
+    setAsked(null);
     try {
       const baby = await api.register({
         mother_name: form.motherName, baby_name: form.babyName, baby_sex: form.sex ?? 'not_told',
         birth_date: form.birthDate, delivery_place: form.place!, village, family_note: form.note,
         twin: form.twin, twin_order: form.twin ? form.twinOrder : null,
+        ...(form.motherId ? { mother_id: form.motherId } : {}), ...choice,
       });
       setRegistration(EMPTY_REGISTRATION);
       // Replaced, so "back" does not return to the form.
@@ -85,6 +103,8 @@ export default function Register() {
 
   function explain(error: unknown) {
     const detail = error instanceof ApiError ? error.detail : null;
+    const women = askedAbout(detail);
+    if (women) return setAsked(women);
     if (error instanceof ApiError && error.status === 409) {
       const { household_id } = (detail ?? {}) as { household_id?: number };
       if (household_id !== undefined) return setDuplicate(household_id);
@@ -108,14 +128,15 @@ export default function Register() {
   ) {
     const problem = problems[field];
     const described = [`${field}-hint`, problem ? `${field}-reason` : ''].join(' ').trim();
+    const fromProfile = field === 'motherName' && form.motherId !== null;
     const shared = {
-      id: field, value, readOnly: saving, className: inputClass, 'aria-describedby': described, ...asSpoken,
+      id: field, value, readOnly: saving || fromProfile, className: inputClass, 'aria-describedby': described, ...asSpoken,
     };
     return (
       <div>
         <label htmlFor={field} className="block font-semibold">{t(label)}</label>
         <p id={`${field}-hint`} className="text-small text-muted">
-          {t('register.speak')}
+          {t(fromProfile ? 'mother.fromProfile' : 'register.speak')}
           {extra}
         </p>
         {field === 'note' ? (
@@ -207,12 +228,15 @@ export default function Register() {
           <Button variant="secondary" onClick={() => navigate(`/baby/${duplicate}`)}>{t('register.openIt')}</Button>
         </div>
       )}
+      {asked && (
+        <MotherChooser mothers={asked} disabled={saving} onSame={(m) => save({ mother_id: m.id })} onOther={() => save({ new_mother: true })} />
+      )}
       {failed && (
         <p role="alert" className="mt-4 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
           {t('register.failed')}
         </p>
       )}
-      <Button className="mt-4 min-h-[56px]" disabled={!ready || saving} onClick={save}>
+      <Button className="mt-4 min-h-[56px]" disabled={!ready || saving} onClick={() => save()}>
         {saving ? t('register.saving') : t('register.save')}
       </Button>
     </main>

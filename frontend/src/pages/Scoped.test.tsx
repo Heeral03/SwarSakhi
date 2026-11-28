@@ -21,6 +21,8 @@ const row: HouseholdSummary = {
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(api, 'households').mockResolvedValue([row]);
+  vi.spyOn(api, 'mothers').mockResolvedValue([]);
+  vi.spyOn(api, 'records').mockResolvedValue([]);
   vi.spyOn(api, 'form').mockResolvedValue([]);
 });
 afterEach(() => {
@@ -56,9 +58,9 @@ test('a new ASHA with no babies sees one short line and the button to add one', 
   expect(screen.queryAllByRole('listitem')).toHaveLength(0);
 });
 
-test('Today and the recap page name an unnamed baby after the mother', async () => {
+test('Today leads with the mother, and the recap page names an unnamed baby after her', async () => {
   at('/', '/', <Home />);
-  await screen.findByText(NAME);
+  await screen.findByText('मीरा'); // the list leads with the mother
   cleanup();
 
   vi.spyOn(api, 'extract').mockResolvedValue({ visit_day: 3, fields: [], gaps: [] });

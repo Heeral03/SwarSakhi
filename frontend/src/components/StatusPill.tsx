@@ -1,6 +1,6 @@
 import { t, type TranslationKey } from '../lib/i18n';
 
-export type PillStatus = 'ok' | 'check' | 'notFound' | 'required' | 'edited' | 'accepted' | 'skipped' | 'empty' | 'due' | 'overdue' | 'later' | 'done' | 'pending' | 'allDone' | 'over42';
+export type PillStatus = 'ok' | 'check' | 'notFound' | 'required' | 'edited' | 'accepted' | 'skipped' | 'empty' | 'due' | 'overdue' | 'later' | 'done' | 'pending' | 'allDone' | 'over42' | 'pregnant' | 'mother';
 
 // Terracotta only for things that need attention. Green for fine or done. Plain for neutral.
 const attention = 'bg-attention-bg text-attention-text border-attention/60';
@@ -18,6 +18,8 @@ const styles: Record<PillStatus, string> = {
   pending: fine,
   allDone: fine,
   over42: plain,
+  pregnant: fine,
+  mother: plain,
   check: attention,
   notFound: attention,
   required: attention,

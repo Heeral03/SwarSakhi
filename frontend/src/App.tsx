@@ -8,6 +8,8 @@ import { getLang, setLang, t, type Lang } from './lib/i18n';
 import Baby from './pages/Baby';
 import Home from './pages/Home';
 import Login from './pages/Login';
+import Mother from './pages/Mother';
+import MotherNew from './pages/MotherNew';
 import Recap from './pages/Recap';
 import Records from './pages/Records';
 import Register from './pages/Register';
@@ -65,6 +67,8 @@ function Screens() {
       <Route path="/register" element={<Register />} />
       <Route path="/baby/:householdId" element={<Baby />} />
       <Route path="/records" element={<Records />} />
+      <Route path="/mother/new" element={<MotherNew />} />
+      <Route path="/mother/:motherId" element={<Mother />} />
       <Route path="/report" element={<Report />} />
     </Routes>
   );

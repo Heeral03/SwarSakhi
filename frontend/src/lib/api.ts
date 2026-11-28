@@ -1,6 +1,6 @@
 import { mockExtract } from './mock';
 import type {
-  BabyDetail, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
+  BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
   HouseholdSummary, Me, MonthlySummary, RecordRow, RegisterBaby, SavedVisit, SavedVisitRow, VisitOutput,
 } from './types';
 
@@ -76,6 +76,26 @@ export const api = {
   baby: (householdId: number) => apiFetch<BabyDetail>(`/api/households/${householdId}`),
 
   records: () => apiFetch<RecordRow[]>('/api/households/records'),
+
+  mothers: () => apiFetch<MotherRow[]>('/api/mothers'),
+
+  mother: (motherId: number) => apiFetch<MotherDetail>(`/api/mothers/${motherId}`),
+
+  registerPregnancy: (body: RegisterPregnancy) =>
+    apiFetch<MotherDetail>('/api/mothers', { method: 'POST', body: JSON.stringify(body) }),
+
+  recordDelivery: (motherId: number, delivery_date: string, delivery_place: DeliveryPlace) =>
+    apiFetch<MotherDetail>(`/api/mothers/${motherId}/delivery`, {
+      method: 'POST', body: JSON.stringify({ delivery_date, delivery_place }),
+    }),
+
+  addMotherEntry: (motherId: number, entry: NewEntry) =>
+    apiFetch<CareEntry>(`/api/mothers/${motherId}/entries`, { method: 'POST', body: JSON.stringify(entry) }),
+
+  babyEntries: (householdId: number) => apiFetch<CareEntry[]>(`/api/households/${householdId}/entries`),
+
+  addBabyEntry: (householdId: number, entry: NewEntry) =>
+    apiFetch<CareEntry>(`/api/households/${householdId}/entries`, { method: 'POST', body: JSON.stringify(entry) }),
 
   babyVisits: (householdId: number) => apiFetch<SavedVisitRow[]>(`/api/households/${householdId}/visits`),
 

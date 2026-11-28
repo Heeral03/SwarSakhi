@@ -13,7 +13,7 @@ const never = () => new Promise<never>(() => {});
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(api, 'me').mockResolvedValue({ asha_id: 1, name: 'आशा देवी', village_or_ward: 'मानपुरा' });
-  for (const call of ['households', 'records', 'baby', 'babyVisits', 'monthly', 'visit', 'output', 'form', 'demoAccounts'] as const) {
+  for (const call of ['households', 'mothers', 'mother', 'babyEntries', 'records', 'baby', 'babyVisits', 'monthly', 'visit', 'output', 'form', 'demoAccounts'] as const) {
     vi.spyOn(api, call).mockImplementation(never);
   }
 });

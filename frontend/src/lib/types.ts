@@ -23,6 +23,9 @@ export interface RecordRow {
   mother_name: string;
   baby_name: string;
   twin_order: number | null;
+  mother_id?: number | null;
+  baby_sex?: BabySex | null;
+  birth_date?: string;
   age_days: number;
   status: RecordStatus;
   next_visit_day: number | null;
@@ -56,6 +59,8 @@ export interface HouseholdSummary {
   mother_name: string;
   baby_name: string;
   twin_order?: number | null;
+  mother_id?: number | null;
+  baby_sex?: BabySex | null;
   village: string;
   delivery_type: DeliveryType;
   age_days: number;
@@ -79,11 +84,16 @@ export interface RegisterBaby {
   twin: boolean;
   /** 1 or 2 for a twin, else null. */
   twin_order: 1 | 2 | null;
+  /** Links the baby to this woman's profile. */
+  mother_id?: number;
+  /** "Another woman with the same name." */
+  new_mother?: boolean;
 }
 
 /** One baby with the whole visit schedule. */
-export interface BabyDetail extends Omit<RegisterBaby, 'twin' | 'twin_order'> {
+export interface BabyDetail extends Omit<RegisterBaby, 'twin' | 'twin_order' | 'mother_id' | 'new_mother'> {
   id: number;
+  mother_id?: number | null;
   twin_order: number | null;
   age_days: number;
   /** Registered too old for any HBNC visit. */
@@ -258,4 +268,85 @@ export interface ExtractionResult {
   visit_day: number;
   fields: ExtractedField[];
   gaps: Gap[];
+}
+
+export type MotherStatus = 'pregnant' | 'mother';
+
+/** One row of GET /api/mothers. */
+export interface MotherRow {
+  id: number;
+  name: string;
+  village: string;
+  status: MotherStatus;
+  /** Expected delivery date as entered, never worked out. */
+  edd: string | null;
+  baby_count: number;
+}
+
+export interface Pregnancy {
+  id: number;
+  registered_on: string;
+  edd: string | null;
+  delivery_date: string | null;
+  delivery_place: DeliveryPlace | null;
+}
+
+export type MotherEntryKind = 'anc' | 'pnc';
+export type BabyEntryKind = 'hbyc' | 'weight' | 'immunisation';
+export type EntryKind = MotherEntryKind | BabyEntryKind;
+
+/** One dated note. Nothing is worked out from it. */
+export interface CareEntry {
+  id: number;
+  kind: EntryKind;
+  entry_date: string;
+  value: string | null;
+  note: string;
+  pregnancy_id?: number | null;
+}
+
+export interface MotherVisit {
+  visit_id: number;
+  household_id: number;
+  visit_day: number;
+  saved_on: string;
+  baby_name: string;
+  twin_order: number | null;
+}
+
+export interface MotherDetail {
+  id: number;
+  name: string;
+  village: string;
+  note: string;
+  status: MotherStatus;
+  pregnancies: Pregnancy[]; // newest first
+  babies: RecordRow[];
+  entries: CareEntry[]; // newest first
+  visits: MotherVisit[]; // newest first
+}
+
+/** Sent back when a name is already on the list, so she can say which woman it is. */
+export interface MotherBrief {
+  id: number;
+  name: string;
+  village: string;
+  baby_count: number;
+  pregnant: boolean;
+}
+
+export interface RegisterPregnancy {
+  name: string;
+  village: string;
+  note: string;
+  edd: string | null;
+  mother_id?: number;
+  new_mother?: boolean;
+}
+
+export interface NewEntry {
+  kind: EntryKind;
+  entry_date: string;
+  value: string;
+  note: string;
 }

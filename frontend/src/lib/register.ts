@@ -15,11 +15,13 @@ export interface RegisterForm {
   note: string;
   twin: boolean;
   twinOrder: 1 | 2 | null;
+  /** Set when the baby is added from a mother's profile, or she picks the woman. */
+  motherId: number | null;
 }
 
 export const EMPTY_REGISTRATION: RegisterForm = {
   motherName: '', babyName: '', sex: null, birthDate: '', place: null, village: null, note: '',
-  twin: false, twinOrder: null,
+  twin: false, twinOrder: null, motherId: null,
 };
 
 // The same limits as the backend (services/registration.py).
@@ -53,7 +55,7 @@ export interface Problem {
   max?: number;
 }
 
-function textProblem(value: string, max: number): Problem | undefined {
+export function textProblem(value: string, max: number): Problem | undefined {
   if (LONG_NUMBER.test(value)) return { key: 'register.longNumber' };
   if ([...value.trim()].length > max) return { key: 'register.tooLong', max };
   return undefined;
@@ -84,4 +86,17 @@ export function formProblems(form: RegisterForm, today = todayIso()): Partial<Re
 export function babyName(baby: { baby_name: string; mother_name: string; twin_order?: number | null }): string {
   const name = baby.baby_name || t('baby.of', { mother: baby.mother_name });
   return baby.twin_order ? t('baby.twin', { name, order: baby.twin_order }) : name;
+}
+
+type Named = { baby_name: string; mother_name: string; twin_order?: number | null; baby_sex?: string | null };
+
+/** Lists lead with the mother's name: it is how the ASHA knows the house. A twin keeps its number. */
+export function motherTitle(baby: Named): string {
+  return baby.twin_order ? t('baby.twin', { name: baby.mother_name, order: baby.twin_order }) : baby.mother_name;
+}
+
+/** "Baby: Munni", or daughter / son / baby when no name was given. */
+export function babyWord(baby: Pick<Named, 'baby_name' | 'baby_sex'>): string {
+  if (baby.baby_name) return t('baby.named', { name: baby.baby_name });
+  return t(baby.baby_sex === 'girl' ? 'baby.girl' : baby.baby_sex === 'boy' ? 'baby.boy' : 'baby.newborn');
 }

@@ -41,6 +41,8 @@ function Spy() {
 }
 
 beforeEach(() => {
+  vi.spyOn(api, 'mothers').mockResolvedValue([]);
+  vi.spyOn(api, 'records').mockResolvedValue([]);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(api, 'me').mockResolvedValue(ASHA);
   vi.spyOn(api, 'households').mockResolvedValue([row]);
@@ -89,7 +91,7 @@ const saving = (result: BabyDetail = detail()) => vi.spyOn(api, 'register').mock
 
 test('Today always has a big button to add a baby, with the babies above it', async () => {
   await open('/');
-  await screen.findByText(t('baby.of', { mother: 'गीता' }));
+  await screen.findByText('गीता');
   tap(t('home.addBaby'));
   expect(where).toBe('/register');
 });
@@ -371,8 +373,8 @@ test('a duplicate also says how to add a twin', async () => {
 test('twins are told apart on Today and on their own page', async () => {
   vi.mocked(api.households).mockResolvedValue([{ ...row, id: 4, twin_order: 1 }, { ...row, id: 5, twin_order: 2 }]);
   await open('/');
-  await screen.findByText('गीता का बच्चा (जुड़वाँ 1)');
-  expect(screen.getByText('गीता का बच्चा (जुड़वाँ 2)')).toBeTruthy();
+  await screen.findByText('गीता (जुड़वाँ 1)');
+  expect(screen.getByText('गीता (जुड़वाँ 2)')).toBeTruthy();
   cleanup();
   vi.mocked(api.baby).mockResolvedValue(detail({ baby_name: 'मुन्नी', twin_order: 2 }));
   vi.spyOn(api, 'babyVisits').mockResolvedValue([]);
