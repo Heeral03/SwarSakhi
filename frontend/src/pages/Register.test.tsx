@@ -48,13 +48,17 @@ beforeEach(() => {
   vi.spyOn(api, 'form').mockResolvedValue([]);
   vi.spyOn(api, 'logout').mockResolvedValue(undefined);
   vi.spyOn(api, 'demoAccounts').mockResolvedValue([]);
+  vi.spyOn(api, 'babyVisits').mockResolvedValue([]);
 });
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
-async function open(path = '/register') {
+/** The page right after adding a baby (the same address is the baby's profile otherwise). */
+const CONFIRMATION = { pathname: '/baby/9', state: { justSaved: true } };
+
+async function open(path: string | typeof CONFIRMATION = '/register') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <DraftProvider>
@@ -260,7 +264,7 @@ test('switching language keeps what she has filled in, and logout drops it', asy
 });
 
 test('the confirmation page names the baby and lists every visit date', async () => {
-  await open('/baby/9');
+  await open(CONFIRMATION);
   await screen.findByText(t('baby.of', { mother: 'मीरा' }), { exact: false });
   const visits = within(screen.getByRole('list', { name: t('baby.visits') })).getAllByRole('listitem');
   expect(visits.map((li) => li.textContent)).toEqual([
@@ -278,7 +282,7 @@ test('with nothing due yet there is only the way back to Today', async () => {
   vi.mocked(api.baby).mockResolvedValue(
     detail({ visits: [{ visit_day: 3, due_date: '2026-12-03', state: 'upcoming' }] }),
   );
-  await open('/baby/9');
+  await open(CONFIRMATION);
   await screen.findByRole('list', { name: t('baby.visits') });
   expect(screen.queryByRole('button', { name: t('baby.firstVisit') })).toBeNull();
   tap(t('baby.backToday'));
@@ -292,14 +296,14 @@ test('after a visit is saved the button no longer says first visit', async () =>
       { visit_day: 3, due_date: '2026-12-03', state: 'due_today' },
     ],
   }));
-  await open('/baby/9');
+  await open(CONFIRMATION);
   await screen.findByRole('button', { name: t('baby.visit') });
   expect(screen.getByText(t('pill.done'))).toBeTruthy();
 });
 
 test('a baby too old for visits shows the note and no dates', async () => {
   vi.mocked(api.baby).mockResolvedValue(detail({ hbnc_closed: true, visits: [], age_days: 50 }));
-  await open('/baby/9');
+  await open(CONFIRMATION);
   await screen.findByText(t('register.over42'));
   expect(screen.queryByRole('list', { name: t('baby.visits') })).toBeNull();
   expect(screen.queryByRole('button', { name: t('baby.firstVisit') })).toBeNull();
@@ -307,7 +311,7 @@ test('a baby too old for visits shows the note and no dates', async () => {
 
 test('a baby that is not hers says it could not be found', async () => {
   vi.mocked(api.baby).mockRejectedValue(new ApiError(404));
-  await open('/baby/77');
+  await open(CONFIRMATION);
   await screen.findByText(t('baby.loadError'));
   expect(screen.getByRole('button', { name: t('baby.backToday') })).toBeTruthy();
 });
@@ -371,6 +375,7 @@ test('twins are told apart on Today and on their own page', async () => {
   expect(screen.getByText('गीता का बच्चा (जुड़वाँ 2)')).toBeTruthy();
   cleanup();
   vi.mocked(api.baby).mockResolvedValue(detail({ baby_name: 'मुन्नी', twin_order: 2 }));
+  vi.spyOn(api, 'babyVisits').mockResolvedValue([]);
   await open('/baby/9');
   await screen.findByRole('heading', { name: 'मुन्नी (जुड़वाँ 2)' });
 });

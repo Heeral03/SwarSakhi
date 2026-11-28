@@ -233,6 +233,15 @@ class RecordRow(BaseModel):
     next_visit_due: Optional[date]
 
 
+class SavedVisitRow(BaseModel):
+    """One row of GET /api/households/{id}/visits."""
+
+    visit_id: int
+    visit_day: int
+    saved_on: date  # the server's local date
+    reviews_resolved: Optional[int]  # None for visits saved before this was kept
+
+
 class FormField(BaseModel):
     """One row of GET /api/form."""
 

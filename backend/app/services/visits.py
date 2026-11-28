@@ -20,7 +20,14 @@ from app.schemas import (
     VisitStatus,
 )
 from app.services import audit
-from app.services.confirm import accepted_while_flagged, added_signs, ai_answer, clean_sign, fix_warnings
+from app.services.confirm import (
+    accepted_while_flagged,
+    added_signs,
+    ai_answer,
+    clean_sign,
+    fix_warnings,
+    is_flagged,
+)
 from app.services.extraction import DANGER_SIGN_FIELD, build_system_prompt
 from app.services.llm_cache import rules_hash
 from app.services.output_blocks import Lang, build_blocks, build_follow_ups
@@ -156,6 +163,9 @@ def save_visit(
                 accepted_flag=accepted_while_flagged(field, rebuilt, specs[field.id]),
                 added_signs=json.dumps(signs, ensure_ascii=False) if (signs := added_signs(field)) else None,
                 ai_sign_words=sign_words.get(field.id),
+                # Flagged by the rebuilt result, or her own new number raised a warning. Confirm
+                # refuses a flag left unresolved, so each of these was resolved.
+                needed_review=is_flagged(field, rebuilt) or bool(fix_warnings(field, specs[field.id])),
             )
         )
 

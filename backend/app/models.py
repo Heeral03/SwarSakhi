@@ -89,6 +89,8 @@ class VisitField(SQLModel, table=True):
     added_signs: Optional[str] = None
     # Danger-sign field only: the recap words shown when the AI's own answer was "present".
     ai_sign_words: Optional[str] = None
+    # Added in P7: she had to deal with this field before saving. Empty on older rows.
+    needed_review: Optional[bool] = None
 
 
 class FollowUp(SQLModel, table=True):

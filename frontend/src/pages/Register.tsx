@@ -1,6 +1,6 @@
 import { CircleAlert } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Choices from '../components/Choices';
 import PageHeader from '../components/PageHeader';
@@ -39,6 +39,7 @@ function Reason({ id, problem }: { id: string; problem?: Problem }) {
 
 export default function Register() {
   const navigate = useNavigate();
+  const from = (useLocation().state as { backTo?: string } | null)?.backTo ?? '/';
   const { state } = useAuth();
   const { registration: form, setRegistration } = useDraft();
   const [saving, setSaving] = useState(false);
@@ -129,7 +130,7 @@ export default function Register() {
 
   return (
     <main>
-      <PageHeader title={t('register.title')} backTo="/" />
+      <PageHeader title={t('register.title')} backTo={from} />
       <fieldset disabled={saving} className="min-w-0 space-y-4">
         {textBox('motherName', 'register.mother', form.motherName, (motherName) => change({ motherName }))}
         {textBox('babyName', 'register.babyName', form.babyName, (babyName) => change({ babyName }))}

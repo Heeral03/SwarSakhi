@@ -1,11 +1,11 @@
 """Everything saved for one ASHA's babies. Plain reads, no AI."""
 
-from datetime import date
+from datetime import date, datetime, timezone, tzinfo
 
 from sqlmodel import Session, select
 
-from app.models import Household, Visit
-from app.schemas import RecordRow
+from app.models import Household, Visit, VisitField
+from app.schemas import RecordRow, SavedVisitRow
 from app.services.rules import Rules
 from app.services.scheduling import next_visit, visit_days
 
@@ -41,3 +41,28 @@ def record_rows(session: Session, asha_id: int, today: date, rules: Rules) -> li
             next_visit_due=coming.due_date if coming else None,
         ))
     return sorted(rows, key=lambda r: (_ORDER[r.status], r.next_visit_due or date.max, r.age_days, r.id))
+
+
+def local_time(stored: datetime, zone: tzinfo | None = None) -> datetime:
+    """A stored time (UTC, which SQLite returns without a zone) in the server's local time.
+
+    A visit saved just after midnight in India belongs to that day, not the UTC day before.
+    """
+    aware = stored if stored.tzinfo else stored.replace(tzinfo=timezone.utc)
+    return aware.astimezone(zone)
+
+
+def saved_visits(session: Session, home: Household) -> list[SavedVisitRow]:
+    """One baby's saved visits, newest first. Call only after checking the baby is hers."""
+    query = select(Visit).where(
+        Visit.household_id == home.id, Visit.asha_id == home.asha_id, Visit.status == "saved"
+    )
+    rows = []
+    for visit in sorted(session.exec(query), key=lambda v: (v.saved_at, v.id), reverse=True):
+        fields = session.exec(select(VisitField).where(VisitField.visit_id == visit.id)).all()
+        kept = all(field.needed_review is not None for field in fields)
+        rows.append(SavedVisitRow(
+            visit_id=visit.id, visit_day=visit.visit_day, saved_on=local_time(visit.saved_at).date(),
+            reviews_resolved=sum(field.needed_review for field in fields) if kept else None,
+        ))
+    return rows

@@ -16,6 +16,7 @@ from app.schemas import (
     HouseholdSummary,
     RecordRow,
     RegisterBaby,
+    SavedVisitRow,
 )
 from app.services import records, registration
 from app.services.rules import load_rules
@@ -107,6 +108,15 @@ def get_baby(
 ) -> BabyDetail:
     home = owned_household(session, asha, household_id)
     return registration.detail(session, home, today, now, load_rules())
+
+
+@router.get("/{household_id}/visits", response_model=list[SavedVisitRow])
+def list_saved_visits(
+    household_id: int,
+    session: Session = Depends(get_session),
+    asha: Asha = Depends(current_asha),
+) -> list[SavedVisitRow]:
+    return records.saved_visits(session, owned_household(session, asha, household_id))
 
 
 # POST, not PATCH: the app has no update or delete methods. Every change here is audited.

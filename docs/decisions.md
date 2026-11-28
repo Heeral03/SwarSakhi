@@ -801,3 +801,10 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 
 239. `GET /api/households/records` returns all of the ASHA's babies. Status: **all_done** (every scheduled visit saved), else **over_42** (older than the last visit day, or registered too old), else **pending**. All done wins over age. A baby past 42 days that was not closed at registration keeps its next (late) visit, as Today does. Order: pending by due date, then over_42, then all done. Today's list is unchanged.
 
+## P7 steps 1 and 2: tabs and records
+
+240. Tabs show on `/`, `/records`, `/baby/:id` (Records marked) and `/report`, and nowhere else; the register page hides them too. The old `/week` placeholder is untouched and has no tab. Today's "add baby" button sits just above the tabs.
+241. New route `GET /api/households/{id}/visits` (nothing existing listed them): visit id, day, saved date in the server's local time, and `reviews_resolved`. That counts fields flagged at confirm, or raising a new number warning; confirm refuses an unresolved flag. It is kept in a new column, `visitfield.needed_review`. Older visits show null, not a guess. The screen does not show the count.
+242. `/baby/:id` is the P8 confirmation page right after adding a baby, and the profile at any other time (including "already added"). The profile lists saved visits, not the whole future schedule; its date is the day the visit was saved. "आज की विज़िट बोलो" shows only when the next visit is due or late. "पीछे" goes to Records.
+243. The copy page opened from a profile goes back to that profile. Search runs on the phone over the shown name, given name and mother's name.
+

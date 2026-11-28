@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import BabyProfile from '../components/BabyProfile';
 import Button from '../components/Button';
 import PageHeader from '../components/PageHeader';
 import StatusPill, { type PillStatus } from '../components/StatusPill';
@@ -15,10 +16,10 @@ const PILL: Record<VisitState, PillStatus | null> = {
   done: 'done', due_today: 'due', overdue: 'overdue', upcoming: null,
 };
 
-function About({ baby, named }: { baby: BabyDetail; named: boolean }) {
+function About({ baby }: { baby: BabyDetail }) {
   return (
     <div className="break-words rounded-card border border-border bg-surface p-3">
-      {named && <p className="font-semibold">{babyName(baby)}</p>}
+      <p className="font-semibold">{babyName(baby)}</p>
       <p>{t('home.mother', { name: baby.mother_name })}</p>
       <p>{t('baby.born', { date: formatDate(baby.birth_date) })} · {t(`place.${baby.delivery_place}`)}</p>
       <p>{t(`sex.${baby.baby_sex}`)} · {baby.village}</p>
@@ -27,7 +28,10 @@ function About({ baby, named }: { baby: BabyDetail; named: boolean }) {
   );
 }
 
-/** One baby and the visit dates. Shown after adding a baby, and when it was already added. */
+/**
+ * Right after adding a baby: a confirmation with every visit date. Otherwise the baby's
+ * profile (from Records, or from "already added").
+ */
 export default function Baby() {
   const householdId = Number(useParams().householdId);
   const navigate = useNavigate();
@@ -40,9 +44,17 @@ export default function Baby() {
   const canStart = next?.state === 'due_today' || next?.state === 'overdue';
   const anyDone = data?.visits.some((visit) => visit.state === 'done');
 
+  if (!justSaved && data) {
+    return (
+      <main>
+        <BabyProfile baby={data} />
+      </main>
+    );
+  }
+
   return (
     <main>
-      <PageHeader title={justSaved ? t('baby.added') : data ? babyName(data) : t('loading')} />
+      <PageHeader title={justSaved ? t('baby.added') : t(failed ? 'records.title' : 'loading')} />
       {failed && (
         <div className="mb-3 space-y-3">
           <p role="alert">{t('baby.loadError')}</p>
@@ -51,8 +63,7 @@ export default function Baby() {
       )}
       {data && (
         <>
-          {/* Otherwise the title above is already the baby's name. */}
-          <About baby={data} named={justSaved} />
+          <About baby={data} />
           {data.hbnc_closed ? (
             <p className="mt-3 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
               {t('register.over42')}

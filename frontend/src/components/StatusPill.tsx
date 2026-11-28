@@ -1,6 +1,6 @@
 import { t, type TranslationKey } from '../lib/i18n';
 
-export type PillStatus = 'ok' | 'check' | 'notFound' | 'required' | 'edited' | 'accepted' | 'skipped' | 'empty' | 'due' | 'overdue' | 'later' | 'done';
+export type PillStatus = 'ok' | 'check' | 'notFound' | 'required' | 'edited' | 'accepted' | 'skipped' | 'empty' | 'due' | 'overdue' | 'later' | 'done' | 'pending' | 'allDone' | 'over42';
 
 // Orange only for things that need attention. Blue for fine or done. Grey for neutral.
 const attention = 'bg-attention-bg text-attention-text border-attention';
@@ -14,6 +14,9 @@ const styles: Record<PillStatus, string> = {
   empty: 'bg-bg text-muted border-border',
   due: fine,
   done: fine,
+  pending: fine,
+  allDone: fine,
+  over42: 'bg-bg text-muted border-border',
   check: attention,
   notFound: attention,
   required: attention,

@@ -1,6 +1,6 @@
 import { Home as HomeIcon } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import CopyBlock from '../components/CopyBlock';
 import CopyButton from '../components/CopyButton';
@@ -15,6 +15,8 @@ import { useLoad } from '../lib/useLoad';
 export default function Output() {
   const visitId = Number(useParams().visitId);
   const navigate = useNavigate();
+  // Opened from a baby's profile, "back" returns there; after saving, to the saved page.
+  const from = (useLocation().state as { backTo?: string } | null)?.backTo;
   const load = useCallback(() => api.output(visitId, getLang()), [visitId]);
   const { data, failed, reload } = useLoad(load);
   useEffect(() => window.scrollTo(0, 0), []);
@@ -26,7 +28,7 @@ export default function Output() {
       <PageHeader
         title={data ? babyName(data) : t('output.title')}
         subtitle={data && t('home.visitDay', { day: data.visit_day })}
-        backTo={`/saved/${visitId}`}
+        backTo={from ?? `/saved/${visitId}`}
       />
       <DemoNotice />
       {!data && !failed && <p className="text-muted">{t('loading')}</p>}
