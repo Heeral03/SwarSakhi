@@ -1,23 +1,26 @@
 /* The recap being worked on. Kept in memory only: it is lost on reload. */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import type { Fix } from './review';
 import type { ExtractionResult } from './types';
 
 export interface Draft {
   householdId: number;
   /** Set with the result, so the review screen always names the right baby. */
   babyName: string;
+  /** What the ASHA dictated. Fixes never change it. */
   recapText: string;
   /** Null until checked, and again as soon as the recap text changes. */
   result: ExtractionResult | null;
-  /** Values the ASHA typed or picked, by field id. */
-  edits: Record<string, string>;
+  /** What the ASHA did on the review screen, by field id. */
+  fixes: Record<string, Fix>;
 }
 
 interface DraftStore {
   draft: Draft | null;
   setRecapText: (householdId: number, text: string) => void;
-  setResult: (checked: Omit<Draft, 'edits'>) => void;
-  setEdit: (fieldId: string, value: string) => void;
+  setResult: (checked: Omit<Draft, 'fixes'>) => void;
+  setFix: (fieldId: string, fix: Fix) => void;
+  clear: () => void;
 }
 
 const DraftContext = createContext<DraftStore | null>(null);
@@ -27,20 +30,22 @@ export function DraftProvider({ children, initial = null }: { children: ReactNod
 
   // A draft belongs to one baby. Writing for another baby replaces it entirely.
   const setRecapText = useCallback((householdId: number, recapText: string) => {
-    setDraft({ householdId, babyName: '', recapText, result: null, edits: {} });
+    setDraft({ householdId, babyName: '', recapText, result: null, fixes: {} });
   }, []);
 
-  const setResult = useCallback((checked: Omit<Draft, 'edits'>) => {
-    setDraft({ ...checked, edits: {} });
+  const setResult = useCallback((checked: Omit<Draft, 'fixes'>) => {
+    setDraft({ ...checked, fixes: {} });
   }, []);
 
-  const setEdit = useCallback((fieldId: string, value: string) => {
-    setDraft((current) => current && { ...current, edits: { ...current.edits, [fieldId]: value } });
+  const setFix = useCallback((fieldId: string, fix: Fix) => {
+    setDraft((current) => current && { ...current, fixes: { ...current.fixes, [fieldId]: fix } });
   }, []);
+
+  const clear = useCallback(() => setDraft(null), []);
 
   const store = useMemo(
-    () => ({ draft, setRecapText, setResult, setEdit }),
-    [draft, setRecapText, setResult, setEdit],
+    () => ({ draft, setRecapText, setResult, setFix, clear }),
+    [draft, setRecapText, setResult, setFix, clear],
   );
   return <DraftContext.Provider value={store}>{children}</DraftContext.Provider>;
 }

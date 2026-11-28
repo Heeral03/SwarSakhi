@@ -5,11 +5,13 @@
 # LLM prompt from it. Order here is the order fields are returned and checked.
 # kind: "text" (value is the quote) or "number" (code reads the number from the quote).
 # Fields listed in polarity_fields are also asked present/absent.
+# unit: shown with the label and the number. It does not convert or check what was said.
 # TODO(verify) the fields, labels and kinds against the official home visit form.
+# TODO(verify) the units (kg and °F) against the official home visit form.
 fields:
   # baby
-  - {id: baby_weight, label: "Baby weight", kind: number}
-  - {id: baby_temperature, label: "Baby temperature", kind: number}
+  - {id: baby_weight, label: "Baby weight", kind: number, unit: "kg"}
+  - {id: baby_temperature, label: "Baby temperature", kind: number, unit: "°F"}
   - {id: feeding, label: "Feeding: breastfeeding and attachment", kind: text}
   - {id: cord, label: "Cord", kind: text}
   - {id: eyes, label: "Eyes", kind: text}
@@ -17,7 +19,7 @@ fields:
   - {id: baby_danger_signs, label: "Baby danger signs", kind: text}
   # mother
   - {id: mother_bleeding, label: "Mother's bleeding", kind: text}
-  - {id: mother_temperature, label: "Mother's temperature", kind: number}
+  - {id: mother_temperature, label: "Mother's temperature", kind: number, unit: "°F"}
   - {id: mother_general, label: "Mother's general condition", kind: text}
   # visit
   - {id: advice_given, label: "Advice the ASHA says she gave", kind: text}

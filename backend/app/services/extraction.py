@@ -4,8 +4,6 @@ recap -> model returns a quote (and polarity) per field -> code derives values -
 verifier -> number warnings and clause snapping -> gap rules. Nothing is saved here.
 """
 
-import re
-from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -22,6 +20,7 @@ from app.schemas import (
 from app.services import llm_cache
 from app.services.gaps import find_gaps
 from app.services.llm_client import ExtractionClient
+from app.services.numbers import distinct_numbers, read_numbers
 from app.services.rules import Rules, field_specs, load_rules
 from app.services.snapping import (
     can_snap,
@@ -30,7 +29,7 @@ from app.services.snapping import (
     quote_passages,
     snap_text_field,
 )
-from app.services.verifier import normalize, verify_extraction
+from app.services.verifier import verify_extraction
 
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "hbnc_extraction.md"
 _PLACEHOLDER = "{{FIELDS}}"
@@ -56,30 +55,18 @@ def build_user_message(recap_text: str) -> str:
     return f"<recap>\n{safe}\n</recap>"
 
 
-def _read_numbers(quote: str) -> list[str]:
-    """Numbers in the order said, as ASCII text. Uses the verifier's normalization."""
-    return re.findall(r"\d+(?:\.\d+)*", normalize(quote))
-
-
-def _same_number_key(number: str) -> Decimal | str:
-    try:
-        return Decimal(number)  # "3.2" and "3.20" are one number
-    except InvalidOperation:  # for example "1.2.3"
-        return number
-
-
 def _from_llm(answer: BaseModel, kind: str, is_polarity: bool) -> tuple[ExtractedField, str | None]:
     """The verifier input for one field, plus a number warning to add if the quote survives."""
     quote = answer.quote if answer.quote and answer.quote.strip() else None
     value, warning = quote, None
     if quote and kind == "number":
-        numbers = _read_numbers(quote)
+        numbers = read_numbers(quote)
         if not numbers:
             # The quote stands in as the value so the verifier can check it. It is removed after.
             warning = "number_not_found"
         else:
             value = numbers[-1]  # a correction comes last; the ASHA confirms it
-            if len({_same_number_key(n) for n in numbers}) > 1:
+            if len(distinct_numbers(numbers)) > 1:
                 warning = "multiple_numbers"
     polarity = answer.polarity if is_polarity else None
     return ExtractedField(value=value, quote=quote, polarity=polarity), warning

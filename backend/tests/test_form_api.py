@@ -29,7 +29,9 @@ def test_endpoint(rules) -> None:
     finally:
         app.dependency_overrides.clear()
     assert response.status_code == 200
-    assert response.json()[0] == {"id": "cord", "label": "Test cord", "kind": "text", "required": True}
+    assert response.json()[0] == {
+        "id": "cord", "label": "Test cord", "kind": "text", "required": True, "unit": "", "yes_no": False,
+    }
 
 
 def test_real_rules_list_every_field_once() -> None:
@@ -37,6 +39,20 @@ def test_real_rules_list_every_field_once() -> None:
     from app.schemas import FIELD_KEYS
 
     assert sorted(f["id"] for f in body) == sorted(FIELD_KEYS)
+
+
+def test_unit_and_yes_no_come_from_the_rules(rules) -> None:
+    rules["copy_blocks"] = []
+    next(f for f in rules["fields"] if f["id"] == "baby_weight")["unit"] = "kg"
+    by_id = {f.id: f for f in form_fields(rules, 14)}
+    assert (by_id["baby_weight"].unit, by_id["cord"].unit) == ("kg", "")
+    assert (by_id["mother_bleeding"].yes_no, by_id["cord"].yes_no) == (True, False)
+
+
+def test_a_unit_must_be_text(rules) -> None:
+    rules["fields"][0]["unit"] = 3
+    with pytest.raises(ValueError, match="unit"):
+        form_fields(rules, 14)
 
 
 def test_visit_day_is_required() -> None:

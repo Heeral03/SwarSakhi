@@ -1,62 +1,102 @@
-import { Pencil } from 'lucide-react';
+import { Check, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '../lib/i18n';
-import { cardStatus, evidence, numbersIn, type CardInput } from '../lib/review';
+import {
+  aiAnswer, canAccept, cardStatus, isOrange, needsFilling, numbersIn, sourceFor,
+  type CardInput, type Fix,
+} from '../lib/review';
+import type { Polarity } from '../lib/types';
+import Button from './Button';
 import FieldEditor from './FieldEditor';
 import FieldMessages from './FieldMessages';
+import FieldValue from './FieldValue';
 import NumberChoices from './NumberChoices';
 import StatusPill from './StatusPill';
+import YesNoButtons from './YesNoButtons';
 
 interface FieldCardProps extends CardInput {
   label: string;
-  onEdit: (value: string) => void;
+  unit?: string;
+  onFix: (fix: Fix) => void;
 }
 
-/** One form field: value, the recap words behind it, status, and an inline way to fix it. */
-export default function FieldCard({ label, onEdit, ...input }: FieldCardProps) {
-  const { field, edit } = input;
+/** One form field: what would be saved, the recap words behind it, and ways to resolve it. */
+export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCardProps) {
+  const { field, kind, yesNo, required, fix } = input;
   const [editing, setEditing] = useState(false);
   const status = cardStatus(input);
-  const flagged = status === 'check' || status === 'notFound' || status === 'required';
-  const value = edit ?? field.value;
-  const words = evidence(field);
+  const answer = fix ?? aiAnswer(input);
+  const filling = needsFilling(input);
   const numbers = field.warnings.includes('multiple_numbers') && field.quote ? numbersIn(field.quote) : [];
+
+  function save(value: string | null, number: string | null) {
+    // New words on a yes/no field: the old answer may no longer fit, so it is cleared.
+    onFix({ source: sourceFor(input), value, number, polarity: null });
+    setEditing(false);
+  }
+
+  function pickPolarity(polarity: Polarity) {
+    onFix({ source: sourceFor(input), value: answer.value, number: null, polarity });
+  }
 
   return (
     <section
       aria-label={label}
-      className={`rounded-card border bg-surface p-4 ${flagged ? 'border-attention' : 'border-border'}`}
+      className={`rounded-card border bg-surface p-4 ${isOrange(status) ? 'border-attention' : 'border-border'}`}
     >
-      {/* The whole summary is the tap target. Spans only: a button cannot hold headings. */}
-      <button type="button" aria-expanded={editing} onClick={() => setEditing(true)} className="block w-full text-left">
-        <span className="flex flex-wrap items-start justify-between gap-2">
-          <span className="min-w-0 font-semibold">{label}</span>
-          <StatusPill status={status} />
-        </span>
-        <span className="mt-2 block break-words text-heading-md">{value || t('field.noValue')}</span>
-        {words && (
-          <span className="mt-2 block break-words text-[16px] text-muted">
-            {t('field.youSaid')} “{words}”
-          </span>
-        )}
-        <span className="mt-2 flex min-h-tap items-center gap-2 font-semibold text-primary">
-          <Pencil aria-hidden="true" size={18} />
-          {t('field.change')}
-        </span>
-      </button>
-
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h2 className="min-w-0 break-words text-base font-semibold">{label}</h2>
+        <StatusPill status={status} />
+      </div>
+      <FieldValue input={input} answer={answer} unit={unit} />
       <FieldMessages {...input} />
-      {numbers.length > 0 && <NumberChoices numbers={numbers} picked={edit} onPick={onEdit} />}
-      {editing && (
+
+      {numbers.length > 0 && (
+        <NumberChoices
+          numbers={numbers}
+          picked={fix?.number}
+          onPick={(number) => onFix({ source: sourceFor(input), value: number, number, polarity: null })}
+        />
+      )}
+      {yesNo && <YesNoButtons picked={answer.polarity} onPick={pickPolarity} />}
+      {filling && !yesNo && !editing && (
+        <FieldEditor label={label} initial="" kind={kind} large onSave={save} />
+      )}
+
+      {editing ? (
         <FieldEditor
           label={label}
-          initial={value ?? ''}
-          onSave={(next) => {
-            onEdit(next);
-            setEditing(false);
-          }}
+          initial={answer.value ?? ''}
+          kind={kind}
+          onSave={save}
           onCancel={() => setEditing(false)}
         />
+      ) : (
+        <div className="mt-3 flex flex-col gap-2">
+          {canAccept(input) && (
+            <Button
+              variant="secondary"
+              onClick={() => onFix({ source: 'accepted_flagged', ...aiAnswer(input) })}
+            >
+              <Check aria-hidden="true" size={18} />
+              {t('field.accept')}
+            </Button>
+          )}
+          {!filling && (
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              <Pencil aria-hidden="true" size={18} />
+              {t('field.change')}
+            </Button>
+          )}
+          {required && filling && (
+            <Button
+              variant="secondary"
+              onClick={() => onFix({ source: 'skipped', value: null, number: null, polarity: null })}
+            >
+              {t('field.notTaken')}
+            </Button>
+          )}
+        </div>
       )}
     </section>
   );

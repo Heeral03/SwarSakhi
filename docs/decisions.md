@@ -340,3 +340,26 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 107. **`sentence_text`** on every field that passed: the full sentence(s) holding the quote, for the
     review screen. `value` and `display_text` stay the clause. It is the clause when sentences
     cannot be told apart, and null for empty or cleared fields.
+
+## P5 part A: review screen
+
+108. **Number reading** moved to `services/numbers.py`, used by extraction, `POST /api/numbers/parse`
+    (new, no LLM) and confirm, so a dictated fix is read by the same code. With two or more
+    different numbers the card asks her to pick; it never picks. Text with none is not accepted,
+    so a number field cannot be blanked.
+109. **Units** are `unit` in the rules (kg, °F), sent by `/api/form` with `yes_no`. TODO(verify).
+    A unit is only a label: nothing converts or checks what was said.
+110. **Card text.** "Poora sentence" shows when it differs from the shown value, with the form
+    clause in bold. "Aapne kaha" shows when it differs from both. A difference in case or closing
+    ".", "!", "।", "," does not count; "?" does. On yes/no cards the quote sits under the big
+    word. This replaces item 87.
+111. **Blocking.** A card blocks Confirm when it has a gap, a warning or a cleared value and no
+    complete fix. Cleared optional fields block too (something may have been lost). Empty
+    optional fields stay orange, with "Sahi hai" and "Badlo", but do not block.
+112. **Sources.** `dictated_fix` when the AI had no answer for the field; `typed_edit` when she
+    changes the AI's answer, including a yes/no tap or a number pick. `accepted_flagged` is
+    "Sahi hai"; `skipped` is "Nahi liya".
+113. **Yes/no fields.** New words clear the yes/no answer, and the card blocks until "Hai" or
+    "Nahi hai" is tapped. A missing one is answered by tapping, with no text box.
+114. **"Sahi hai"** is not offered where it would leave a required field empty. "Nahi liya" is
+    offered only for a required field the recap gave nothing for.

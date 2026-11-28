@@ -22,8 +22,16 @@ def form_fields(rules: Rules, visit_day: int) -> list[FormField]:
     by_day = rules.get("required_by_visit_day") or {}
     required |= {key for key, days in by_day.items() if visit_day in days}
 
+    yes_no = set(rules["polarity_fields"])
     return [
-        FormField(id=key, label=specs[key].label, kind=specs[key].kind, required=key in required)
+        FormField(
+            id=key,
+            label=specs[key].label,
+            kind=specs[key].kind,
+            required=key in required,
+            unit=specs[key].unit,
+            yes_no=key in yes_no,
+        )
         for key in order
     ]
 

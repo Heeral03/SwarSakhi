@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import create_db_and_tables
-from app.routers import followups, form, households, visits
+from app.routers import followups, form, households, numbers, visits
 from app.schemas import HealthResponse
 
 # Shows INFO lines such as LLM token usage. Recap text is never logged.
@@ -45,3 +45,4 @@ app.include_router(households.router)
 app.include_router(visits.router)
 app.include_router(followups.router)
 app.include_router(form.router)
+app.include_router(numbers.router)

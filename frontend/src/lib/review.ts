@@ -1,39 +1,118 @@
-/* Review screen rules. They only decide what to show; the checks themselves run in the backend. */
+/* Review screen rules. The backend repeats these checks at confirm time; it has the final say. */
 import type { PillStatus } from '../components/StatusPill';
-import { WARNING_CODES, type ExtractedField, type Gap, type WarningCode } from './types';
+import { WARNING_CODES, type ExtractedField, type Gap, type Polarity, type WarningCode } from './types';
+
+export type FixSource = 'accepted_flagged' | 'typed_edit' | 'dictated_fix' | 'skipped';
+
+/** A field's answer: what would be saved. */
+export interface Answer {
+  value: string | null;
+  /** Number fields only. */
+  number: string | null;
+  /** Yes/no fields only. */
+  polarity: Polarity | null;
+}
+
+/** What the ASHA did to a field. */
+export interface Fix extends Answer {
+  source: FixSource;
+}
 
 export interface CardInput {
   field: ExtractedField;
   gap?: Gap;
   required: boolean;
-  /** What the ASHA typed or picked. Undefined when untouched. */
-  edit?: string;
+  kind: 'text' | 'number';
+  yesNo: boolean;
+  fix?: Fix;
 }
 
-export function cardStatus({ field, gap, required, edit }: CardInput): PillStatus {
-  if (edit !== undefined) return required && !edit.trim() ? 'required' : 'edited';
+export function aiAnswer({ field, kind, yesNo }: CardInput): Answer {
+  return {
+    value: field.value,
+    number: kind === 'number' ? field.value : null,
+    polarity: yesNo ? field.polarity : null,
+  };
+}
+
+export function hasAnswer({ kind, yesNo }: CardInput, answer: Answer): boolean {
+  if (kind === 'number') return answer.number !== null;
+  const hasText = Boolean(answer.value?.trim());
+  return yesNo ? hasText || answer.polarity !== null : hasText;
+}
+
+/** The backend will not save a flagged field without a fix. */
+export function isFlagged({ field, gap }: CardInput): boolean {
+  return gap !== undefined || field.status === 'cleared' || field.warnings.length > 0;
+}
+
+export function isComplete(input: CardInput, fix: Fix): boolean {
+  if (fix.source === 'skipped') return true;
+  if (input.required && !hasAnswer(input, fix)) return false;
+  // Changing the words of a yes/no field resets the answer, so it must be tapped again.
+  return fix.source === 'accepted_flagged' || !input.yesNo || fix.polarity !== null;
+}
+
+/** True while this card stops Confirm. */
+export function isBlocking(input: CardInput): boolean {
+  return input.fix ? !isComplete(input, input.fix) : isFlagged(input);
+}
+
+export function cardStatus(input: CardInput): PillStatus {
+  const { field, gap, fix } = input;
+  if (fix) {
+    if (!isComplete(input, fix)) return input.required && !hasAnswer(input, fix) ? 'required' : 'check';
+    if (fix.source === 'accepted_flagged') return 'accepted';
+    return fix.source === 'skipped' ? 'skipped' : 'edited';
+  }
   if (field.warnings.length > 0 || gap?.kind === 'needs_check') return 'check';
   if (field.status === 'cleared') return 'notFound';
   if (gap?.kind === 'missing') return 'required';
   return field.value === null ? 'notFound' : 'ok';
 }
 
-/** Counted in the summary line. An empty optional field the recap never mentioned is not. */
-export function needsAttention(input: CardInput): boolean {
-  const status = cardStatus(input);
-  if (status === 'check' || status === 'required') return true;
-  return status === 'notFound' && (input.field.status === 'cleared' || input.gap !== undefined);
+export const isOrange = (status: PillStatus) =>
+  status === 'check' || status === 'notFound' || status === 'required';
+
+/** A required field the recap gave nothing for: it is filled right on the card. */
+export function needsFilling(input: CardInput): boolean {
+  if (!input.required || hasAnswer(input, aiAnswer(input))) return false;
+  return !input.fix || !isComplete(input, input.fix);
+}
+
+/** "Sahi hai" cannot be used to leave a required field empty. */
+export function canAccept(input: CardInput): boolean {
+  if (input.fix || !isOrange(cardStatus(input))) return false;
+  return !input.required || hasAnswer(input, aiAnswer(input));
+}
+
+/** Filling in something the AI did not have is a dictated fix; changing its answer is an edit. */
+export function sourceFor(input: CardInput): FixSource {
+  return hasAnswer(input, aiAnswer(input)) ? 'typed_edit' : 'dictated_fix';
 }
 
 export function isKnownWarning(code: string): code is WarningCode {
   return (WARNING_CODES as readonly string[]).includes(code);
 }
 
-/** The recap words to show under the value. */
-export function evidence(field: ExtractedField): string | null {
-  // For a number the sentence says more than the picked words. For text the value already is
-  // the sentence, so the picked words are shown.
-  return field.display_text && field.display_text !== field.value ? field.display_text : field.quote;
+const forCompare = (text: string) => text.replace(/[\s.।!,]+$/u, '').trim().toLowerCase();
+
+/** Same words, ignoring case and closing punctuation. A "?" counts as a difference. */
+export function sameText(a: string | null, b: string | null): boolean {
+  return a !== null && b !== null && forCompare(a) === forCompare(b);
+}
+
+/** Which recap lines to show under the value, so no text appears three times. */
+export function evidence({ field, yesNo }: CardInput, shown: string | null) {
+  const { quote, sentence_text: sentence } = field;
+  if (yesNo) {
+    // The big word is shown instead of the value, so the quote always sits under it.
+    return { quote, sentence: sameText(sentence, quote) ? null : sentence };
+  }
+  const showSentence = sentence !== null && !sameText(sentence, shown) ? sentence : null;
+  const showQuote =
+    quote !== null && !sameText(quote, shown) && !sameText(quote, showSentence) ? quote : null;
+  return { quote: showQuote, sentence: showSentence };
 }
 
 /** The different numbers in the quote, in the order said. Devanagari digits become ASCII. */

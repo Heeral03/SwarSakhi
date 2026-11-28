@@ -10,6 +10,8 @@ const expected: Record<PillStatus, string> = {
   notFound: 'Nahi mila',
   required: 'Zaroori hai, nahi bola',
   edited: 'Aapne badla',
+  accepted: 'Aapne maana',
+  skipped: 'Nahi liya',
   due: 'Due today',
   overdue: 'Overdue',
   later: 'Later',

@@ -65,6 +65,10 @@ export interface FormField {
   label: string;
   kind: 'text' | 'number';
   required: boolean;
+  /** From the rules, for example "kg". Empty for most fields. */
+  unit: string;
+  /** A yes/no field, answered "present" or "absent". */
+  yes_no: boolean;
 }
 
 /** POST /api/visits/extract */

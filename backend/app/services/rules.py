@@ -24,6 +24,7 @@ class FieldSpec(NamedTuple):
     id: str
     label: str
     kind: str  # one of FIELD_KINDS
+    unit: str = ""  # shown with the label and the number
 
 
 def field_specs(rules: Rules) -> list[FieldSpec]:
@@ -37,6 +38,8 @@ def field_specs(rules: Rules) -> list[FieldSpec]:
             raise ValueError(f"bad field id: {spec.id!r}")
         if not (isinstance(spec.label, str) and spec.label.strip()):
             raise ValueError(f"field {spec.id} needs a label")
+        if not isinstance(spec.unit, str):
+            raise ValueError(f"field {spec.id}: unit must be text")
         if spec.kind not in FIELD_KINDS:
             raise ValueError(f"field {spec.id} has unknown kind {spec.kind!r}")
     if len({spec.id for spec in specs}) != len(specs):

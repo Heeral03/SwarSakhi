@@ -1,26 +1,30 @@
 import { t } from '../lib/i18n';
-import { cardStatus, isKnownWarning, type CardInput } from '../lib/review';
+import { cardStatus, hasAnswer, isKnownWarning, isOrange, type CardInput } from '../lib/review';
 
-/** The plain sentences under a flagged field. */
+/** The plain sentences under a field that still needs the ASHA. */
 export default function FieldMessages(input: CardInput) {
-  const { field, gap, required, edit } = input;
+  const { field, gap, required, yesNo, fix } = input;
   const status = cardStatus(input);
-  if (status === 'ok' || status === 'edited') return null;
+  if (!isOrange(status)) return null;
 
   const sentences: string[] = [];
-  const untouched = edit === undefined;
-  if (untouched && status === 'check') {
-    for (const code of field.warnings) {
-      sentences.push(t(isKnownWarning(code) ? `warning.${code}` : 'warning.unknown'));
+  const cleared = !fix && field.status === 'cleared';
+  if (fix) {
+    // The fix is not complete: say what is still needed.
+    if (required && !hasAnswer(input, fix)) sentences.push(t('field.requiredHelp'));
+    else if (yesNo) sentences.push(t('field.pickYesNo'));
+  } else {
+    if (status === 'check') {
+      for (const code of field.warnings) {
+        sentences.push(t(isKnownWarning(code) ? `warning.${code}` : 'warning.unknown'));
+      }
+      if (field.warnings.length === 0) sentences.push(t('warning.unknown'));
     }
-    if (field.warnings.length === 0) sentences.push(t('warning.unknown'));
+    if (cleared) sentences.push(t(field.reason ? `cleared.${field.reason}` : 'warning.unknown'));
+    if (status === 'notFound' && !cleared) sentences.push(t('field.notSaid'));
+    // A required field with no value says so, whatever else is wrong with it.
+    if (gap?.kind === 'missing') sentences.push(t('field.requiredHelp'));
   }
-  const cleared = untouched && field.status === 'cleared';
-  if (cleared) sentences.push(t(field.reason ? `cleared.${field.reason}` : 'warning.unknown'));
-  if (status === 'notFound' && !cleared) sentences.push(t('field.notSaid'));
-  // A required field with no value says so, whatever else is wrong with it.
-  const stillMissing = untouched ? gap?.kind === 'missing' : required;
-  if (stillMissing) sentences.push(t('field.requiredHelp'));
 
   return (
     <div className="mt-2 text-attention-text">

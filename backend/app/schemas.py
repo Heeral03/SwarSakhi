@@ -167,6 +167,16 @@ class FormField(BaseModel):
     label: str
     kind: str  # "text" | "number"
     required: bool  # for the requested visit day
+    unit: str = ""  # from the rules, for example "kg"
+    yes_no: bool = False  # a polarity field: answered "present" or "absent"
+
+
+class ParseNumberRequest(BaseModel):
+    text: str = Field(max_length=500)
+
+
+class ParsedNumbers(BaseModel):
+    numbers: list[str]
 
 
 class HealthResponse(BaseModel):

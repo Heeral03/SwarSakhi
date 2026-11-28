@@ -43,6 +43,13 @@ export const api = {
 
   form: (visitDay: number) => apiFetch<FormField[]>(`/api/form?visit_day=${visitDay}`),
 
+  /** The backend's own number reader, for values the ASHA dictates. No LLM. */
+  parseNumber: (text: string) =>
+    apiFetch<{ numbers: string[] }>('/api/numbers/parse', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+
   extract: (recapText: string, visitDay: number, signal?: AbortSignal) =>
     USE_MOCK
       ? mockExtract(visitDay, signal)
