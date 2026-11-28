@@ -506,3 +506,21 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 150. **Memory list** is a closed `<details>`. Fields and order come from `/api/form`; short words
     (`say.<id>`) and icons are decoration, with the rules label as fallback. It detects nothing.
     If the form cannot load, the list is left out. The text box is at least 42% of the screen.
+
+## P4b step 3: Review
+
+151. **Groups** are decided from the AI result, so a card never moves while she works:
+    flagged or missing required (always open); verified (folded); empty optional (folded, grey,
+    pill "नहीं बोला"). Cleared optional fields are in the first group. A folded group stays open
+    while a card inside it blocks Confirm. Empty optional cards are no longer orange and no
+    longer offer "सही है" (replaces item 89 and part of 111).
+152. **Two buttons at most.** Exactly two numbers: only the two number buttons, then "बदलो"
+    after the pick. Three or more: "सही है" and "बदलो" (typing then offers the numbers).
+    Required and empty: "बोलो" and "नहीं लिया"; "बोलो" opens the box (no always-open box now).
+    Exception: a missing required yes/no has "है", "नहीं है" and "नहीं लिया", or it could never
+    be left empty on purpose.
+153. **Yes/no cards** have only the two answers, so their words can no longer be edited by hand
+    (replaces item 113). If her words disagree with the tap, the copy line says "(आपने चुना)".
+154. **One solid blue action:** the sticky bottom button. "रखो" in the edit box is outlined.
+    The bar is in the page flow, so it never covers the last card at the end, and
+    `scroll-padding-bottom` keeps focused boxes clear of it.

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
+import Collapsible from '../components/Collapsible';
 import DemoNotice from '../components/DemoNotice';
 import FieldCard from '../components/FieldCard';
 import PageHeader from '../components/PageHeader';
@@ -9,7 +10,7 @@ import { buildCards, type Card } from '../lib/cards';
 import { buildConfirmRequest } from '../lib/confirm';
 import { useDraft, type Draft } from '../lib/draft';
 import { t } from '../lib/i18n';
-import { isBlocking } from '../lib/review';
+import { groupOf, isBlocking, type CardGroup } from '../lib/review';
 import type { ExtractionResult } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
@@ -40,11 +41,30 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
     }
   }
 
+  const inGroup = (group: CardGroup) => cards?.filter((card) => groupOf(card.input) === group) ?? [];
+  const attention = inGroup('attention');
+  const fine = inGroup('fine');
+  const unsaid = inGroup('unsaid');
+  const blocked = (list: Card[]) => list.some((card) => isBlocking(card.input));
+  const show = (list: Card[]) => (
+    <div className="space-y-2">
+      {list.map((card) => (
+        <FieldCard
+          key={card.id}
+          label={card.label}
+          unit={card.unit}
+          {...card.input}
+          onFix={(fix) => setFix(card.id, fix)}
+        />
+      ))}
+    </div>
+  );
+
   return (
     <main>
       <PageHeader
-        title={draft.babyName}
-        subtitle={t('home.visitDay', { day: result.visit_day })}
+        title={t('review.title')}
+        subtitle={`${draft.babyName} · ${t('home.visitDay', { day: result.visit_day })}`}
         backTo={`/visit/${draft.householdId}`}
       />
       <DemoNotice />
@@ -57,36 +77,46 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
       )}
       {cards && (
         <>
-          {left > 0 && (
-            <p className="mb-4 rounded-card border border-attention bg-attention-bg p-3 font-semibold text-attention-text">
-              {t('review.summary', { count: left })}
-            </p>
-          )}
+          <p
+            data-testid="top-line"
+            className={`mb-3 rounded-card border px-3 py-2 font-semibold ${
+              left > 0 ? 'border-attention bg-attention-bg text-attention-text' : 'border-primary text-primary'
+            }`}
+          >
+            {left === 0 ? t('review.allGood') : t(left === 1 ? 'review.summaryOne' : 'review.summary', { count: left })}
+          </p>
           {/* Nothing can be changed while the save is on its way. */}
           <fieldset disabled={saving} className="min-w-0 space-y-3">
-            {cards.map((card) => (
-              <FieldCard
-                key={card.id}
-                label={card.label}
-                unit={card.unit}
-                {...card.input}
-                onFix={(fix) => setFix(card.id, fix)}
-              />
-            ))}
-          </fieldset>
-          <div className="mt-4 space-y-2">
-            {left > 0 && (
-              <p role="status" className="text-center text-attention-text">
-                {t('review.remaining', { count: left })}
-              </p>
+            {attention.length > 0 && (
+              <section aria-label={t('review.groupLook')}>
+                <h2 className="mb-2">{t('review.groupLook')}</h2>
+                {show(attention)}
+              </section>
             )}
+            {fine.length > 0 && (
+              <Collapsible title={t('review.groupFine', { count: fine.length })} forceOpen={blocked(fine)}>
+                {show(fine)}
+              </Collapsible>
+            )}
+            {unsaid.length > 0 && (
+              <Collapsible
+                title={t('review.groupUnsaid', { count: unsaid.length })}
+                forceOpen={blocked(unsaid)}
+                className="bg-surface text-muted"
+              >
+                {show(unsaid)}
+              </Collapsible>
+            )}
+          </fieldset>
+          {/* Sticky, and part of the page flow, so at the end it sits below the last card. */}
+          <div className="sticky bottom-0 -mx-4 mt-4 space-y-2 border-t border-border bg-bg px-4 py-3">
             {error && (
-              <p role="alert" className="rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
+              <p role="alert" className="rounded-card border border-attention bg-attention-bg p-2 text-attention-text">
                 {error}
               </p>
             )}
             <Button disabled={left > 0 || saving} onClick={() => confirm(cards)}>
-              {saving ? t('review.saving') : t('review.confirm')}
+              {saving ? t('review.saving') : left > 0 ? t('review.remaining', { count: left }) : t('review.confirm')}
             </Button>
           </div>
         </>

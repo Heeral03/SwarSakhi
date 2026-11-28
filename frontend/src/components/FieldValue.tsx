@@ -23,7 +23,6 @@ function Sentence({ text, part }: { text: string; part: string | null }) {
 /** What would be saved, and the recap words behind it. */
 export default function FieldValue({ input, answer, unit }: FieldValueProps) {
   const { field, kind, yesNo } = input;
-  const none = t('field.noValue');
   const shown = kind === 'number' ? answer.number : answer.value;
   const word = t(answer.polarity ? `yesno.${answer.polarity}` : 'yesno.unknown');
   const lines = evidence(input, shown);
@@ -33,9 +32,12 @@ export default function FieldValue({ input, answer, unit }: FieldValueProps) {
       {yesNo ? (
         <p className="text-[32px] font-bold leading-normal" data-testid="yes-no-word">{word}</p>
       ) : (
-        <p className="text-heading-md" data-testid="value">
-          {shown ? `${shown}${unit ? ` ${unit}` : ''}` : none}
-        </p>
+        // With nothing to show there is no empty line: the status word says it.
+        shown && (
+          <p className="text-heading-md" data-testid="value">
+            {`${shown}${unit ? ` ${unit}` : ''}`}
+          </p>
+        )
       )}
       {lines.quote && (
         <p className="mt-2 text-small text-muted">{t('field.youSaid')} “{lines.quote}”</p>

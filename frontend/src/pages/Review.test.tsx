@@ -16,6 +16,8 @@ const form: FormField[] = [
   { id: 'bleeding', label: 'Bleeding', kind: 'text', required: true, unit: '', yes_no: true },
   { id: 'cord', label: 'Cord', kind: 'text', required: true, unit: '', yes_no: false },
   { id: 'temp', label: 'Temperature', kind: 'number', required: true, unit: '°F', yes_no: false },
+  { id: 'feeding', label: 'Feeding', kind: 'text', required: false, unit: '', yes_no: false },
+  { id: 'eyes', label: 'Eyes', kind: 'text', required: false, unit: '', yes_no: false },
 ];
 
 const draft: Draft = {
@@ -31,6 +33,9 @@ const draft: Draft = {
         polarity: 'absent', status: 'verified_exact', warnings: ['negation_next_to_quote'] },
       empty('cord'),
       empty('temp'),
+      { ...empty('feeding'), value: 'Doodh pee raha hai.', quote: 'doodh pee raha',
+        display_text: 'Doodh pee raha hai.', sentence_text: 'Doodh pee raha hai.', status: 'verified_exact' },
+      empty('eyes'),
     ],
     gaps: [
       { field_key: 'bleeding', kind: 'needs_check', message_key: 'gap.needs_check' },
@@ -64,10 +69,13 @@ async function open() {
 }
 
 const card = (name: string) => within(screen.getByRole('region', { name }));
-const confirm = () => screen.getByRole('button', { name: t('review.confirm') }) as HTMLButtonElement;
+/** The bottom button: "{n} बाकी" while disabled, "पक्का करो" when ready. */
+const confirm = () =>
+  screen.getByRole('button', { name: new RegExp(`${t('review.confirm')}|बाकी`) }) as HTMLButtonElement;
 const click = (name: string, button: string) =>
   fireEvent.click(card(name).getByRole('button', { name: button }));
 function dictate(name: string, text: string) {
+  if (!card(name).queryByRole('textbox')) click(name, t('field.speak'));
   fireEvent.change(card(name).getByRole('textbox'), { target: { value: text } });
   fireEvent.click(card(name).getByRole('button', { name: t('field.save') }));
 }
@@ -84,7 +92,7 @@ test('Confirm stays disabled until every flag is resolved', async () => {
   click('Temperature (°F)', t('field.notTaken'));
 
   expect(confirm().disabled).toBe(false);
-  expect(screen.queryByText(t('review.remaining', { count: 0 }).replace('0 ', ''))).toBeNull();
+  expect(confirm().textContent).toBe(t('review.confirm'));
 });
 
 test('yes/no buttons change the big word and mark the card', async () => {
@@ -98,17 +106,6 @@ test('yes/no buttons change the big word and mark the card', async () => {
   expect(card('Bleeding').getByText(t('pill.edited'))).toBeTruthy();
 });
 
-test('new words on a yes/no field clear the answer until it is tapped again', async () => {
-  await open();
-  click('Bleeding', t('yesno.absent'));
-  click('Bleeding', t('field.change'));
-  dictate('Bleeding', 'maa ko bleeding hai');
-
-  expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe(t('yesno.unknown'));
-  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
-  click('Bleeding', t('yesno.present'));
-  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
-});
 
 test('Not taken resolves a missing required field, and Correct is not offered for it', async () => {
   await open();
@@ -160,6 +157,8 @@ test('Confirm sends the resolved fields and opens the saved page', async () => {
     ['bleeding', 'typed_edit', 'Maa ko zyada bleeding nahi hai.', 'absent'],
     ['cord', 'dictated_fix', 'naal sookhi hai', null],
     ['temp', 'skipped', null, null],
+    ['feeding', 'ai_verified', 'Doodh pee raha hai.', null],
+    ['eyes', 'ai_verified', null, null],
   ]);
   expect(body.fields[0].ai.warnings).toEqual(['negation_next_to_quote']);
 });
@@ -209,4 +208,70 @@ test('a doubtful yes/no offers only Yes and No', async () => {
   click('Bleeding', t('yesno.present'));
   expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe(t('yesno.present'));
   expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
+});
+
+const details = (title: string) => screen.getByText(title).closest('details') as HTMLDetailsElement;
+const buttons = (name: string) => card(name).getAllByRole('button').map((b) => b.textContent);
+
+test('cards are grouped, and the two other groups start closed', async () => {
+  await open();
+  const first = screen.getByRole('region', { name: t('review.groupLook') });
+  expect(within(first).getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
+    'Bleeding', 'Cord', 'Temperature (°F)',
+  ]);
+  const fine = details(t('review.groupFine', { count: 1 }));
+  const unsaid = details(t('review.groupUnsaid', { count: 1 }));
+  expect([fine.open, unsaid.open]).toEqual([false, false]);
+  expect(unsaid.contains(screen.getByRole('region', { name: 'Eyes' }))).toBe(true);
+});
+
+test('an empty optional card is grey with one button, "speak"', async () => {
+  await open();
+  expect(buttons('Eyes')).toEqual([t('field.speak')]);
+  expect(card('Eyes').getByText(t('pill.empty'))).toBeTruthy();
+  expect(screen.getByRole('region', { name: 'Eyes' }).className).not.toContain('attention');
+});
+
+test('flagged and missing cards have at most two buttons', async () => {
+  await open();
+  expect(buttons('Cord')).toEqual([t('field.speak'), t('field.notTaken')]);
+  expect(buttons('Temperature (°F)')).toEqual([t('field.speak'), t('field.notTaken')]);
+  expect(buttons('Bleeding')).toHaveLength(2);
+});
+
+test('the top line and the bottom button follow what is left', async () => {
+  await open();
+  const top = () => screen.getByTestId('top-line').textContent;
+  const bar = () => screen.getByRole('button', { name: new RegExp(`${t('review.confirm')}|बाकी`) }) as HTMLButtonElement;
+  expect(top()).toBe(t('review.summary', { count: 3 }));
+  expect([bar().textContent, bar().disabled]).toEqual([t('review.remaining', { count: 3 }), true]);
+
+  click('Bleeding', t('yesno.absent'));
+  click('Cord', t('field.notTaken'));
+  expect(top()).toBe(t('review.summaryOne'));
+  click('Temperature (°F)', t('field.notTaken'));
+
+  expect(top()).toBe(t('review.allGood'));
+  expect([bar().textContent, bar().disabled]).toEqual([t('review.confirm'), false]);
+});
+
+test('a complete change inside a folded group does not force it open', async () => {
+  await open();
+  const fine = details(t('review.groupFine', { count: 1 }));
+  click('Feeding', t('field.change'));
+  dictate('Feeding', '');
+  expect(fine.open).toBe(false); // blank on an optional field is complete
+});
+
+test('a blocking card in a folded group keeps the group open', async () => {
+  vi.spyOn(api, 'parseNumber').mockResolvedValue({ numbers: ['99'], checks: { '99': ['number_out_of_range'] } });
+  form.push({ id: 'mtemp', label: 'Mother temp', kind: 'number', required: false, unit: '', yes_no: false });
+  try {
+    await open();
+    const unsaid = details(t('review.groupUnsaid', { count: 2 }));
+    dictate('Mother temp', '99');
+    await waitFor(() => expect(unsaid.open).toBe(true));
+  } finally {
+    form.pop();
+  }
 });

@@ -65,11 +65,18 @@ test('tapping a number button sets that value and marks the field as changed', a
   expect(screen.getByTestId('value').textContent).toBe('2.8 kg');
   expect(screen.getByText(t('pill.edited'))).toBeTruthy();
   expect(screen.queryByText(t('pill.check'))).toBeNull();
-  expect(screen.getByRole('button', { name: '2.8' }).getAttribute('aria-pressed')).toBe('true');
+  // After the pick, the card has one button: change.
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([t('field.change')]);
 });
 
-test('Correct accepts the value as it is', () => {
+test('two numbers show only the two number buttons', () => {
   render(<Card field={weight} />);
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['2.8', '3.2']);
+});
+
+test('a flagged card offers "correct" and "change", and "correct" keeps the value', () => {
+  render(<Card field={{ ...weight, warnings: ['negation_next_to_quote'] }} />);
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([t('field.accept'), t('field.change')]);
   fireEvent.click(screen.getByRole('button', { name: t('field.accept') }));
   expect(screen.getByText(t('pill.accepted'))).toBeTruthy();
   expect(screen.getByTestId('value').textContent).toBe('3.2 kg');

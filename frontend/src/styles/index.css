@@ -14,6 +14,8 @@
   }
 
   html {
+    /* Keeps a focused field from hiding behind the sticky bar on the review screen. */
+    scroll-padding-bottom: 96px;
     background-color: #FFFFFF;
     color: #111111;
   }

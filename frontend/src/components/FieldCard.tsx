@@ -1,10 +1,10 @@
-import { Check, Pencil } from 'lucide-react';
+import { Check, Mic, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../lib/api';
 import { t } from '../lib/i18n';
 import {
-  aiAnswer, canAccept, cardStatus, isOrange, needsAcknowledgement, needsFilling, needsTap, numbersIn, sourceFor,
-  type CardInput, type Fix,
+  aiAnswer, canAccept, cardStatus, hasAnswer, isOrange, needsAcknowledgement, needsFilling,
+  numbersIn, sourceFor, type CardInput, type Fix,
 } from '../lib/review';
 import type { Polarity } from '../lib/types';
 import Button from './Button';
@@ -21,18 +21,21 @@ interface FieldCardProps extends CardInput {
   onFix: (fix: Fix) => void;
 }
 
-/** One form field: what would be saved, the recap words behind it, and ways to resolve it. */
+/**
+ * One form field with at most two buttons: yes/no answers, two numbers, or two actions.
+ * (A missing required yes/no also has "not taken", or it could never be left empty.)
+ */
 export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCardProps) {
-  const { field, kind, yesNo, required, fix } = input;
+  const { field, kind, yesNo, fix } = input;
   const [editing, setEditing] = useState(false);
   const [pickFailed, setPickFailed] = useState(false);
   const status = cardStatus(input);
   const answer = fix ?? aiAnswer(input);
   const filling = needsFilling(input);
   const numbers = field.warnings.includes('multiple_numbers') && field.quote ? numbersIn(field.quote) : [];
+  const chooseNumber = !fix && numbers.length === 2;
 
   function save(value: string | null, number: string | null, warnings?: string[]) {
-    // New words on a yes/no field: the old answer may no longer fit, so it is cleared.
     onFix({ source: sourceFor(input), value, number, polarity: null, warnings });
     setEditing(false);
   }
@@ -52,73 +55,85 @@ export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCa
     onFix({ source: sourceFor(input), value: answer.value, number: null, polarity });
   }
 
+  const skip = (
+    <Button
+      variant="secondary"
+      onClick={() => onFix({ source: 'skipped', value: null, number: null, polarity: null })}
+    >
+      {t('field.notTaken')}
+    </Button>
+  );
+  const accept = (next: Fix) => (
+    <Button variant="secondary" onClick={() => onFix(next)}>
+      <Check aria-hidden="true" size={20} />
+      {t('field.accept')}
+    </Button>
+  );
+  // "Change" when there is something to change, "Speak" when there is nothing yet.
+  const open = (speak: boolean) => (
+    <Button variant="secondary" onClick={() => setEditing(true)}>
+      {speak ? <Mic aria-hidden="true" size={20} /> : <Pencil aria-hidden="true" size={20} />}
+      {t(speak ? 'field.speak' : 'field.change')}
+    </Button>
+  );
+
+  let actions;
+  if (yesNo) {
+    actions = (
+      <>
+        <YesNoButtons picked={answer.polarity} onPick={pickPolarity} />
+        {filling && <div className="mt-2">{skip}</div>}
+      </>
+    );
+  } else if (editing) {
+    actions = (
+      <FieldEditor
+        label={label}
+        initial={answer.value ?? ''}
+        kind={kind}
+        fieldId={field.id}
+        onSave={save}
+        onCancel={() => setEditing(false)}
+      />
+    );
+  } else if (chooseNumber) {
+    actions = <NumberChoices numbers={numbers} onPick={pickNumber} />;
+  } else {
+    actions = (
+      <div className="mt-3 flex gap-2">
+        {fix && needsAcknowledgement(input) ? (
+          <>
+            {accept({ ...fix, acknowledged: true })}
+            {open(false)}
+          </>
+        ) : filling ? (
+          <>
+            {open(true)}
+            {skip}
+          </>
+        ) : (
+          <>
+            {canAccept(input) && accept({ source: 'accepted_flagged', ...aiAnswer(input) })}
+            {open(!hasAnswer(input, answer))}
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section
       aria-label={label}
-      className={`rounded-card border bg-surface p-4 ${isOrange(status) ? 'border-attention' : 'border-border'}`}
+      className={`rounded-card border p-3 ${isOrange(status) ? 'border-attention bg-bg' : 'border-border bg-surface'}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="min-w-0 break-words text-base font-semibold">{label}</h2>
+        <h3 className="min-w-0 break-words text-base font-semibold">{label}</h3>
         <StatusPill status={status} />
       </div>
       <FieldValue input={input} answer={answer} unit={unit} />
       <FieldMessages {...input} />
-
-      {numbers.length > 0 && (
-        <NumberChoices
-          numbers={numbers}
-          picked={fix?.number}
-          onPick={pickNumber}
-        />
-      )}
+      {actions}
       {pickFailed && <p role="alert" className="mt-2 text-attention-text">{t('field.numberCheckFailed')}</p>}
-      {yesNo && <YesNoButtons picked={answer.polarity} onPick={pickPolarity} />}
-      {filling && !yesNo && !editing && (
-        <FieldEditor label={label} initial="" kind={kind} fieldId={field.id} large onSave={save} />
-      )}
-
-      {editing ? (
-        <FieldEditor
-          label={label}
-          initial={answer.value ?? ''}
-          kind={kind}
-          fieldId={field.id}
-          onSave={save}
-          onCancel={() => setEditing(false)}
-        />
-      ) : (
-        <div className="mt-3 flex flex-col gap-2">
-          {fix && needsAcknowledgement(input) && (
-            <Button variant="secondary" onClick={() => onFix({ ...fix, acknowledged: true })}>
-              <Check aria-hidden="true" size={18} />
-              {t('field.accept')}
-            </Button>
-          )}
-          {canAccept(input) && (
-            <Button
-              variant="secondary"
-              onClick={() => onFix({ source: 'accepted_flagged', ...aiAnswer(input) })}
-            >
-              <Check aria-hidden="true" size={18} />
-              {t('field.accept')}
-            </Button>
-          )}
-          {!filling && !(needsTap(input) && !fix) && (
-            <Button variant="secondary" onClick={() => setEditing(true)}>
-              <Pencil aria-hidden="true" size={18} />
-              {t('field.change')}
-            </Button>
-          )}
-          {required && filling && (
-            <Button
-              variant="secondary"
-              onClick={() => onFix({ source: 'skipped', value: null, number: null, polarity: null })}
-            >
-              {t('field.notTaken')}
-            </Button>
-          )}
-        </div>
-      )}
     </section>
   );
 }

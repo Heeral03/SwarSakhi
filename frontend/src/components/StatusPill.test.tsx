@@ -13,6 +13,7 @@ const expected: Record<PillStatus, string> = {
   edited: 'आपने बदला',
   accepted: 'आपने माना',
   skipped: 'नहीं लिया',
+  empty: 'नहीं बोला',
   due: 'आज',
   overdue: 'देर हो गई',
   later: 'बाद में',

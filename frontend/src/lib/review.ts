@@ -73,7 +73,16 @@ export function cardStatus(input: CardInput): PillStatus {
   if (field.warnings.length > 0 || gap?.kind === 'needs_check') return 'check';
   if (field.status === 'cleared') return 'notFound';
   if (gap?.kind === 'missing') return 'required';
-  return field.value === null ? 'notFound' : 'ok';
+  // Not flagged and nothing there: an optional field she did not talk about. Grey, not orange.
+  return hasAnswer(input, aiAnswer(input)) ? 'ok' : 'empty';
+}
+
+export type CardGroup = 'attention' | 'fine' | 'unsaid';
+
+/** Decided from the AI result only, so a card never jumps to another group while she works. */
+export function groupOf(input: CardInput): CardGroup {
+  if (isFlagged(input)) return 'attention';
+  return hasAnswer(input, aiAnswer(input)) ? 'fine' : 'unsaid';
 }
 
 export const isOrange = (status: PillStatus) =>

@@ -9,15 +9,13 @@ interface FieldEditorProps {
   initial: string;
   kind: 'text' | 'number';
   fieldId: string;
-  /** The large "Boliye" box on a missing required field. It has no Cancel. */
-  large?: boolean;
   /** `number` and `warnings` are set for number fields only, and come from the backend. */
   onSave: (value: string | null, number: string | null, warnings?: string[]) => void;
-  onCancel?: () => void;
+  onCancel: () => void;
 }
 
 /** Inline box to type or dictate a value (Wispr types into it). No modal, no LLM call. */
-export default function FieldEditor({ label, initial, kind, fieldId, large, onSave, onCancel }: FieldEditorProps) {
+export default function FieldEditor({ label, initial, kind, fieldId, onSave, onCancel }: FieldEditorProps) {
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -50,10 +48,10 @@ export default function FieldEditor({ label, initial, kind, fieldId, large, onSa
   return (
     <div className="mt-3 space-y-2">
       <textarea
-        autoFocus={!large}
-        rows={large ? 4 : 3}
+        autoFocus // so Wispr can type straight away
+        rows={3}
         aria-label={t('field.inputLabel', { label })}
-        placeholder={large ? t('field.speak') : undefined}
+        placeholder={t('recap.placeholder')}
         value={text}
         maxLength={500}
         readOnly={busy}
@@ -62,14 +60,19 @@ export default function FieldEditor({ label, initial, kind, fieldId, large, onSa
           setProblem(null);
           setChoices([]);
         }}
-        className={`block w-full rounded-card border bg-bg p-3 ${large ? 'border-attention text-heading-md placeholder:text-muted' : 'border-border text-base'}`}
+        className="block w-full rounded-card border border-primary bg-bg p-3 text-base placeholder:text-muted"
       />
       {problem && <p role="alert" className="text-attention-text">{problem}</p>}
       {choices.length > 0 && (
-        <NumberChoices numbers={choices} onPick={(number) => onSave(text.trim(), number, checks[number])} />
+        <NumberChoices withLabel numbers={choices} onPick={(number) => onSave(text.trim(), number, checks[number])} />
       )}
-      <Button disabled={busy || (large && !text.trim())} onClick={save}>{t('field.save')}</Button>
-      {onCancel && <Button variant="secondary" onClick={onCancel}>{t('field.cancel')}</Button>}
+      {/* Outlined, not solid: the one solid blue action on the screen is the bottom bar. */}
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="secondary" className="!border-2 !border-primary !text-primary" disabled={busy} onClick={save}>
+          {t('field.save')}
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>{t('field.cancel')}</Button>
+      </div>
     </div>
   );
 }
