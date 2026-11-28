@@ -1,9 +1,8 @@
-import { Copy, Home as HomeIcon } from 'lucide-react';
+import { CircleCheck, Copy, Home as HomeIcon } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import DemoNotice from '../components/DemoNotice';
-import PageHeader from '../components/PageHeader';
 import StatusPill, { type PillStatus } from '../components/StatusPill';
 import { api } from '../lib/api';
 import { useDraft } from '../lib/draft';
@@ -34,7 +33,10 @@ export default function Saved() {
 
   return (
     <main>
-      <PageHeader title={t('saved.title')} />
+      <h1 className="mb-4 flex flex-col items-center gap-1 text-center">
+        <CircleCheck aria-hidden="true" size={72} className="text-primary" />
+        {t('saved.title')}
+      </h1>
       <DemoNotice />
       {!data && !failed && <p className="text-muted">{t('loading')}</p>}
       {failed && (
@@ -45,12 +47,13 @@ export default function Saved() {
       )}
       {data && (
         <section className="space-y-2 rounded-card border border-border bg-surface p-4">
-          <h2 className="break-words">{data.baby_name}</h2>
-          <p>{t('home.visitDay', { day: data.visit_day })}</p>
+          <p className="break-words text-muted">
+            {data.baby_name} · {t('home.visitDay', { day: data.visit_day })}
+          </p>
           {data.next_visit_date && data.next_visit_day !== null ? (
             <>
               <p className="font-semibold">{t('saved.nextVisit')}</p>
-              <p className="text-heading-md">{formatDate(data.next_visit_date)}</p>
+              <p className="text-[32px] font-bold leading-normal">{formatDate(data.next_visit_date)}</p>
               <p>{t('home.visitDay', { day: data.next_visit_day })}</p>
               {data.next_visit_state && <StatusPill status={NEXT_PILL[data.next_visit_state]} />}
             </>

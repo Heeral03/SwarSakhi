@@ -524,3 +524,10 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 154. **One solid blue action:** the sticky bottom button. "रखो" in the edit box is outlined.
     The bar is in the page flow, so it never covers the last card at the end, and
     `scroll-padding-bottom` keeps focused boxes clear of it.
+
+## P4b step 4: Home and Saved
+
+155. **Home** asks "आज किसके घर जाना है?". Each baby is one button: name, pill, mother's name
+    (kept so she picks the right house), visit day and date. The API order is kept.
+156. **Saved** is a check icon with "हो गया", the baby and day, the next date large, and two
+    buttons: "कॉपी करो" and "होम".

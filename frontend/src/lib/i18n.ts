@@ -19,10 +19,9 @@ const en = {
   'pill.later': 'Later',
   'pill.empty': 'Not said',
 
+  'home.title': 'Whose home today?',
   'home.visitDay': 'Visit day {day}',
   'home.mother': 'Mother: {name}',
-  'home.dueDate': 'Date: {date}',
-  'home.start': 'Start visit',
   'home.error': 'Could not get the list.',
   'home.empty': 'No visits now.',
 
@@ -148,10 +147,9 @@ const hi: Record<TranslationKey, string> = {
   'pill.later': 'बाद में',
   'pill.empty': 'नहीं बोला',
 
+  'home.title': 'आज किसके घर जाना है?',
   'home.visitDay': 'विज़िट दिन {day}',
   'home.mother': 'माँ: {name}',
-  'home.dueDate': 'तारीख़: {date}',
-  'home.start': 'विज़िट शुरू करो',
   'home.error': 'सूची नहीं मिली।',
   'home.empty': 'अभी कोई विज़िट नहीं है।',
 

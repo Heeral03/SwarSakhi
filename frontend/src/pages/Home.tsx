@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import PageHeader from '../components/PageHeader';
@@ -14,7 +15,7 @@ export default function Home() {
 
   return (
     <main>
-      <PageHeader title={t('app.name')} />
+      <PageHeader title={t('home.title')} />
       {!data && !failed && <p className="text-muted">{t('loading')}</p>}
       {failed && (
         <div className="space-y-3">
@@ -23,19 +24,32 @@ export default function Home() {
         </div>
       )}
       {data?.length === 0 && <p className="text-muted">{t('home.empty')}</p>}
-      <ul className="space-y-3">
+      <ul className="space-y-2">
         {data?.map((home) => (
-          <li key={home.id} className="rounded-card border border-border bg-surface p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h2 className="min-w-0 break-words text-base font-semibold">{home.baby_name}</h2>
-              <StatusPill status={home.due_state} />
-            </div>
-            <p className="break-words text-muted">{t('home.mother', { name: home.mother_name })}</p>
-            <p className="mt-1">{t('home.visitDay', { day: home.next_visit_day })}</p>
-            <p className="text-muted">{t('home.dueDate', { date: formatDate(home.next_visit_due) })}</p>
-            <Button className="mt-3" onClick={() => navigate(`/visit/${home.id}`)}>
-              {t('home.start')}
-            </Button>
+          <li key={home.id}>
+            {/* The whole card is the one tap target for this baby. Spans only inside a button. */}
+            <button
+              type="button"
+              onClick={() => navigate(`/visit/${home.id}`)}
+              className={`flex w-full items-center gap-3 rounded-card border bg-surface px-4 py-3 text-left ${
+                home.due_state === 'overdue' ? 'border-attention' : 'border-border hover:border-primary'
+              }`}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center justify-between gap-x-2">
+                  <span className="break-words font-semibold">{home.baby_name}</span>
+                  <StatusPill status={home.due_state} />
+                </span>
+                {/* The mother's name helps her pick the right house. */}
+                <span className="block break-words text-small text-muted">
+                  {t('home.mother', { name: home.mother_name })}
+                </span>
+                <span className="block text-small">
+                  {t('home.visitDay', { day: home.next_visit_day })} · {formatDate(home.next_visit_due)}
+                </span>
+              </span>
+              <ChevronRight aria-hidden="true" size={24} className="shrink-0 text-primary" />
+            </button>
           </li>
         ))}
       </ul>
