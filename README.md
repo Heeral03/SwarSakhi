@@ -33,6 +33,16 @@ Seed 8 fictional households:
 make seed
 ```
 
+## Try extraction (real LLM)
+
+```bash
+cd backend
+echo "naal sookhi hai, doodh pee raha hai" | .venv/bin/python -m scripts.try_extract --visit-day 3
+```
+
+Use invented text only. It is sent to the LLM provider. Replies are cached in `backend/.cache/llm/`
+(git-ignored); set `LLM_CACHE=0` to turn that off.
+
 ## Test
 
 ```bash

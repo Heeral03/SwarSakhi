@@ -7,6 +7,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 *.db
+# Cached LLM replies hold words from recaps
+backend/.cache/
 
 # Node / frontend
 node_modules/

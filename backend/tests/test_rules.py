@@ -5,7 +5,7 @@ from app.services.rules import load_rules
 
 def test_real_rules_file_loads_with_expected_top_level_keys() -> None:
     rules = load_rules()
-    expected = {"visit_days", "day_offset", "required_fields", "required_by_visit_day", "copy_blocks"}
+    expected = {"visit_days", "day_offset", "required_fields", "required_by_visit_day", "copy_blocks", "fields"}
     expected |= {"negation_words", "negation_window", "polarity_fields"}
     assert expected <= set(rules)
 

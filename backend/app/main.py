@@ -1,5 +1,6 @@
 """FastAPI application entry point. Run with: uvicorn app.main:app (from backend/)."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -10,6 +11,9 @@ from app.config import get_settings
 from app.db import create_db_and_tables
 from app.routers import followups, households, visits
 from app.schemas import HealthResponse
+
+# Shows INFO lines such as LLM token usage. Recap text is never logged.
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
 settings = get_settings()
 

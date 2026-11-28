@@ -1,45 +1,32 @@
 """Pydantic schemas for LLM output, verified output, gaps, visit states and copy blocks."""
 
 from datetime import date
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, create_model, field_validator
 
-
-class ExtractedField(BaseModel):
-    """What the LLM says the ASHA said. `quote` must be copied from her recap."""
-
-    value: Optional[str] = None
-    quote: Optional[str] = None
-    # Set only for the polarity fields in the rules file: is the thing there or not?
-    polarity: Optional[Literal["present", "absent"]] = None
-
-
-class HBNCExtraction(BaseModel):
-    """Raw LLM output for one HBNC visit. Every field starts empty (null)."""
-
-    # baby
-    baby_weight: ExtractedField = Field(default_factory=ExtractedField)
-    baby_temperature: ExtractedField = Field(default_factory=ExtractedField)
-    feeding: ExtractedField = Field(default_factory=ExtractedField)  # breastfeeding and attachment
-    cord: ExtractedField = Field(default_factory=ExtractedField)
-    eyes: ExtractedField = Field(default_factory=ExtractedField)
-    activity: ExtractedField = Field(default_factory=ExtractedField)  # body tone and cry
-    baby_danger_signs: ExtractedField = Field(default_factory=ExtractedField)
-    # mother
-    mother_bleeding: ExtractedField = Field(default_factory=ExtractedField)
-    mother_temperature: ExtractedField = Field(default_factory=ExtractedField)
-    mother_general: ExtractedField = Field(default_factory=ExtractedField)
-    # visit
-    advice_given: ExtractedField = Field(default_factory=ExtractedField)
-    referral_noted: ExtractedField = Field(default_factory=ExtractedField)
-
-
-FIELD_KEYS: tuple[str, ...] = tuple(HBNCExtraction.model_fields.keys())
+from app.services.rules import Rules, field_specs, load_rules
 
 
 VerifyStatus = Literal["empty", "verified_exact", "cleared"]
 ClearReason = Literal["no_quote", "quote_too_short", "quote_not_found"]
+Polarity = Literal["present", "absent"]
+
+
+class ExtractedField(BaseModel):
+    """One form field. The verifier reads value, quote and polarity.
+
+    In an API result (ExtractionResult) `id`, `status`, `reason` and `warnings` are filled too.
+    """
+
+    id: Optional[str] = None
+    value: Optional[str] = None
+    quote: Optional[str] = None
+    # Set only for the polarity fields in the rules file: is the thing there or not?
+    polarity: Optional[Polarity] = None
+    status: Optional[VerifyStatus] = None
+    reason: Optional[ClearReason] = None
+    warnings: list[str] = Field(default_factory=list)
 
 
 class VerifiedField(BaseModel):
@@ -52,21 +39,42 @@ class VerifiedField(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
-class VerifiedExtraction(BaseModel):
-    """Same keys as HBNCExtraction, each a VerifiedField. Unverified fields are cleared."""
+# The field names come from `fields` in rules/hbnc.yaml and are typed nowhere else.
+FIELD_KEYS: tuple[str, ...] = tuple(spec.id for spec in field_specs(load_rules()))
 
-    baby_weight: VerifiedField = Field(default_factory=VerifiedField)
-    baby_temperature: VerifiedField = Field(default_factory=VerifiedField)
-    feeding: VerifiedField = Field(default_factory=VerifiedField)
-    cord: VerifiedField = Field(default_factory=VerifiedField)
-    eyes: VerifiedField = Field(default_factory=VerifiedField)
-    activity: VerifiedField = Field(default_factory=VerifiedField)
-    baby_danger_signs: VerifiedField = Field(default_factory=VerifiedField)
-    mother_bleeding: VerifiedField = Field(default_factory=VerifiedField)
-    mother_temperature: VerifiedField = Field(default_factory=VerifiedField)
-    mother_general: VerifiedField = Field(default_factory=VerifiedField)
-    advice_given: VerifiedField = Field(default_factory=VerifiedField)
-    referral_noted: VerifiedField = Field(default_factory=VerifiedField)
+
+def _one_per_field(name: str, field_type: type[BaseModel], doc: str) -> type[BaseModel]:
+    fields: dict[str, Any] = {
+        key: (field_type, Field(default_factory=field_type)) for key in FIELD_KEYS
+    }
+    return create_model(name, __doc__=doc, **fields)
+
+
+HBNCExtraction = _one_per_field(
+    "HBNCExtraction", ExtractedField, "Verifier input: one ExtractedField per form field."
+)
+VerifiedExtraction = _one_per_field(
+    "VerifiedExtraction", VerifiedField, "Verifier output. Unverified fields are cleared."
+)
+
+
+class LLMField(BaseModel):
+    """All the model may return for a field. There is no `value`: the model selects, code writes."""
+
+    # No defaults and no extra keys, as strict JSON schema requires.
+    model_config = ConfigDict(extra="forbid")
+
+    quote: Optional[str]
+    polarity: Optional[Polarity]
+
+
+def build_llm_output_model(rules: Rules) -> type[BaseModel]:
+    """The LLMOutput model: one required LLMField per field in the rules."""
+    ids = [spec.id for spec in field_specs(rules)]
+    if unknown := set(ids) - set(FIELD_KEYS):
+        raise ValueError(f"fields unknown to the form: {sorted(unknown)}")
+    fields: dict[str, Any] = {key: (LLMField, ...) for key in ids}
+    return create_model("LLMOutput", __config__=ConfigDict(extra="forbid"), **fields)
 
 
 GapKind = Literal["missing", "needs_check"]
@@ -78,6 +86,38 @@ class Gap(BaseModel):
     field_key: str
     kind: GapKind
     message_key: str  # i18n key, for example "gap.missing"
+
+
+MAX_RECAP_CHARS = 5000  # a 60 second recap is far shorter; keeps within the token limit
+
+
+class ExtractRequest(BaseModel):
+    recap_text: str = Field(max_length=MAX_RECAP_CHARS)
+    visit_day: int
+
+    @field_validator("recap_text")
+    @classmethod
+    def _not_blank(cls, text: str) -> str:
+        if not text.strip():
+            raise ValueError("recap_text is blank")
+        return text
+
+    @field_validator("visit_day")
+    @classmethod
+    def _scheduled_day(cls, day: int) -> int:
+        # A wrong day would silently drop that day's required fields.
+        known = {d for days in load_rules()["visit_days"].values() for d in days}
+        if day not in known:
+            raise ValueError(f"visit_day must be one of {sorted(known)}")
+        return day
+
+
+class ExtractionResult(BaseModel):
+    """What POST /api/visits/extract returns. Nothing here is saved."""
+
+    visit_day: int
+    fields: list[ExtractedField]
+    gaps: list["Gap"]
 
 
 class Block(BaseModel):
@@ -101,3 +141,6 @@ class VisitStatus(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
+
+
+ExtractionResult.model_rebuild()

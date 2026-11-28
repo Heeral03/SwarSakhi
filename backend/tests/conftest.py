@@ -2,14 +2,68 @@
 
 from collections.abc import Callable
 
+import httpx
 import pytest
 
+from app.config import get_settings
 from app.schemas import ExtractedField, HBNCExtraction
+
+
+@pytest.fixture(autouse=True)
+def isolate_llm(monkeypatch, tmp_path):
+    """No real network, no real API key, and a throwaway cache for every test."""
+
+    def _blocked(*_args, **_kwargs):
+        raise AssertionError("tests must not use the real network")
+
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _blocked)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "LLM_API_KEY", "test-key-not-real")
+    monkeypatch.setattr(settings, "LLM_BASE_URL", "https://llm.test/v1")
+    monkeypatch.setattr(settings, "LLM_MODEL", "test-model")
+    monkeypatch.setattr(settings, "LLM_CACHE", False)
+    monkeypatch.setattr("app.services.llm_cache.CACHE_DIR", tmp_path / "llm-cache")
+
+
+class FakeClient:
+    """Stands in for LLMClient. Returns the given quotes and records every call."""
+
+    model = "fake-model"
+
+    def __init__(self, answers: dict | None = None, error: Exception | None = None) -> None:
+        self.answers = answers or {}
+        self.error = error
+        self.calls: list[tuple[str, str]] = []
+
+    def complete(self, system_prompt, user_message, output_model):
+        self.calls.append((system_prompt, user_message))
+        if self.error:
+            raise self.error
+        reply = {}
+        for key in output_model.model_fields:
+            answer = self.answers.get(key)
+            quote, polarity = answer if isinstance(answer, tuple) else (answer, None)
+            reply[key] = {"quote": quote, "polarity": polarity}
+        return output_model.model_validate(reply)
+
+
+@pytest.fixture
+def fake_client():
+    return FakeClient
 
 
 @pytest.fixture
 def rules() -> dict:
     return {
+        # A subset of the form fields, with made-up labels.
+        "fields": [
+            {"id": "feeding", "label": "Test feeding", "kind": "text"},
+            {"id": "cord", "label": "Test cord", "kind": "text"},
+            {"id": "baby_weight", "label": "Test weight", "kind": "number"},
+            {"id": "baby_temperature", "label": "Test temperature", "kind": "number"},
+            {"id": "baby_danger_signs", "label": "Test danger", "kind": "text"},
+            {"id": "mother_bleeding", "label": "Test bleeding", "kind": "text"},
+        ],
         "visit_days": {
             "institutional": [3, 7, 14, 21],
             "home": [1, 3, 7, 14, 21],

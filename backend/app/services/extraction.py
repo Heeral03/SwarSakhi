@@ -1,19 +1,152 @@
-"""LLM extraction: one call turns the ASHA's recap into an HBNCExtraction. Stub."""
+"""Extractive LLM extraction. The model selects spans; code writes every value.
 
-from app.schemas import HBNCExtraction
+recap -> model returns a quote (and polarity) per field -> code derives values ->
+verifier -> gap rules. Nothing is saved here.
+"""
+
+import re
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from app.config import get_settings
+from app.schemas import (
+    ExtractedField,
+    ExtractionResult,
+    HBNCExtraction,
+    VerifiedExtraction,
+    build_llm_output_model,
+)
+from app.services import llm_cache
+from app.services.gaps import find_gaps
+from app.services.llm_client import ExtractionClient
+from app.services.rules import Rules, field_specs, load_rules
+from app.services.verifier import normalize, verify_extraction
+
+PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "hbnc_extraction.md"
+_PLACEHOLDER = "{{FIELDS}}"
 
 
-def extract_hbnc(raw_text: str, visit_day: int) -> HBNCExtraction:
-    """Ask the LLM to fill the HBNC form from `raw_text`.
+def build_system_prompt(rules: Rules) -> str:
+    """The prompt file with {{FIELDS}} filled from the rules."""
+    template = PROMPT_PATH.read_text(encoding="utf-8")
+    if _PLACEHOLDER not in template:
+        raise ValueError(f"the prompt file has no {_PLACEHOLDER} placeholder")
+    yes_no = set(rules["polarity_fields"])
+    lines = (
+        f"- {spec.id} ({'yes/no' if spec.id in yes_no else spec.kind}): {spec.label}"
+        for spec in field_specs(rules)
+    )
+    return template.replace(_PLACEHOLDER, "\n".join(lines))
 
-    Every value needs a quote copied from `raw_text`. Missing values come back as null.
-    The AI never decides dates.
+
+def build_user_message(recap_text: str) -> str:
+    # Angle brackets are removed so the recap cannot close its own tags. The verifier
+    # ignores punctuation, so this does not affect quote matching.
+    safe = recap_text.replace("<", " ").replace(">", " ")
+    return f"<recap>\n{safe}\n</recap>"
+
+
+def _read_numbers(quote: str) -> list[str]:
+    """Numbers in the order said, as ASCII text. Uses the verifier's normalization."""
+    return re.findall(r"\d+(?:\.\d+)*", normalize(quote))
+
+
+def _same_number_key(number: str) -> Decimal | str:
+    try:
+        return Decimal(number)  # "3.2" and "3.20" are one number
+    except InvalidOperation:  # for example "1.2.3"
+        return number
+
+
+def _from_llm(answer: BaseModel, kind: str, is_polarity: bool) -> tuple[ExtractedField, str | None]:
+    """The verifier input for one field, plus a number warning to add if the quote survives."""
+    quote = answer.quote if answer.quote and answer.quote.strip() else None
+    value, warning = quote, None
+    if quote and kind == "number":
+        numbers = _read_numbers(quote)
+        if not numbers:
+            # The quote stands in as the value so the verifier can check it. It is removed after.
+            warning = "number_not_found"
+        else:
+            value = numbers[-1]  # a correction comes last; the ASHA confirms it
+            if len({_same_number_key(n) for n in numbers}) > 1:
+                warning = "multiple_numbers"
+    polarity = answer.polarity if is_polarity else None
+    return ExtractedField(value=value, quote=quote, polarity=polarity), warning
+
+
+def _ask_model(
+    recap_text: str, visit_day: int, client: ExtractionClient, rules: Rules
+) -> BaseModel:
+    prompt = build_system_prompt(rules)
+    output_model = build_llm_output_model(rules)
+    use_cache = get_settings().LLM_CACHE
+    if use_cache:
+        key = llm_cache.cache_key(
+            model=client.model, prompt=prompt, rules=rules, recap_text=recap_text, visit_day=visit_day
+        )
+        if (cached := llm_cache.read(key, output_model)) is not None:
+            return cached
+    output = client.complete(prompt, build_user_message(recap_text), output_model)
+    if use_cache:
+        llm_cache.write(key, output)
+    return output
+
+
+def extract(
+    recap_text: str, visit_day: int, client: ExtractionClient, rules: Rules | None = None
+) -> ExtractionResult:
+    """Fill the form from the recap, verify every quote, and list the gaps.
 
     Args:
-        raw_text: The dictated recap, as typed by Wispr Flow.
-        visit_day: The HBNC visit day (for example 3 or 7). Used only for the prompt.
+        recap_text: The dictated recap, exactly as typed by Wispr Flow.
+        visit_day: The HBNC visit day. Used for the gap rules.
+        client: Anything with `.model` and `.complete()`.
+        rules: Rules dict; rules/hbnc.yaml is loaded when None.
 
-    Returns:
-        The unverified extraction. Pass it through verifier.verify_extraction before use.
+    Raises:
+        ExtractionError, RateLimited: from the client. No partial result is returned.
     """
-    raise NotImplementedError("implement in build phase")
+    rules = load_rules() if rules is None else rules
+    llm_output = _ask_model(recap_text, visit_day, client, rules)
+    specs = field_specs(rules)
+    polarity_fields = set(rules["polarity_fields"])
+
+    candidates: dict[str, ExtractedField] = {}
+    number_warnings: dict[str, str] = {}
+    for spec in specs:
+        candidates[spec.id], warning = _from_llm(
+            getattr(llm_output, spec.id), spec.kind, spec.id in polarity_fields
+        )
+        if warning:
+            number_warnings[spec.id] = warning
+
+    verified: VerifiedExtraction = verify_extraction(HBNCExtraction(**candidates), recap_text, rules)
+
+    updates = {}
+    for key, warning in number_warnings.items():
+        field = getattr(verified, key)
+        if field.status != "verified_exact":
+            continue
+        change: dict = {"warnings": [*field.warnings, warning]}
+        if warning == "number_not_found":
+            change["value"] = None  # a number field never holds words
+        updates[key] = field.model_copy(update=change)
+    verified = verified.model_copy(update=updates)
+
+    fields = []
+    for spec in specs:
+        checked = getattr(verified, spec.id)
+        fields.append(
+            ExtractedField(
+                id=spec.id,
+                # A cleared or empty field carries nothing the model claimed.
+                polarity=candidates[spec.id].polarity if checked.status == "verified_exact" else None,
+                **checked.model_dump(),
+            )
+        )
+    return ExtractionResult(
+        visit_day=visit_day, fields=fields, gaps=find_gaps(verified, visit_day, rules)
+    )

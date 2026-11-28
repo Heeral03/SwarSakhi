@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     LLM_API_KEY: str = ""
     LLM_BASE_URL: str = ""
     LLM_MODEL: str = ""
+    LLM_CACHE: bool = True  # reuse stored replies for identical requests (backend/.cache/llm/)
 
     DATABASE_URL: str = "sqlite:///./asha.db"
     CORS_ORIGINS: str = "http://localhost:5173"

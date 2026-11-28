@@ -20,11 +20,11 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 ```
 backend/app/          main.py config.py db.py models.py schemas.py
 backend/app/routers/ households.py visits.py followups.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py
 backend/app/prompts/  hbnc_extraction.md
-backend/app/rules/    hbnc.yaml           (config: visit days, required fields, copy blocks)
+backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
 backend/data/         mock_recaps.json    (eval cases, mock only)
-backend/scripts/      seed.py
+backend/scripts/      seed.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         run_eval.py
 frontend/src/pages/     Home Recap Review Output Week
@@ -44,6 +44,9 @@ docs/                   product.md architecture.md decisions.md eval_format.md
 
 ## Safety rules (never break these)
 
+- The AI selects spans; it does not write. It returns a quote (and polarity). Code derives every value.
+- The form's field list lives only in `fields` in `rules/hbnc.yaml`.
+- Never log the recap text, the API key, or LLM response bodies.
 - No medical advice, no diagnosis, no risk score, no inference. Record and flag only.
 - Never fill a field the ASHA did not say. Every value needs a `quote` from her recap.
 - The verifier clears any field whose quote is not in the recap, word for word. No fuzzy matching.

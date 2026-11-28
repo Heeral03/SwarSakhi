@@ -158,3 +158,50 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 53. **P1b tests changed.** The "outside the window" test now uses four words, the overlapping
     occurrences test has one more filler word, and the two `polarity=None` cases now expect
     `polarity_missing`.
+
+## P2: extractive LLM extraction
+
+54. **The model selects, code writes.** The reply has only `quote` and `polarity` per field
+    (a `value` key makes the reply invalid). Text value = quote. So a text value can no longer
+    contradict its quote.
+55. **One field list.** `fields` (id, label, kind) in `rules/hbnc.yaml`. `HBNCExtraction`,
+    `VerifiedExtraction`, `FIELD_KEYS`, the LLM schema and the prompt are built from it.
+    The form models come from the real file at import, so a rules dict passed to `extract` may
+    list a subset of those fields but no new ones.
+56. **`ExtractedField`.** The verifier already used this name for its input, so the API fields
+    (`id`, `status`, `warnings`, and `reason` for the UI rule) were added to it as optional.
+    `verifier.py` and `gaps.py` are unchanged.
+57. **Number fields.** Numbers are read from the normalized quote. Two or more different numbers:
+    last one said, plus `multiple_numbers` ("3.2" and "3.20" are the same). No digits ("dhai
+    kilo"): value is null, quote kept, warning `number_not_found`. The quote stands in as the
+    value during verification only. Number warnings are added only to quotes that pass.
+58. **Number kinds.** `baby_weight`, `baby_temperature`, `mother_temperature`. TODO(verify). So
+    "bukhar nahi hai" in a temperature field has no value and is always flagged.
+59. **Polarity** is dropped for fields outside `polarity_fields`, and for empty or cleared fields.
+60. **LLM client.** `httpx`, no new dependency. Temperature 0, 30 s timeout. Strict `json_schema`
+    worked with `openai/gpt-oss-120b` (28 Nov 2026). It falls back to `json_object` only when an
+    HTTP 400 names the response format or schema; the fallback is tested with a fake server only.
+61. **Retries.** Invalid reply: one retry with the error added. 429: up to 3 tries, waiting
+    `retry-after` capped at 30 s (5 s if unusable), then `RateLimited`. 5xx: one immediate retry.
+    Timeouts, connection errors and other 4xx: `ExtractionError`, no retry. A worst-case request
+    can take a few minutes.
+62. **Logging.** Token counts at INFO. Never the recap, key, or response bodies, and exception
+    messages carry none of them.
+63. **Cache.** Key = SHA-256 of model, built system prompt, a hash of the rules in use (not the
+    file on disk, which may be newer than the loaded rules), recap and visit day. Only valid
+    replies are stored. Verification and gaps run again on every hit. `LLM_CACHE` defaults to on.
+    Cached files hold words from recaps, unencrypted and with no expiry: mock data only.
+    Turn it off before any real use.
+64. **Endpoint input.** Blank recap, over 5000 characters, or a `visit_day` in neither schedule
+    gives 422. A wrong day would silently drop that day's required fields.
+65. **Prompt.** `<` and `>` are removed from the recap sent to the model so it cannot close its
+    tags. Beyond the brief, the prompt says never to join separate words, to keep words of amount
+    ("zyada", "thoda"), and how to quote a correction with no subject word. Reason: in the first
+    real run "zyada bleeding nahi" came back as "bleeding nahi" with no warning, and the corrected
+    weight was cleared (`quote_not_found`; that reply was not kept, so the cause is not confirmed).
+    The second run had neither problem. Two runs on one recap are not an accuracy measure.
+66. **Open limits.** Only the prompt stops a quote from dropping a qualifier such as "zyada".
+    The verifier proves words were said, not that they belong to the field: if a recap contains
+    "return weight 9" and the model quotes it, it passes.
+67. **Token cost.** About 2,100 prompt and 800 to 900 completion tokens per call, so roughly two
+    calls a minute within 8,000 tokens a minute. Plan the P3 eval around this.
