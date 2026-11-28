@@ -28,7 +28,7 @@ backend/scripts/      seed.py try_extract.py (manual test with the real LLM, inv
 backend/tests/        test_*.py
 backend/eval/         run_eval.py
 frontend/src/pages/     Home Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DemoNotice CopyBlock CopyButton FollowUpList
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md
@@ -71,11 +71,16 @@ docs/                   product.md architecture.md decisions.md eval_format.md
   "confirmed"; orange `#EA580C` (light `#FFF7ED`) only for flags and missing info.
   Orange text uses `#9A3412` for WCAG AA (see `docs/decisions.md` item 7).
 - No green, no red. Palette: black, white, grey, blue, orange only.
-- Font: system-ui, Noto Sans, Noto Sans Devanagari. Base 18px, line height 1.5, headings 24 to 28px.
+- The user is a village ASHA worker: Hindi (Devanagari) by default with an English switch; one task
+  per screen, few everyday words, big targets, the next step obvious.
+- Font: system-ui, Noto Sans, Noto Sans Devanagari. Body 20px in Hindi (18px English), line height
+  at least 1.5, headings 24 to 28px.
+- Tap targets at least 8px apart. At most two buttons on a card (see `docs/decisions.md` item 152).
+- Optional fields she did not mention are grey, never orange. Every status has a word.
 - Tap targets at least 48px high. One main action per screen, full width at the bottom on mobile.
 - Content max width 480px, centred. Radius 12px. No heavy shadows.
 - No modals, no tables, no icon-only buttons. Every button has a text label. Icons are small and support the text.
-- Dictation box at least 40% of screen height. Placeholder: "Boliye ya likhiye".
+- Dictation box at least 40% of screen height. Placeholder: "बोलिए या लिखिए".
 - Every visible string goes through `t()` in `lib/i18n.ts`. Field labels go through `fieldLabel()`.
 - Transitions 150ms at most. Respect `prefers-reduced-motion`.
 - Colour contrast meets WCAG AA.

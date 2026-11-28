@@ -1,7 +1,6 @@
 export type Lang = 'en' | 'hi';
 
 const en = {
-  'app.name': 'ASHA Voice',
   'lang.switch': 'हिन्दी',
   'loading': 'Please wait…',
   'retry': 'Try again',
@@ -83,7 +82,6 @@ const en = {
   'yesno.present': 'Yes',
   'yesno.absent': 'No',
   'yesno.unknown': 'Not known',
-  'field.noValue': '—',
   'field.change': 'Change',
   'field.inputLabel': '{label}: speak or type',
   'field.save': 'Keep',
@@ -129,7 +127,6 @@ export type TranslationKey = keyof typeof en;
 // Short, everyday Hindi. This is the default language.
 // TODO(verify): a native Hindi speaker (ideally an ASHA worker) must review every string.
 const hi: Record<TranslationKey, string> = {
-  'app.name': 'ASHA Voice',
   'lang.switch': 'English',
   'loading': 'रुकिए…',
   'retry': 'फिर करो',
@@ -211,7 +208,6 @@ const hi: Record<TranslationKey, string> = {
   'yesno.present': 'है',
   'yesno.absent': 'नहीं है',
   'yesno.unknown': 'पता नहीं',
-  'field.noValue': '—',
   'field.change': 'बदलो',
   'field.inputLabel': '{label}: बोलिए या लिखिए',
   'field.save': 'रखो',

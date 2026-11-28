@@ -531,3 +531,15 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     (kept so she picks the right house), visit day and date. The API order is kept.
 156. **Saved** is a check icon with "हो गया", the baby and day, the next date large, and two
     buttons: "कॉपी करो" and "होम".
+
+## P4b step 5: general
+
+157. **Header.** The language button sits at the top right on the back link's row; the app name was
+    taken off the screens to save height. Screens without a back link keep that row empty.
+158. **One solid button:** on Output the per-block copy buttons are outlined, beside each title,
+    and "सब कॉपी करो" is solid (changes item 137 and the P6 "large blue Copy buttons").
+159. **Scroll height** (page height / screen height, mock mode, Hindi, measured in headless Chrome).
+    360x740: Home 1.59, Recap 1.04, Review 1.97 (folded; 4.28 all open), Saved 1.0, Output 1.88.
+    320x568: Home 2.34 (8 babies), Recap 1.23, Review 2.57, Saved 1.19, Output 2.59, so three
+    screens are over two heights at 320. A phone browser's own bars leave less height than this.
+160. **Hindi review list** is `docs/hindi_review.md`, generated from the strings and rules.

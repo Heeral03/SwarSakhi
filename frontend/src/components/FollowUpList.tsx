@@ -19,25 +19,27 @@ export default function FollowUpList({ items }: { items: FollowUpItem[] }) {
   const rest = items.filter((item) => item.kind !== 'next_visit');
 
   return (
-    <section aria-label={t('output.todo')} className="mt-6">
+    <section aria-label={t('output.todo')} className="mt-4">
       <h2>{t('output.todo')}</h2>
-      <div className="mt-3 rounded-card border border-border bg-surface p-4">
+      <div className="mt-2 rounded-card border border-border bg-surface p-3">
         {next?.due_date ? (
           <>
             <p className="font-semibold">{t('saved.nextVisit')}</p>
             <p className="text-[32px] font-bold leading-normal">{formatDate(next.due_date)}</p>
-            <p className="mb-2">{t('home.visitDay', { day: next.visit_day ?? '' })}</p>
-            {next.state === 'overdue' && <StatusPill status="overdue" />}
-            {next.state === 'due_today' && <StatusPill status="due" />}
+            <p className="flex flex-wrap items-center gap-2">
+              {t('home.visitDay', { day: next.visit_day ?? '' })}
+              {next.state === 'overdue' && <StatusPill status="overdue" />}
+              {next.state === 'due_today' && <StatusPill status="due" />}
+            </p>
           </>
         ) : (
           <p>{t('saved.noLaterVisit')}</p>
         )}
       </div>
       {rest.length > 0 && (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-2 space-y-2 text-small">
           {rest.map((item) => (
-            <li key={`${item.kind}-${item.field_id}`} className="break-words rounded-card border border-border p-3">
+            <li key={`${item.kind}-${item.field_id}`} className="break-words rounded-card border border-border px-3 py-2">
               {sentence(item)}
             </li>
           ))}

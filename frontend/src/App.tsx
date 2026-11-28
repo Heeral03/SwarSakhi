@@ -23,7 +23,7 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-content px-4 pt-3">
+    <div className="relative mx-auto min-h-screen max-w-content px-4 pt-2">
       <LanguageBar onToggle={toggle} />
       {/* The key redraws the screen in the new language. The draft lives above and is kept. */}
       <div key={lang} className="pb-6">

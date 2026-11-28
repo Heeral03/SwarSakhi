@@ -1,0 +1,162 @@
+# Hindi strings to review
+
+For a native Hindi speaker, ideally an ASHA worker. Check each Hindi line: is it short, everyday Hindi,
+and does it mean the same as the English? Words in {braces} are filled in by the app; keep them.
+
+## 1. Screen text (`frontend/src/lib/i18n.ts`)
+
+| Key | English | Hindi |
+|---|---|---|
+| loading | Please wait… | रुकिए… |
+| retry | Try again | फिर करो |
+| copy | Copy | कॉपी करो |
+| pill.ok | Fine | ठीक है |
+| pill.check | Check | देखो |
+| pill.notFound | Not found | नहीं मिला |
+| pill.required | Needed | ज़रूरी है |
+| pill.edited | You changed | आपने बदला |
+| pill.accepted | You accepted | आपने माना |
+| pill.skipped | Not taken | नहीं लिया |
+| pill.due | Today | आज |
+| pill.overdue | Late | देर हो गई |
+| pill.later | Later | बाद में |
+| pill.empty | Not said | नहीं बोला |
+| home.title | Whose home today? | आज किसके घर जाना है? |
+| home.visitDay | Visit day {day} | विज़िट दिन {day} |
+| home.mother | Mother: {name} | माँ: {name} |
+| home.error | Could not get the list. | सूची नहीं मिली। |
+| home.empty | No visits now. | अभी कोई विज़िट नहीं है। |
+| back | Back | पीछे |
+| demo.notice | Demo: this answer is made up. It did not come from your words. | डेमो: यह नकली जवाब है, आपकी बात से नहीं बना। |
+| recap.title | Say today's visit | आज की विज़िट बोलो |
+| recap.label | Visit recap | विज़िट की बात |
+| recap.placeholder | Speak or type | बोलिए या लिखिए |
+| recap.check | Check | जाँचो |
+| recap.sampleButton | Fill a sample | नमूना भरो |
+| recap.waiting | Checking, please wait… | जाँच हो रही है, थोड़ा रुकिए… |
+| recap.cancel | Stop | रोको |
+| recap.errorRateLimit | Please wait {seconds} seconds, then try again. | थोड़ा रुकिए। {seconds} सेकंड बाद फिर करो। |
+| recap.errorFailed | Could not check. Try again. | जाँच नहीं हो पाई। फिर करो। |
+| recap.notFound | This baby is not in the list. | यह बच्चा सूची में नहीं है। |
+| recap.whatToSay | What to say | क्या-क्या बोलना है |
+| say.baby_weight | Weight | वज़न |
+| say.baby_temperature | Baby's fever | बच्चे का तापमान |
+| say.feeding | Feeding | दूध पीना |
+| say.cord | Cord | नाल |
+| say.eyes | Eyes | आँखें |
+| say.activity | Movement and cry | हलचल और रोना |
+| say.baby_danger_signs | Danger signs | खतरे के निशान |
+| say.mother_bleeding | Mother's bleeding | माँ का खून बहना |
+| say.mother_temperature | Mother's fever | माँ का तापमान |
+| say.mother_general | Mother's health | माँ का हाल |
+| say.advice_given | Advice you gave | आपने क्या सलाह दी |
+| say.referral_noted | Referral | रेफ़र की बात |
+| review.summary | {count} things to look at | {count} चीज़ें देखनी हैं |
+| review.remaining | {count} left | {count} बाकी |
+| review.confirm | Confirm | पक्का करो |
+| review.saving | Saving… | सेव हो रहा है… |
+| review.saveError | Not saved. Try again. | सेव नहीं हुआ। फिर करो। |
+| review.alreadySaved | This visit is already saved. | यह विज़िट पहले से सेव है। |
+| review.formError | Could not get the form. | फ़ॉर्म नहीं मिला। |
+| review.title | Check | जाँचो |
+| review.summaryOne | 1 thing to look at | 1 चीज़ देखनी है |
+| review.allGood | All fine | सब ठीक है |
+| review.groupLook | Look at these first | पहले ये देखो |
+| review.groupFine | All fine ({count}) | सब ठीक है ({count}) |
+| review.groupUnsaid | Not said, optional ({count}) | नहीं बोला, ज़रूरी नहीं ({count}) |
+| saved.title | Saved | हो गया |
+| saved.nextVisit | Next visit | अगली विज़िट |
+| saved.noLaterVisit | No visit is planned after this one. | इसके बाद कोई विज़िट तय नहीं है। |
+| saved.copyBlocks | Copy | कॉपी करो |
+| saved.home | Home | होम |
+| saved.loadError | Saved, but the details did not load. | सेव हो गया है, पर जानकारी नहीं मिली। |
+| field.youSaid | You said: | आपने कहा: |
+| field.fullSentence | Full sentence: | पूरा वाक्य: |
+| field.accept | Correct | सही है |
+| field.speak | Speak | बोलो |
+| field.notTaken | Not taken | नहीं लिया |
+| field.pickYesNo | Now tap Yes or No. | अब ‘है’ या ‘नहीं है’ दबाओ। |
+| field.numberNotFound | No number found | अंक नहीं मिला |
+| field.numberCheckFailed | Could not check the number. Try again. | अंक की जाँच नहीं हो पाई। फिर करो। |
+| yesno.present | Yes | है |
+| yesno.absent | No | नहीं है |
+| yesno.unknown | Not known | पता नहीं |
+| field.change | Change | बदलो |
+| field.inputLabel | {label}: speak or type | {label}: बोलिए या लिखिए |
+| field.save | Keep | रखो |
+| field.cancel | Leave it | रहने दो |
+| field.chooseNumber | Tap the right number: | सही अंक दबाओ: |
+| field.notSaid | This was not in your words. | आपकी बात में यह नहीं मिला। |
+| field.requiredHelp | This is needed. | यह ज़रूरी है। |
+| warning.number_not_in_quote | This number is not in your words. | यह अंक आपके शब्दों में नहीं मिला। |
+| warning.multiple_numbers | More than one number. Tap the right one. | एक से ज़्यादा अंक मिले। सही अंक दबाओ। |
+| warning.number_not_found | No number found. | अंक नहीं मिला। |
+| warning.negation_next_to_quote | A word like “no” is close by. Check. | पास में ‘नहीं’ जैसा शब्द है। देखो। |
+| warning.negation_in_next_sentence | The next sentence starts with “no”. Check. | अगला वाक्य ‘नहीं’ जैसे शब्द से शुरू होता है। देखो। |
+| warning.negation_in_other_clause | Another part of this sentence has “no”. Check. | इसी वाक्य के दूसरे हिस्से में ‘नहीं’ जैसा शब्द है। देखो। |
+| warning.polarity_missing | Yes or no is not clear. | ‘है’ या ‘नहीं है’ साफ़ नहीं है। |
+| warning.polarity_absent_without_negation | The app understood “no”, but your words have no “no”. | ऐप ने ‘नहीं’ समझा, पर आपके शब्दों में ‘नहीं’ नहीं है। |
+| warning.polarity_present_with_negation | The app understood “yes”, but your words have “no”. | ऐप ने ‘है’ समझा, पर आपके शब्दों में ‘नहीं’ है। |
+| warning.quote_in_multiple_sentences | This is in more than one sentence. Check. | यह बात एक से ज़्यादा वाक्य में है। देखो। |
+| warning.not_snapped | Sentences could not be separated. Compare with your words. | वाक्य अलग नहीं हो पाए। अपनी बात से मिलाओ। |
+| warning.unit_mismatch | The unit looks different. Check. | नाप अलग लग रहा है, देखो। |
+| warning.number_out_of_range | This number looks very different. Check. | यह अंक बहुत अलग है, देखो। |
+| warning.unknown | Look at this once. | इसे एक बार देखो। |
+| cleared.no_quote | The app could not show your words, so it left this empty. | ऐप आपके शब्द नहीं दिखा पाया, इसलिए खाली रखा। |
+| cleared.quote_too_short | Too few words, so it was left empty. | शब्द बहुत कम थे, इसलिए खाली रखा। |
+| cleared.quote_not_found | The app's words were not in yours, so it left this empty. | ऐप के शब्द आपकी बात में नहीं मिले, इसलिए खाली रखा। |
+| output.title | Copy | कॉपी करो |
+| output.copied | Copied | कॉपी हो गया |
+| output.copyFailed | Not copied. Press and hold the text to copy it. | कॉपी नहीं हुआ। शब्दों को दबाकर रखो और कॉपी करो। |
+| output.copyAll | Copy all | सब कॉपी करो |
+| output.todo | What is next | आगे का काम |
+| output.notTaken | {label}: not taken | {label}: नहीं लिया |
+| output.accepted | {label}: you tapped Correct on a flag ({value}) | {label}: निशान वाली बात पर आपने ‘सही है’ दबाया ({value}) |
+| output.acceptedEmpty | {label}: the AI did not find it, you accepted it as empty | {label}: AI को नहीं मिला, आपने खाली माना |
+| output.loadError | Could not get the copy text. | कॉपी के शब्द नहीं मिले। |
+| week.title | This week | इस हफ़्ते |
+| week.placeholder | This page comes later. | यह पन्ना बाद में बनेगा। |
+
+## 2. Field names on screen and in the copy blocks (`label_hi` in `hbnc.yaml`)
+
+| Field | English | Hindi |
+|---|---|---|
+| baby_weight | Baby weight | बच्चे का वज़न |
+| baby_temperature | Baby temperature | बच्चे का तापमान |
+| feeding | Feeding: breastfeeding and attachment | दूध पिलाना: स्तनपान और पकड़ |
+| cord | Cord | नाल |
+| eyes | Eyes | आँखें |
+| activity | Activity: body tone and cry | हलचल: शरीर की ताकत और रोना |
+| baby_danger_signs | Baby danger signs | बच्चे में खतरे के लक्षण |
+| mother_bleeding | Mother's bleeding | माँ को रक्तस्राव |
+| mother_temperature | Mother's temperature | माँ का तापमान |
+| mother_general | Mother's general condition | माँ की सामान्य हालत |
+| advice_given | Advice the ASHA says she gave | आशा के अनुसार दी गई सलाह |
+| referral_noted | Referral the ASHA mentions | आशा ने रेफ़रल के बारे में जो कहा |
+
+## 3. Copy block titles and words (`hbnc.yaml`). These go into the government form.
+
+| Item | English | Hindi |
+|---|---|---|
+| block title | Baby | बच्चा |
+| block title | Mother | माँ |
+| block title | Advice and referral | सलाह और रेफ़रल |
+| present | Hai | है |
+| absent | Nahi hai | नहीं है |
+| unknown | Pata nahi | पता नहीं |
+| not_taken | nahi liya | नहीं लिया |
+| chosen | aapne chuna | आपने चुना |
+
+## 4. Demo sample recap (`frontend/src/lib/mock.ts`)
+
+आज घर गई थी। बच्चा दूध अच्छे से पी रहा है। नाल सूखी है। बच्चे का वज़न 2.8 नहीं 3.2 किलो है। तापमान 98.6 है। माँ को ज़्यादा ब्लीडिंग नहीं है।
+
+Changing it also means changing the canned quotes next to it.
+
+## 5. Word lists the checks rely on (`hbnc.yaml`). Look for missing words and spellings.
+
+- Words meaning "no": नहीं, नही, न, ना, मत, बिना
+- Words that split a sentence: और, लेकिन
+- Fillers dropped from the start of a part: हां, हाँ
+- Signs of a different unit for baby_temperature: सेल्सियस, डिग्री सेल्सियस
+- Signs of a different unit for baby_weight: ग्राम, ग्रा

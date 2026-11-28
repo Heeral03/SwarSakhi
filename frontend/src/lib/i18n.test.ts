@@ -18,7 +18,7 @@ test('Hindi is the default and both languages have every key with the same place
 
 test('every Hindi string except names and symbols is in Devanagari', () => {
   const latinOnly = Object.entries(dictionaries.hi).filter(([, text]) => !/[\u0900-\u097F]/.test(text));
-  expect(latinOnly.map(([key]) => key).sort()).toEqual(['app.name', 'field.noValue', 'lang.switch']);
+  expect(latinOnly.map(([key]) => key).sort()).toEqual(['lang.switch']);
 });
 
 test('the choice is saved, and blocked storage does not break the app', () => {

@@ -37,13 +37,13 @@ export default function Output() {
       )}
       {data && (
         <>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {data.blocks.map((block) => (
               <CopyBlock key={block.title} title={block.title} text={block.text} />
             ))}
           </div>
           <FollowUpList items={data.follow_ups} />
-          <div className="mt-6">
+          <div className="mt-4">
             <CopyButton text={everything} label={t('output.copyAll')} />
           </div>
         </>
