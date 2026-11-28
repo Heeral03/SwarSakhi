@@ -54,6 +54,7 @@ async function open() {
       <DraftProvider initial={draft}>
         <Routes>
           <Route path="/visit/:householdId/review" element={<Review />} />
+          <Route path="/saved/:visitId" element={<p>saved page</p>} />
         </Routes>
       </DraftProvider>
     </MemoryRouter>,
@@ -137,4 +138,39 @@ test('a dictated number is read by the backend, and is refused when there is non
   expect(card('Temperature (°F)').getByTestId('value').textContent).toBe('98 °F');
   expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
   expect(parse).toHaveBeenLastCalledWith('98 point 6');
+});
+
+test('Confirm sends the resolved fields and opens the saved page', async () => {
+  const send = vi.spyOn(api, 'confirm').mockResolvedValue({
+    visit_id: 7, next_visit_day: 7, next_visit_date: '2026-03-24', next_visit_state: 'upcoming',
+  });
+  await open();
+  click('Bleeding', 'Sahi hai');
+  dictate('Cord', 'naal sookhi hai');
+  click('Temperature (°F)', 'Nahi liya');
+  fireEvent.click(confirm());
+
+  await screen.findByText('saved page');
+  const body = send.mock.calls[0][0];
+  expect(body.recap_text).toBe(draft.recapText); // the original recap is sent unchanged
+  expect(body.skipped).toEqual(['temp']);
+  expect(body.fields.map((f) => [f.id, f.source, f.value, f.polarity])).toEqual([
+    ['bleeding', 'accepted_flagged', 'Maa ko zyada bleeding nahi hai.', 'absent'],
+    ['cord', 'dictated_fix', 'naal sookhi hai', null],
+    ['temp', 'skipped', null, null],
+  ]);
+  expect(body.fields[0].ai.warnings).toEqual(['negation_next_to_quote']);
+});
+
+test('a failed save keeps the screen and what she did', async () => {
+  vi.spyOn(api, 'confirm').mockRejectedValue(new Error('offline'));
+  await open();
+  click('Bleeding', 'Sahi hai');
+  click('Cord', 'Nahi liya');
+  click('Temperature (°F)', 'Nahi liya');
+  fireEvent.click(confirm());
+
+  await screen.findByText('Save nahi hua. Check karke phir try karo.');
+  expect(card('Bleeding').getByText('Aapne maana')).toBeTruthy();
+  expect(confirm().disabled).toBe(false);
 });

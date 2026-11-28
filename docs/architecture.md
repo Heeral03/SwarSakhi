@@ -33,7 +33,7 @@ flowchart TD
 | Services | `backend/app/services/` | extraction, llm_client, llm_cache, sentences, snapping, numbers, confirm, visits, verifier, gaps, scheduling, output_blocks, audit |
 | API | `backend/app/routers/` | households, visits, followups, form, numbers |
 | Data | `backend/app/models.py` | SQLModel tables |
-| UI | `frontend/src/pages/` | Home, Recap, Review (built); Output, Week (placeholders) |
+| UI | `frontend/src/pages/` | Home, Recap, Review, Saved (built); Output, Week (placeholders) |
 
 ## Open items
 

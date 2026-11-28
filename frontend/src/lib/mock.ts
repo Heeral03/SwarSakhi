@@ -1,5 +1,7 @@
 // Canned reply for VITE_USE_MOCK=1. Invented data that matches the sample recap.
-// It has 3 good fields, 1 with two numbers, 1 cleared, 1 missing required field; the rest are empty.
+// It has 4 good fields, 1 with two numbers, 1 cleared, 1 missing required field; the rest are empty.
+// The backend rebuilds the result at confirm time, so every quote, value and gap here must be
+// what the real rules give for the sample recap.
 import type { ExtractedField, ExtractionResult } from './types';
 
 export const MOCK_DELAY_MS = 1500;
@@ -26,7 +28,7 @@ const fields: ExtractedField[] = [
   { ...empty('eyes'), status: 'cleared', reason: 'quote_not_found' },
   empty('activity'),
   empty('baby_danger_signs'),
-  empty('mother_bleeding'),
+  { ...good('mother_bleeding', 'Maa ko zyada bleeding nahi hai', 'Maa ko zyada bleeding nahi hai.'), polarity: 'absent' },
   empty('mother_temperature'),
   empty('mother_general'),
   empty('advice_given'),

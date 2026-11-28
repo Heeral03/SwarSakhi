@@ -4,6 +4,7 @@ import Recap from './pages/Recap';
 import Review from './pages/Review';
 import Output from './pages/Output';
 import Week from './pages/Week';
+import Saved from './pages/Saved';
 
 export default function App() {
   return (
@@ -13,6 +14,7 @@ export default function App() {
         <Route path="/visit/:householdId" element={<Recap />} />
         <Route path="/visit/:householdId/review" element={<Review />} />
         <Route path="/visit/:visitId/output" element={<Output />} />
+        <Route path="/saved/:visitId" element={<Saved />} />
         <Route path="/week" element={<Week />} />
       </Routes>
     </div>

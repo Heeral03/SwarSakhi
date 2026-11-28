@@ -27,9 +27,9 @@ backend/data/         mock_recaps.json    (eval cases, mock only)
 backend/scripts/      seed.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         run_eval.py
-frontend/src/pages/     Home Recap Review Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldMessages FieldEditor NumberChoices DemoNotice CopyBlock
-frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts format.ts useLoad.ts
+frontend/src/pages/     Home Recap Review Saved Output Week
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DemoNotice CopyBlock
+frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md
 ```

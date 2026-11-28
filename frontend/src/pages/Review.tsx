@@ -1,11 +1,12 @@
-import { useCallback, useEffect } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import DemoNotice from '../components/DemoNotice';
 import FieldCard from '../components/FieldCard';
 import PageHeader from '../components/PageHeader';
-import { api } from '../lib/api';
-import { buildCards } from '../lib/cards';
+import { api, ApiError, USE_MOCK } from '../lib/api';
+import { buildCards, type Card } from '../lib/cards';
+import { buildConfirmRequest } from '../lib/confirm';
 import { useDraft, type Draft } from '../lib/draft';
 import { t } from '../lib/i18n';
 import { isBlocking } from '../lib/review';
@@ -20,6 +21,24 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
 
   const cards = form.data ? buildCards(form.data, result, draft.fixes) : null;
   const left = cards?.filter((card) => isBlocking(card.input)).length ?? 0;
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm(shown: Card[]) {
+    setSaving(true);
+    setError(null);
+    try {
+      const request = buildConfirmRequest(draft, result, shown, USE_MOCK ? 'mock' : 'llm');
+      const saved = await api.confirm(request);
+      navigate(`/saved/${saved.visit_id}`, { replace: true });
+    } catch (failure) {
+      // The draft is kept, so nothing she did is lost.
+      const already = failure instanceof ApiError && failure.status === 409;
+      setError(t(already ? 'review.alreadySaved' : 'review.saveError'));
+      setSaving(false);
+    }
+  }
 
   return (
     <main>
@@ -43,7 +62,8 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
               {t('review.summary', { count: left })}
             </p>
           )}
-          <div className="space-y-3">
+          {/* Nothing can be changed while the save is on its way. */}
+          <fieldset disabled={saving} className="min-w-0 space-y-3">
             {cards.map((card) => (
               <FieldCard
                 key={card.id}
@@ -53,14 +73,21 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
                 onFix={(fix) => setFix(card.id, fix)}
               />
             ))}
-          </div>
+          </fieldset>
           <div className="mt-4 space-y-2">
             {left > 0 && (
               <p role="status" className="text-center text-attention-text">
                 {t('review.remaining', { count: left })}
               </p>
             )}
-            <Button disabled={left > 0}>{t('review.confirm')}</Button>
+            {error && (
+              <p role="alert" className="rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
+                {error}
+              </p>
+            )}
+            <Button disabled={left > 0 || saving} onClick={() => confirm(cards)}>
+              {saving ? t('review.saving') : t('review.confirm')}
+            </Button>
           </div>
         </>
       )}

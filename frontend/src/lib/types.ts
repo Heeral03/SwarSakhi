@@ -71,6 +71,63 @@ export interface FormField {
   yes_no: boolean;
 }
 
+export type VisitState = 'done' | 'due_today' | 'overdue' | 'upcoming';
+
+export interface ConfirmField {
+  id: string;
+  value: string | null;
+  number: string | null;
+  polarity: Polarity | null;
+  source: 'ai_verified' | 'accepted_flagged' | 'typed_edit' | 'dictated_fix' | 'skipped';
+  ai: Pick<ExtractedField, 'value' | 'quote' | 'polarity' | 'status' | 'reason' | 'warnings'>;
+}
+
+/** POST /api/visits/confirm */
+export interface ConfirmRequest {
+  household_id: number;
+  visit_day: number;
+  recap_text: string;
+  fields: ConfirmField[];
+  skipped: string[];
+  ai_source: 'llm' | 'mock';
+}
+
+export interface ConfirmResponse {
+  visit_id: number;
+  next_visit_day: number | null;
+  next_visit_date: string | null;
+  next_visit_state: VisitState | null;
+}
+
+export interface SavedField {
+  id: string;
+  label: string;
+  kind: 'text' | 'number';
+  unit: string;
+  yes_no: boolean;
+  value: string | null;
+  number: string | null;
+  polarity: Polarity | null;
+  quote: string | null;
+  source: ConfirmField['source'] | null;
+  status: string;
+}
+
+/** GET /api/visits/{id} */
+export interface SavedVisit {
+  id: number;
+  household_id: number;
+  mother_name: string;
+  baby_name: string;
+  visit_day: number;
+  recap_text: string;
+  saved_at: string | null;
+  next_visit_day: number | null;
+  next_visit_date: string | null;
+  next_visit_state: VisitState | null;
+  fields: SavedField[];
+}
+
 /** POST /api/visits/extract */
 export interface ExtractionResult {
   visit_day: number;

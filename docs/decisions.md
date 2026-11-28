@@ -393,3 +393,19 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     that no route uses PUT, PATCH or DELETE. Someone with the database file can still remove the
     triggers or the file. A non-SQLite database would need its own guard.
 122. **Old databases** gain missing nullable columns at startup; rows are kept.
+
+## P5 part C: wiring
+
+123. **Saved page** is `/saved/:visitId` and loads `GET /api/visits/{id}`, so it survives a reload.
+    The draft is cleared there, not on Review, which would redirect to Recap first.
+    "Copy blocks" is a disabled placeholder until P6.
+124. **Failed save** keeps the draft and fixes. 409 says the visit is already saved. While saving,
+    the cards are disabled.
+125. **Mock mode saves for real** into the local database, marked `ai_source: mock`. Because
+    confirm rebuilds the result, the canned data must match the real rules for the sample recap.
+    The sample gained "Maa ko zyada bleeding nahi hai." and bleeding is a fourth good field
+    (replaces item 93's mix). A canned result cannot be saved against a different recap (422).
+    A rules change can make the canned data stop matching.
+126. **Open risks.** Units are not checked against what was said ("2800 gram" would show as
+    "2800 kg" with no flag, and "37" as "37 °F"). Typed text values are not validated. A text
+    edit on a number field keeps whatever number she picks from her words.

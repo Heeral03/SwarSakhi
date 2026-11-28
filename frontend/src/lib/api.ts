@@ -1,5 +1,7 @@
 import { mockExtract } from './mock';
-import type { ExtractionResult, FormField, HouseholdSummary } from './types';
+import type {
+  ConfirmRequest, ConfirmResponse, ExtractionResult, FormField, HouseholdSummary, SavedVisit,
+} from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
@@ -49,6 +51,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text }),
     }),
+
+  confirm: (request: ConfirmRequest) =>
+    apiFetch<ConfirmResponse>('/api/visits/confirm', { method: 'POST', body: JSON.stringify(request) }),
+
+  visit: (visitId: number) => apiFetch<SavedVisit>(`/api/visits/${visitId}`),
 
   extract: (recapText: string, visitDay: number, signal?: AbortSignal) =>
     USE_MOCK
