@@ -137,12 +137,24 @@ def save_visit(
     rebuilt: ExtractionResult,
     today: date,
     rules: Rules,
+    *,
+    visited_at: datetime | None = None,
 ) -> ConfirmResponse:
-    """Write everything in one transaction. Call only after check_confirmation found no problems."""
+    """Write everything in one transaction. Call only after check_confirmation found no problems.
+
+    `visited_at` dates a mock visit in the past, for demo data (scripts/seed_demo.py). No
+    route passes it, and it is refused for anything but a mock result. The audit rows always
+    carry the real time, and say what date was given.
+    """
+    mock = request.ai_source == "mock"
+    if visited_at is not None and not mock:
+        raise ValueError("only a mock visit can be given another date")
     now = datetime.now(timezone.utc)
+    # SQLite drops the zone, so every stored time must already be UTC.
+    saved_at = visited_at.astimezone(timezone.utc) if visited_at else now
     visit = Visit(
         household_id=home.id, visit_day=request.visit_day, status="saved",
-        raw_text=request.recap_text, saved_at=now, asha_id=home.asha_id,
+        raw_text=request.recap_text, saved_at=saved_at, asha_id=home.asha_id, is_mock=mock,
     )
     session.add(visit)
     session.flush()  # gives visit.id, and fails here if this visit is already saved
@@ -186,7 +198,10 @@ def save_visit(
         )
 
     owner = {"asha_id": home.asha_id, "household_id": home.id}  # the caller checked she owns it
-    audit.log(session, visit.id, "visit_confirmed", _audit_payload(request, rebuilt, rules, now), **owner)
+    payload = _audit_payload(request, rebuilt, rules, now)
+    if visited_at is not None:
+        payload["mock_visit_dated"] = saved_at.isoformat()
+    audit.log(session, visit.id, "visit_confirmed", payload, **owner)
     for field in request.fields:
         for event, payload in _sign_rows(field, now):
             audit.log(session, visit.id, event, payload, **owner)

@@ -1,4 +1,4 @@
-.PHONY: install backend frontend test seed
+.PHONY: install backend frontend test seed seed-demo
 
 install:
 	python3 -m venv backend/.venv
@@ -16,6 +16,11 @@ test:
 
 seed:
 	cd backend && .venv/bin/python -m scripts.seed
+
+# Adds mock babies with saved mock visits, so Records and Report are not empty. Run it only
+# when you want demo data. Run `make seed` first.
+seed-demo:
+	cd backend && .venv/bin/python -m scripts.seed_demo
 
 .PHONY: phone tunnel
 

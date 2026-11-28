@@ -66,6 +66,7 @@ class Visit(SQLModel, table=True):
     status: str = "draft"  # "draft" | "saved"
     raw_text: str = ""
     asha_id: Optional[int] = Field(default=None, index=True)  # who saved it (P8)
+    is_mock: Optional[bool] = None  # P7: from a canned result (sample or demo data). Empty = older.
     created_at: datetime = Field(default_factory=utcnow)
     saved_at: Optional[datetime] = None
 

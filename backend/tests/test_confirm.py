@@ -473,3 +473,9 @@ def test_after_the_last_visit_day_there_is_no_next_visit(client, session, body) 
     assert session.exec(select(FollowUp)).all() == []
     assert all(i["kind"] != "next_visit" for i in client.get("/api/visits/1/output").json()["follow_ups"])
     assert client.get("/api/households").json()[0]["next_visit_day"] == 3  # still listed as missed
+
+
+@pytest.mark.parametrize(("source", "mock"), [("llm", False), ("mock", True)])
+def test_a_visit_from_a_canned_result_is_marked_mock(client, session, body, source, mock) -> None:
+    assert post(client, body | {"ai_source": source}).status_code == 200
+    assert session.exec(select(Visit)).one().is_mock is mock

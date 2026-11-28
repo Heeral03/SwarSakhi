@@ -43,6 +43,7 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - In `frontend/`: `npm test` (vitest), `npm run typecheck`, `npm run build`. A bare `tsc --noEmit` checks nothing.
 - `VITE_USE_MOCK=1 npm run dev`: canned recap check, no LLM quota. The backend must still run.
 - `make seed`: create the 2 demo ASHAs and 8 fictional babies; on an older database, give them owners.
+- `make seed-demo`: add mock babies with saved mock visits. Run by hand only.
 
 ## Safety rules (never break these)
 

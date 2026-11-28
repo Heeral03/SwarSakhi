@@ -48,6 +48,13 @@ Seed the demo accounts and 8 fictional babies:
 make seed
 ```
 
+To fill Records and Report for a demo, add mock babies with saved mock visits. This never runs by
+itself:
+
+```bash
+make seed-demo
+```
+
 On a database made before logins existed, this gives the mock babies an owner and keeps all saved
 visits and the audit log.
 

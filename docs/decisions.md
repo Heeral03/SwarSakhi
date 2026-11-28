@@ -816,3 +816,10 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 247. "Danger sign recorded as है" counts saved visits where the danger-sign answer is `present`. "नहीं लिया" counts visits with at least one skipped field; only required fields can be skipped. Each visit counts once.
 248. The screen works out "this month" and "last month" from the phone's date; without `month` the API uses the server's.
 
+## P7 step 4: demo data
+
+249. `make seed-demo` (`scripts/seed_demo.py`) is run only by hand; `seed`, startup and every other target leave it alone (tested). For each `is_demo` ASHA it registers two babies ("नमूना माँ 1/2", note "डेमो के लिए नकली डेटा") born last month, and saves their day 3, 7 and 14 visits that are due. The set includes a recorded danger sign and a missing temperature marked "नहीं लिया". Running it again the same day adds nothing; on a later day the birth dates move, so it can add more mock babies.
+250. **Same save path, audit rules unchanged:** babies go through `registration.register`, visits through `check_confirmation` and `save_visit`. The script never writes the audit table. No model is called; the invented quotes are checked against the invented recap like any others.
+251. **One addition to `save_visit`:** `visited_at` dates a mock visit in the past. It is refused unless `ai_source` is `mock`, no route passes it, and the audit rows keep the **real** time, adding `mock_visit_dated`. So the visit's date is made up and says so; the audit log's times are not. The audit table, its triggers and `services/audit.py` are unchanged.
+252. New column `visit.is_mock`, set for every visit saved from a canned result (demo data and the sample recap). Older visits are empty.
+
