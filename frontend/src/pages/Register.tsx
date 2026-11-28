@@ -13,7 +13,7 @@ import {
   type FormField, type Problem, type RegisterForm,
 } from '../lib/register';
 
-const inputClass = 'mt-1 block w-full min-w-0 rounded-card border border-border bg-bg p-3 text-base';
+const inputClass = 'mt-1 block w-full min-w-0 rounded-card border border-border bg-surface p-3 text-base';
 
 /** For a text box: Wispr types into it, and the phone must not "correct" a name. */
 const asSpoken = { autoComplete: 'off', autoCorrect: 'off', spellCheck: false } as const;

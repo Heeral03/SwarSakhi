@@ -71,11 +71,10 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 
 ## Design rules
 
-- Colours: background `#FFFFFF`; card surface `#F8FAFC` with 1px border `#E5E7EB`; text `#111111`;
-  secondary text `#4B5563`; primary blue `#1D4ED8` (hover `#1E40AF`) for the main button, links and
-  "confirmed"; orange `#EA580C` (light `#FFF7ED`) only for flags and missing info.
-  Orange text uses `#9A3412` for WCAG AA (see `docs/decisions.md` item 7).
-- No green, no red. Palette: black, white, grey, blue, orange only.
+- Colours: cream background `#F6F1E5`; white cards with soft shadow; light green `#DCE8DC` for soft
+  fills and chips; dark green `#174B35` for the header, main buttons, headings and links; text
+  `#14241B`, secondary `#4C5B51`. Terracotta `#C2661F` (text `#8A3B0C`, fill `#FDEEDD`) only for
+  flags, late and missing items. No red.
 - The user is a village ASHA worker: Hindi (Devanagari) by default with an English switch; one task
   per screen, few everyday words, big targets, the next step obvious.
 - Font: system-ui, Noto Sans, Noto Sans Devanagari. Body 20px in Hindi (18px English), line height
@@ -84,7 +83,7 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
   The danger-sign card also has "add" and one "remove" per added sign (item 200).
 - Optional fields she did not mention are grey, never orange. Every status has a word.
 - Tap targets at least 48px high. One main action per screen, full width at the bottom on mobile.
-- Content max width 480px, centred. Radius 12px. No heavy shadows.
+- Content max width 480px, centred. Radius 16px. Soft shadows only.
 - No modals, no tables, no icon-only buttons. Every button has a text label. Icons are small and support the text.
 - Dictation box at least 40% of screen height. Placeholder: "बोलिए या लिखिए".
 - Every visible string goes through `t()` in `lib/i18n.ts`. Field labels go through `fieldLabel()`.

@@ -22,7 +22,7 @@ export function tabFor(pathname: string): Tab | null {
 /** Each tab always shows its word. The current one is bold with a bar on top, not only blue. */
 export default function TabBar({ active }: { active: Tab }) {
   return (
-    <nav aria-label={t('tabs.label')} className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg">
+    <nav aria-label={t('tabs.label')} className="fixed inset-x-0 bottom-0 z-20 rounded-t-3xl bg-surface shadow-bar">
       <div className="mx-auto grid max-w-content grid-cols-3 gap-2 px-2">
         {TABS.map(({ id, to, icon: Icon, label }) => (
           <Link
@@ -33,7 +33,9 @@ export default function TabBar({ active }: { active: Tab }) {
               id === active ? 'border-primary font-bold text-primary' : 'border-transparent text-muted'
             }`}
           >
-            <Icon aria-hidden="true" size={22} />
+            <span className={`rounded-full px-4 py-0.5 ${id === active ? 'bg-soft' : ''}`}>
+              <Icon aria-hidden="true" size={22} />
+            </span>
             {t(label)}
           </Link>
         ))}

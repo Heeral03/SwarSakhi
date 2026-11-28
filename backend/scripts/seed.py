@@ -12,8 +12,9 @@ from datetime import date, timedelta
 from sqlmodel import Session, select
 
 from app.db import create_db_and_tables, engine
-from app.demo import DEMO_ASHAS
+from app.demo import DEMO_ASHAS, MOTHERS, OLD_NAMES
 from app.models import Asha, Household, Visit
+from app.services import audit
 from app.services.auth import hash_pin
 
 # (days old today, delivery). Offsets from today, so some visits are due, overdue or later.
@@ -49,6 +50,26 @@ def _demo_ashas(session: Session) -> list[Asha]:
     return found
 
 
+def _rename_placeholders(session: Session) -> int:
+    """Give demo rows from earlier versions their invented names. Each change is audited."""
+    renamed = 0
+    demo = {asha.id for asha in session.exec(select(Asha).where(Asha.is_demo == True))}  # noqa: E712
+    for home in session.exec(select(Household)).all():
+        if home.mother_name not in OLD_NAMES or home.asha_id not in demo:
+            continue
+        mother, old_baby = OLD_NAMES[home.mother_name]
+        changes = {"mother_name": {"old": home.mother_name, "new": mother}}
+        home.mother_name = mother
+        if old_baby and home.baby_name == old_baby:  # a name someone typed stays
+            changes["baby_name"] = {"old": old_baby, "new": ""}
+            home.baby_name = ""
+        session.add(home)
+        audit.log(session, None, "demo_renamed", {"changes": changes}, asha_id=home.asha_id, household_id=home.id)
+        renamed += 1
+    session.commit()
+    return renamed
+
+
 def seed(session: Session, today: date) -> str:
     ashas = _demo_ashas(session)
     homes = session.exec(select(Household)).all()
@@ -56,7 +77,7 @@ def seed(session: Session, today: date) -> str:
         for number, (age, delivery) in enumerate(_BABIES, start=1):
             asha = _owner(number, ashas)
             session.add(Household(
-                mother_name=f"Mock Mother {number}", baby_name=f"Mock Baby {number}",
+                mother_name=MOTHERS[number - 1], baby_name="",
                 village=asha.village_or_ward, delivery_type=delivery,
                 birth_date=today - timedelta(days=age), asha_id=asha.id,
             ))
@@ -74,7 +95,9 @@ def seed(session: Session, today: date) -> str:
                 session.add(visit)
             adopted += 1
     session.commit()
-    return f"Demo ASHAs are ready. Gave {adopted} existing mock babies an owner; nothing else changed."
+    renamed = _rename_placeholders(session)
+    return (f"Demo ASHAs are ready. Gave {adopted} existing mock babies an owner and renamed "
+            f"{renamed} placeholder rows.")
 
 
 def main() -> None:

@@ -14,7 +14,10 @@ export default function PageHeader({ title, subtitle, backTo }: PageHeaderProps)
   return (
     <header className="mb-3">
       {backTo && (
-        <Link to={backTo} className="inline-flex min-h-tap items-center gap-2 pr-4 font-semibold">
+        <Link
+          to={backTo}
+          className="mb-2 inline-flex min-h-tap items-center gap-2 rounded-full border border-border bg-surface pl-3 pr-4 font-semibold hover:no-underline"
+        >
           <ArrowLeft aria-hidden="true" size={20} />
           {t('back')}
         </Link>

@@ -8,11 +8,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  'flex min-h-tap w-full items-center justify-center gap-2 rounded-card px-4 py-3 text-base font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:border disabled:border-border disabled:bg-surface disabled:text-muted';
+  'flex min-h-tap w-full items-center justify-center gap-2 rounded-card px-4 py-3 text-base font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:border disabled:border-border disabled:bg-soft/50 disabled:text-muted disabled:shadow-none';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-hover',
-  secondary: 'border border-border bg-surface text-ink hover:border-primary',
+  primary: 'bg-primary text-white shadow-card hover:bg-primary-hover',
+  secondary: 'border border-primary/25 bg-surface text-primary hover:border-primary',
 };
 
 /** Full-width, text-labelled button. Every button needs a text label; no icon-only buttons. */

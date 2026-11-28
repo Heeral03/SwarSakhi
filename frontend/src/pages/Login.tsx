@@ -1,5 +1,6 @@
 import { CircleAlert, Delete } from 'lucide-react';
 import { useRef, useState } from 'react';
+import Avatar from '../components/Avatar';
 import Button from '../components/Button';
 import DemoNotice from '../components/DemoNotice';
 import { api, ApiError } from '../lib/api';
@@ -9,7 +10,7 @@ import { useLoad } from '../lib/useLoad';
 
 const PIN_LENGTH = 4;
 const key =
-  'flex min-h-[56px] items-center justify-center rounded-card border border-border bg-surface text-heading-md font-semibold disabled:text-muted';
+  'flex min-h-[56px] items-center justify-center rounded-card border border-border bg-surface shadow-card text-heading-md font-semibold disabled:text-muted';
 
 function message(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) return t('login.wrong');
@@ -61,9 +62,8 @@ export default function Login() {
 
   return (
     <main>
-      <h1 className="text-center">{t('login.title')}</h1>
-      <p className="mt-1 text-center">{t('login.help')}</p>
-      <p className="my-3 rounded-card border border-border bg-surface px-3 py-2 text-center text-small">
+      <h1 className="text-center">{t('login.help')}</h1>
+      <p className="my-3 rounded-card bg-soft px-3 py-2 text-center text-small text-primary">
         {t('login.demo')}
       </p>
       <DemoNotice />
@@ -87,12 +87,15 @@ export default function Login() {
               setError(null);
               reset();
             }}
-            className={`block min-h-[56px] w-full rounded-card border-2 px-4 py-2 text-left ${
-              chosen === account.asha_id ? 'border-primary bg-bg' : 'border-border bg-surface'
+            className={`flex min-h-[56px] w-full items-center gap-3 rounded-card border-2 px-4 py-2 text-left shadow-card ${
+              chosen === account.asha_id ? 'border-primary bg-soft' : 'border-transparent bg-surface'
             }`}
           >
-            <span className="block font-semibold">{account.name}</span>
-            <span className="block text-small text-muted">{account.village_or_ward}</span>
+            <Avatar name={account.name} />
+            <span className="min-w-0">
+              <span className="block font-bold">{account.name}</span>
+              <span className="block text-small text-muted">{account.village_or_ward}</span>
+            </span>
           </button>
         ))}
       </div>

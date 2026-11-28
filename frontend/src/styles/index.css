@@ -16,8 +16,8 @@
   html {
     /* Keeps a focused field from hiding behind the sticky bar on the review screen. */
     scroll-padding-bottom: 96px;
-    background-color: #FFFFFF;
-    color: #111111;
+    background-color: #F6F1E5;
+    color: #14241B;
   }
 
   body {
@@ -25,11 +25,17 @@
   }
 
   h1 {
-    @apply text-heading-lg font-semibold;
+    @apply text-heading-md font-bold text-primary;
   }
 
   h2 {
-    @apply text-heading-md font-semibold;
+    @apply text-base font-bold text-primary;
+  }
+
+  /* Boxes she writes in are white, so they stand out from the cream page. */
+  input:not([type='checkbox']),
+  textarea {
+    background-color: #FFFFFF;
   }
 
   a {
@@ -37,7 +43,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid #1D4ED8;
+    outline: 3px solid #174B35;
     outline-offset: 2px;
   }
 }

@@ -14,7 +14,7 @@ export default function Collapsible({ title, children, forceOpen = false, classN
   const [userOpen, setUserOpen] = useState(false);
   return (
     <details
-      className={`group rounded-card border border-border ${className}`}
+      className={`group rounded-card border border-border bg-surface/60 ${className}`}
       open={forceOpen || userOpen}
       onToggle={(event) => {
         // A native tap can close it even when it must stay open.

@@ -13,6 +13,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlmodel import Session, select
 
 from app.db import create_db_and_tables, engine
+from app.demo import HISTORY_MOTHERS
 from app.models import Asha, Household, Visit
 from app.routers.form import form_fields
 from app.schemas import AiOriginal, ConfirmField, ConfirmRequest, ExtractedField, FormField, RegisterBaby
@@ -46,8 +47,8 @@ _SIGN = {
 } | _QUOTES
 _NO_TEMPERATURE = {k: v for k, v in _FULL.items() if k != "baby_temperature"}
 _PLAN = (
-    ("नमूना माँ 1", 0, ((3, _FULL), (7, _SIGN), (14, _NO_TEMPERATURE))),
-    ("नमूना माँ 2", 4, ((3, _NO_TEMPERATURE), (7, _FULL), (14, _FULL))),
+    (HISTORY_MOTHERS[0], 0, ((3, _FULL), (7, _SIGN), (14, _NO_TEMPERATURE))),
+    (HISTORY_MOTHERS[1], 4, ((3, _NO_TEMPERATURE), (7, _FULL), (14, _FULL))),
 )
 
 

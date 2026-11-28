@@ -823,3 +823,9 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 251. **One addition to `save_visit`:** `visited_at` dates a mock visit in the past. It is refused unless `ai_source` is `mock`, no route passes it, and the audit rows keep the **real** time, adding `mock_visit_dated`. So the visit's date is made up and says so; the audit log's times are not. The audit table, its triggers and `services/audit.py` are unchanged.
 252. New column `visit.is_mock`, set for every visit saved from a canned result (demo data and the sample recap). Older visits are empty.
 
+## Redesign A: new look and demo names (28 Nov 2026)
+
+253. **Palette changed by the author:** dark green `#174B35`, cream `#F6F1E5`, light green `#DCE8DC`, white cards. This replaces the earlier "no green" rule and blue primary. Terracotta stays for flags only (text `#8A3B0C`).
+254. Lists lead with the **mother's name** and an initial in a circle. Seeded babies have no name. Invented names have **no surnames**, because many surnames show caste, which is not collected.
+255. `make seed` renames earlier placeholder rows ("Mock Mother n", "नमूना माँ n") of demo ASHAs, with a `demo_renamed` audit row. A baby name someone typed is kept.
+

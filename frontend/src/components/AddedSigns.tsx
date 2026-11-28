@@ -74,7 +74,7 @@ export default function AddedSigns({ input, onChange }: AddedSignsProps) {
             setTooLong(false);
             onChange({ ...signs, text: event.target.value });
           }}
-          className="block min-w-0 flex-1 rounded-card border border-border bg-bg p-3 text-base placeholder:text-muted"
+          className="block min-w-0 flex-1 rounded-card border border-border bg-surface p-3 text-base placeholder:text-muted"
         />
         <Button variant="secondary" className="!w-auto shrink-0" disabled={!cleanSign(signs.text)} onClick={add}>
           <Plus aria-hidden="true" size={20} />

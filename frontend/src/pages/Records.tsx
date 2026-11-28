@@ -48,7 +48,7 @@ export default function Records() {
         autoComplete="off"
         autoCorrect="off"
         spellCheck={false}
-        className="mt-1 block min-h-tap w-full min-w-0 rounded-card border border-border bg-bg p-3 text-base placeholder:text-muted"
+        className="mt-1 block min-h-tap w-full min-w-0 rounded-card border border-border bg-surface p-3 text-base placeholder:text-muted"
       />
       {!data && !failed && <p className="mt-3 text-muted">{t('loading')}</p>}
       {failed && (

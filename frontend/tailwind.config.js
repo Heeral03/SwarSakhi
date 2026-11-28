@@ -4,21 +4,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: '#FFFFFF',
-        surface: '#F8FAFC',
-        border: '#E5E7EB',
-        ink: '#111111',
-        muted: '#4B5563',
+        // Earthy greens: dark green for action, light green for soft fills, cream behind.
+        bg: '#F6F1E5',
+        surface: '#FFFFFF',
+        soft: '#DCE8DC',
+        border: '#E2DCCB',
+        ink: '#14241B',
+        muted: '#4C5B51',
         primary: {
-          DEFAULT: '#1D4ED8',
-          hover: '#1E40AF',
+          DEFAULT: '#174B35',
+          hover: '#0F3827',
         },
-        // Orange #EA580C is the accent (borders, icons). Orange TEXT on white or
-        // on #FFF7ED fails WCAG AA at body size, so text uses the darker shade.
+        // Terracotta, only for what needs attention. Text uses the dark shade (WCAG AA).
         attention: {
-          DEFAULT: '#EA580C',
-          text: '#9A3412',
-          bg: '#FFF7ED',
+          DEFAULT: '#C2661F',
+          text: '#8A3B0C',
+          bg: '#FDEEDD',
         },
       },
       fontFamily: {
@@ -33,7 +34,11 @@ export default {
         'heading-md': ['24px', { lineHeight: '1.5' }],
       },
       borderRadius: {
-        card: '12px',
+        card: '16px',
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(23, 75, 53, 0.05), 0 4px 16px rgba(23, 75, 53, 0.07)',
+        bar: '0 -4px 20px rgba(23, 75, 53, 0.08)',
       },
       maxWidth: {
         content: '480px',

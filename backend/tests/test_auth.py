@@ -1,5 +1,6 @@
 """P8 step 1: demo login, sessions, lockout, and each ASHA seeing only her own records."""
 
+import json
 import logging
 import re
 from datetime import date, timedelta
@@ -337,6 +338,8 @@ def test_seed_makes_two_demo_ashas_with_four_babies_each(session, clock) -> None
         ("आशा देवी", "मानपुरा", True), ("सुनीता", "रामगढ़", True)]
     homes = session.exec(select(Household)).all()
     assert sorted(h.asha_id for h in homes) == [ashas[0].id] * 4 + [ashas[1].id] * 4
+    assert [h.mother_name for h in homes][:3] == ["पूजा देवी", "रेखा कुमारी", "कविता देवी"]
+    assert all(h.baby_name == "" for h in homes)  # babies are known by their mother
     assert {h.village for h in homes if h.asha_id == ashas[0].id} == {"मानपुरा"}
 
 
@@ -356,11 +359,26 @@ def test_seed_gives_an_old_database_its_owners_and_keeps_the_audit_log(session) 
     seed(session, TODAY)
 
     ashas = [a.id for a in session.exec(select(Asha).order_by(Asha.id))]
-    owners = {h.baby_name: h.asha_id for h in session.exec(select(Household))}
-    assert owners == {"Mock Baby 1": ashas[0], "Mock Baby 2": ashas[1], "Else": None}  # only mock rows
+    owners = {h.mother_name: (h.baby_name, h.asha_id) for h in session.exec(select(Household))}
+    assert owners == {  # only placeholder rows are renamed and given an owner
+        "पूजा देवी": ("", ashas[0]), "रेखा कुमारी": ("", ashas[1]), "Someone": ("Else", None)}
     assert session.exec(select(Visit)).one().asha_id == ashas[0]
-    old = session.exec(select(AuditLog)).one()
-    assert (old.event, old.asha_id) == ("visit_confirmed", None)
+    rows = session.exec(select(AuditLog).order_by(AuditLog.id)).all()
+    assert (rows[0].event, rows[0].asha_id) == ("visit_confirmed", None)  # the old row is untouched
+    renamed = [json.loads(r.payload_json) for r in rows if r.event == "demo_renamed"]
+    assert renamed[0]["changes"] == {"mother_name": {"old": "Mock Mother 1", "new": "पूजा देवी"},
+                                     "baby_name": {"old": "Mock Baby 1", "new": ""}}
+    seed(session, TODAY)
+    assert len(session.exec(select(AuditLog)).all()) == len(rows)  # renamed once
+
+
+def test_seed_never_renames_a_baby_a_real_name_was_given_to(session) -> None:
+    session.add(Household(mother_name="Mock Mother 1", baby_name="Asha ne rakha", village="V",
+                          delivery_type="home", birth_date=TODAY))
+    session.commit()
+    seed(session, TODAY)
+    home = session.exec(select(Household)).one()
+    assert (home.mother_name, home.baby_name) == ("पूजा देवी", "Asha ne rakha")
 
 
 def test_the_demo_list_shows_only_seeded_demo_accounts(world, session) -> None:

@@ -103,7 +103,7 @@ def test_every_demo_visit_is_marked_mock_and_dated_in_the_past(session, no_ai) -
     assert {v.asha_id for v in visits} == {a.id for a in ashas}
     assert all(v.saved_at.date() <= TODAY for v in visits)
     babies = [session.get(Household, v.household_id) for v in visits]
-    assert all(h.mother_name.startswith("नमूना माँ") and "नकली" in h.family_note for h in babies)
+    assert all(h.mother_name in ("शांति देवी", "बबीता कुमारी") and "नकली" in h.family_note for h in babies)
 
 
 def test_every_demo_record_has_its_audit_rows_stamped_with_the_real_time(session, no_ai) -> None:
@@ -184,3 +184,13 @@ def test_the_confirm_route_cannot_set_a_visit_date() -> None:
 
     assert not {"visited_at", "saved_at"} & set(ConfirmRequest.model_fields)
     assert "visited_at" not in (ROOT / "backend/app/routers/visits.py").read_text()
+
+
+def test_demo_babies_with_the_old_placeholder_names_are_renamed_not_duplicated(session, no_ai) -> None:
+    ashas = prepared(session)
+    session.add(Household(mother_name="नमूना माँ 1", baby_name="", village="V", delivery_type="institutional",
+                          birth_date=TODAY - timedelta(days=39), asha_id=ashas[0].id))
+    session.commit()
+    seed(session, TODAY)
+    names = [h.mother_name for h in session.exec(select(Household))]
+    assert "नमूना माँ 1" not in names and names.count("शांति देवी") == 1

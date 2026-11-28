@@ -1,15 +1,12 @@
-import { LogOut } from 'lucide-react';
+import { HeartPulse, LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { t } from '../lib/i18n';
 
 const button =
-  'flex min-h-tap items-center gap-2 rounded-card border border-border bg-surface px-3 font-semibold text-primary disabled:text-muted';
+  'flex min-h-tap shrink-0 items-center justify-center rounded-2xl bg-white/10 font-semibold text-white hover:bg-white/20 focus-visible:!outline-white disabled:opacity-60';
 
-/**
- * Who is logged in, the language switch and logout. On a narrow phone the buttons wrap onto
- * their own line, so the name is never squeezed.
- */
+/** The app's green header: who is logged in, the language switch and logout, on one row. */
 export default function TopBar({ onToggle }: { onToggle: () => void }) {
   const { state, logout } = useAuth();
   const [leaving, setLeaving] = useState(false);
@@ -29,23 +26,24 @@ export default function TopBar({ onToggle }: { onToggle: () => void }) {
   }
 
   return (
-    <header data-testid="top-bar" className="mb-2 flex flex-wrap items-center justify-end gap-2">
-      {asha && (
-        <p className="mr-auto min-w-[9rem] flex-1 break-words">
-          <span className="block font-semibold">{asha.name}</span>
-          <span className="block text-small text-muted">{asha.village_or_ward}</span>
-        </p>
-      )}
-      <button type="button" onClick={onToggle} className={button}>
+    <header data-testid="top-bar" className="-mx-4 mb-4 flex flex-wrap items-center gap-2 rounded-b-3xl bg-primary px-4 py-3 text-white shadow-card">
+      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-soft text-primary">
+        <HeartPulse size={22} />
+      </span>
+      <p className="min-w-0 flex-1 break-words leading-normal">
+        <span className="block font-bold">{asha ? asha.name : t('login.title')}</span>
+        {asha && <span className="block text-small text-soft">{asha.village_or_ward}</span>}
+      </p>
+      <button type="button" onClick={onToggle} className={`${button} px-3 text-small`}>
         {t('lang.switch')}
       </button>
       {asha && (
-        <button type="button" onClick={leave} disabled={leaving} className={button}>
+        <button type="button" onClick={leave} disabled={leaving} className={`${button} flex-col px-2 text-[14px] leading-normal`}>
           <LogOut aria-hidden="true" size={18} />
           {t('top.logout')}
         </button>
       )}
-      {failed && <p role="alert" className="w-full text-attention-text">{t('top.logoutFailed')}</p>}
+      {failed && <p role="alert" className="w-full rounded-2xl bg-attention-bg px-3 py-1 text-attention-text">{t('top.logoutFailed')}</p>}
     </header>
   );
 }

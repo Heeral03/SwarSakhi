@@ -60,7 +60,7 @@ export default function FieldEditor({ label, initial, kind, fieldId, onSave, onC
           setProblem(null);
           setChoices([]);
         }}
-        className="block w-full rounded-card border border-primary bg-bg p-3 text-base placeholder:text-muted"
+        className="block w-full rounded-card border border-primary bg-surface p-3 text-base placeholder:text-muted"
       />
       {problem && <p role="alert" className="text-attention-text">{problem}</p>}
       {choices.length > 0 && (

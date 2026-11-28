@@ -116,7 +116,7 @@ export default function Recap() {
         maxLength={MAX_RECAP_CHARS}
         readOnly={waiting}
         onChange={(event) => setRecapText(householdId, event.target.value)}
-        className="block min-h-[42vh] w-full resize-y rounded-card border border-border bg-bg p-4 text-base placeholder:text-muted read-only:bg-surface"
+        className="block min-h-[42vh] w-full resize-y rounded-card border border-border bg-surface p-4 text-base shadow-card placeholder:text-muted read-only:bg-surface"
       />
       <div className="mt-4 space-y-3">
         {error && (
