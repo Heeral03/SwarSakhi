@@ -311,6 +311,10 @@ class CareEntryOut(BaseModel):
     note: str
 
 
+class MotherEntryOut(CareEntryOut):
+    pregnancy_id: Optional[int]
+
+
 class MotherRow(BaseModel):
     id: int
     name: str
@@ -347,7 +351,7 @@ class MotherDetail(BaseModel):
     status: MotherStatus
     pregnancies: list[PregnancyOut]  # newest first
     babies: list[RecordRow]
-    entries: list[CareEntryOut]  # ANC and PNC, newest first
+    entries: list[MotherEntryOut]  # ANC and PNC, newest first
     visits: list[MotherVisit]  # newest first
 
 

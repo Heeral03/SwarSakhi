@@ -70,6 +70,7 @@ class CareEntry(SQLModel, table=True):
     asha_id: int = Field(index=True)
     mother_id: Optional[int] = Field(default=None, index=True)
     household_id: Optional[int] = Field(default=None, index=True)
+    pregnancy_id: Optional[int] = None  # ANC: the open one. PNC: the last delivered one.
     kind: str
     entry_date: date
     value: Optional[str] = None  # weight in kg, or the vaccine as she wrote it

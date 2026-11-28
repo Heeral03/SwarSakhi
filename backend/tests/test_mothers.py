@@ -296,3 +296,21 @@ def test_old_babies_get_profiles_and_only_twins_share_one(api, session) -> None:
     assert len({links[one], links[other_day], links[theirs]}) == 3
     assert links[nobody] is None
     assert [r[0] for r in audit_rows(session)] == ["mother_linked"] * 4
+
+
+def test_each_note_stays_with_the_pregnancy_it_was_written_in(api) -> None:
+    woman = pregnant(api)
+    first = woman["pregnancies"][0]["id"]
+    entry(api, woman["id"], "anc", 3, note="first")
+    deliver(api, woman["id"], days_ago=2)
+    entry(api, woman["id"], "pnc", 1, note="after first")
+    second = pregnant(api, woman["name"], mother_id=woman["id"])["pregnancies"][0]["id"]
+    entry(api, woman["id"], "anc", 0, note="second")
+    kept = {e["note"]: e["pregnancy_id"] for e in mother(api, woman["id"])["entries"]}
+    assert kept == {"first": first, "after first": first, "second": second}
+
+
+def test_a_pnc_note_for_a_mother_with_no_pregnancy_record_has_none(api) -> None:
+    made = register(api)
+    entry(api, made["mother_id"], "pnc", note="x")
+    assert [e["pregnancy_id"] for e in mother(api, made["mother_id"])["entries"]] == [None]

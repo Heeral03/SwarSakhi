@@ -16,6 +16,7 @@ from app.schemas import (
     CareEntryOut,
     MotherDetail,
     MotherEntry,
+    MotherEntryOut,
     MotherRow,
     MotherVisit,
     PregnancyOut,
@@ -122,7 +123,7 @@ def _entry_value(kind: str, typed: str) -> tuple[str | None, list[Problem]]:
 
 def _add_entry(
     session: Session, asha: Asha, request: MotherEntry | BabyEntry, problems: list[Problem],
-    now: datetime, *, mother_id: int | None, household_id: int | None,
+    now: datetime, *, mother_id: int | None, household_id: int | None, pregnancy_id: int | None = None,
 ) -> CareEntryOut:
     """Check and save one entry. The caller holds the write lock."""
     note = request.note.strip()
@@ -138,7 +139,7 @@ def _add_entry(
         raise Conflict("same_entry")  # a double tap, or a retry after a lost reply
     entry = CareEntry(
         asha_id=asha.id, mother_id=mother_id, household_id=household_id, kind=request.kind,
-        entry_date=request.entry_date, value=value, note=note,
+        entry_date=request.entry_date, value=value, note=note, pregnancy_id=pregnancy_id,
     )
     session.add(entry)
     session.flush()
@@ -158,12 +159,16 @@ def add_mother_entry(
     elif request.entry_date < today - OLDEST_MOTHER_ENTRY:
         problems.append(Problem("entry_date", "too_old"))
     with registration._writing:
-        pregnant = mother_links.active_pregnancy(session, mother.id) is not None
-        if request.kind == "anc" and not pregnant:
-            raise Conflict("no_active_pregnancy")
-        if request.kind == "pnc" and not _has_delivered(session, mother.id):
-            raise Conflict("not_delivered")
-        return _add_entry(session, asha, request, problems, now, mother_id=mother.id, household_id=None)
+        if request.kind == "anc":
+            pregnancy = mother_links.active_pregnancy(session, mother.id)
+            if pregnancy is None:
+                raise Conflict("no_active_pregnancy")
+        else:
+            if not _has_delivered(session, mother.id):
+                raise Conflict("not_delivered")
+            pregnancy = _last_delivered(session, mother.id)
+        return _add_entry(session, asha, request, problems, now, mother_id=mother.id, household_id=None,
+                          pregnancy_id=pregnancy.id if pregnancy else None)
 
 
 def add_baby_entry(
@@ -187,6 +192,11 @@ def _has_delivered(session: Session, mother_id: int) -> bool:
     return bool(session.exec(delivered).first() or session.exec(baby).first())
 
 
+def _last_delivered(session: Session, mother_id: int) -> Pregnancy | None:
+    query = select(Pregnancy).where(Pregnancy.mother_id == mother_id, Pregnancy.delivery_date != None)  # noqa: E711
+    return max(session.exec(query), key=lambda p: (p.delivery_date, p.id), default=None)
+
+
 def _entry_out(entry: CareEntry) -> CareEntryOut:
     return CareEntryOut(id=entry.id, kind=entry.kind, entry_date=entry.entry_date,
                         value=entry.value, note=entry.note)
@@ -195,6 +205,15 @@ def _entry_out(entry: CareEntry) -> CareEntryOut:
 def _entries(session: Session, *where) -> list[CareEntryOut]:
     found = session.exec(select(CareEntry).where(*where)).all()
     return [_entry_out(e) for e in sorted(found, key=lambda e: (e.entry_date, e.id), reverse=True)]
+
+
+def _mother_entries(session: Session, mother: Mother) -> list[MotherEntryOut]:
+    query = select(CareEntry).where(
+        CareEntry.mother_id == mother.id, CareEntry.household_id == None,  # noqa: E711
+        CareEntry.asha_id == mother.asha_id,
+    )
+    found = sorted(session.exec(query), key=lambda e: (e.entry_date, e.id), reverse=True)
+    return [MotherEntryOut(**_entry_out(e).model_dump(), pregnancy_id=e.pregnancy_id) for e in found]
 
 
 def baby_entries(session: Session, home: Household) -> list[CareEntryOut]:
@@ -241,8 +260,7 @@ def detail(session: Session, mother: Mother, today: date, rules: Rules) -> Mothe
         status="pregnant" if any(p.delivery_date is None for p in pregnancies) else "mother",
         pregnancies=[PregnancyOut(**p.model_dump(exclude={"asha_id", "mother_id"})) for p in pregnancies],
         babies=sorted(babies, key=lambda b: (b.birth_date, b.twin_order or 0, b.id), reverse=False),
-        entries=_entries(session, CareEntry.mother_id == mother.id, CareEntry.household_id == None,  # noqa: E711
-                         CareEntry.asha_id == mother.asha_id),
+        entries=_mother_entries(session, mother),
         visits=[
             MotherVisit(
                 visit_id=v.id, household_id=v.household_id, visit_day=v.visit_day,
