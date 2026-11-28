@@ -1,0 +1,164 @@
+"""Saves a confirmed visit with its follow-up and audit row, and reads it back."""
+
+import hashlib
+from datetime import date, datetime, timezone
+
+from sqlmodel import Session, select
+
+from app.config import get_settings
+from app.models import FollowUp, Household, Visit, VisitField
+from app.routers.form import form_fields
+from app.schemas import ConfirmRequest, ConfirmResponse, ExtractionResult, SavedField, SavedVisit, VisitStatus
+from app.services import audit
+from app.services.confirm import ai_answer
+from app.services.extraction import build_system_prompt
+from app.services.llm_cache import rules_hash
+from app.services.rules import Rules
+from app.services.scheduling import next_visit
+
+_FIELD_STATUS = {
+    "ai_verified": "confirmed",
+    "accepted_flagged": "confirmed",
+    "typed_edit": "edited",
+    "dictated_fix": "edited",
+    "skipped": "missing",
+}
+
+
+def upcoming_visit(session: Session, home: Household, today: date, rules: Rules) -> VisitStatus | None:
+    """The first scheduled visit with no saved record. It can be an earlier, overdue one."""
+    done = {
+        visit.visit_day
+        for visit in session.exec(
+            select(Visit).where(Visit.household_id == home.id, Visit.status == "saved")
+        )
+    }
+    return next_visit(home.delivery_type, home.birth_date, done, today, rules)
+
+
+def _audit_payload(
+    request: ConfirmRequest, rebuilt: ExtractionResult, rules: Rules, now: datetime
+) -> dict:
+    forms = {form.id: form for form in form_fields(rules, request.visit_day)}
+    sent = {field.id: field for field in request.fields}
+    ai_output, edits = [], []
+    for checked in rebuilt.fields:
+        field = sent[checked.id]
+        ai_output.append(
+            {
+                "id": checked.id,
+                "status": field.ai.status,
+                "reason": field.ai.reason,
+                "quote": field.ai.quote,
+                "value": field.ai.value,
+                "polarity": field.ai.polarity,
+                "warnings": checked.warnings,  # worked out again by the server
+                "warnings_sent": field.ai.warnings,
+            }
+        )
+        if field.source == "ai_verified":
+            continue
+        old = ai_answer(checked, forms[checked.id])
+        edits.append(
+            {
+                "field": checked.id,
+                "source": field.source,
+                "old_value": old.value, "new_value": field.value,
+                "old_number": old.number, "new_number": field.number,
+                "old_polarity": old.polarity, "new_polarity": field.polarity,
+            }
+        )
+    mock = request.ai_source == "mock"
+    return {
+        "recap_text": request.recap_text,
+        "visit_day": request.visit_day,
+        "ai_output": ai_output,
+        "flags": [gap.model_dump() for gap in rebuilt.gaps],
+        "edits": edits,
+        "ai_source": request.ai_source,
+        # The server's settings at confirm time. A canned result came from no model.
+        "model": None if mock else get_settings().LLM_MODEL,
+        "prompt_version": hashlib.sha256(build_system_prompt(rules).encode("utf-8")).hexdigest(),
+        "rules_hash": rules_hash(rules),
+        "time": now.isoformat(),
+    }
+
+
+def save_visit(
+    session: Session,
+    home: Household,
+    request: ConfirmRequest,
+    rebuilt: ExtractionResult,
+    today: date,
+    rules: Rules,
+) -> ConfirmResponse:
+    """Write everything in one transaction. Call only after check_confirmation found no problems."""
+    now = datetime.now(timezone.utc)
+    visit = Visit(
+        household_id=home.id, visit_day=request.visit_day, status="saved",
+        raw_text=request.recap_text, saved_at=now,
+    )
+    session.add(visit)
+    session.flush()  # gives visit.id, and fails here if this visit is already saved
+
+    for field in request.fields:
+        session.add(
+            VisitField(
+                visit_id=visit.id, field_key=field.id, value=field.value, quote=field.ai.quote,
+                status=_FIELD_STATUS[field.source], number=field.number,
+                polarity=field.polarity, source=field.source,
+            )
+        )
+
+    for old in session.exec(
+        select(FollowUp).where(
+            FollowUp.household_id == home.id, FollowUp.kind == "next_visit", FollowUp.done == False  # noqa: E712
+        )
+    ):
+        old.done = True
+        session.add(old)
+    coming = upcoming_visit(session, home, today, rules)
+    if coming:
+        session.add(
+            FollowUp(
+                household_id=home.id, due_date=coming.due_date, kind="next_visit",
+                note=f"visit day {coming.visit_day}",
+            )
+        )
+
+    audit.log(session, visit.id, "visit_confirmed", _audit_payload(request, rebuilt, rules, now))
+    visit_id = visit.id
+    session.commit()
+    return ConfirmResponse(
+        visit_id=visit_id,
+        next_visit_day=coming.visit_day if coming else None,
+        next_visit_date=coming.due_date if coming else None,
+        next_visit_state=coming.state if coming else None,
+    )
+
+
+def read_visit(
+    session: Session, visit: Visit, home: Household, today: date, rules: Rules
+) -> SavedVisit:
+    rows = {
+        row.field_key: row
+        for row in session.exec(select(VisitField).where(VisitField.visit_id == visit.id))
+    }
+    fields = [
+        SavedField(
+            id=form.id, label=form.label, kind=form.kind, unit=form.unit, yes_no=form.yes_no,
+            value=row.value, number=row.number, polarity=row.polarity, quote=row.quote,
+            source=row.source, status=row.status,
+        )
+        for form in form_fields(rules, visit.visit_day)
+        if (row := rows.get(form.id))
+    ]
+    coming = upcoming_visit(session, home, today, rules)
+    return SavedVisit(
+        id=visit.id, household_id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
+        visit_day=visit.visit_day, recap_text=visit.raw_text, saved_at=visit.saved_at,
+        next_visit_day=coming.visit_day if coming else None,
+        next_visit_date=coming.due_date if coming else None,
+        next_visit_state=coming.state if coming else None,
+        fields=fields,
+    )

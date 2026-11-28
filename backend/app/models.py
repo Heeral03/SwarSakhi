@@ -42,6 +42,10 @@ class VisitField(SQLModel, table=True):
     value: Optional[str] = None
     quote: Optional[str] = None
     status: str = "missing"  # "confirmed" | "flagged" | "missing" | "edited"
+    # Added in P5. Nullable, so older databases can gain them without losing rows.
+    number: Optional[str] = None  # number fields, read by code
+    polarity: Optional[str] = None  # yes/no fields: "present" | "absent"
+    source: Optional[str] = None  # ai_verified, accepted_flagged, typed_edit, dictated_fix, skipped
 
 
 class FollowUp(SQLModel, table=True):

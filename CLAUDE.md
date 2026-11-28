@@ -19,8 +19,8 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 
 ```
 backend/app/          main.py config.py db.py models.py schemas.py
-backend/app/routers/ households.py visits.py followups.py form.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py
+backend/app/routers/ households.py visits.py followups.py form.py numbers.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py confirm.py visits.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
 backend/data/         mock_recaps.json    (eval cases, mock only)
@@ -57,7 +57,9 @@ docs/                   product.md architecture.md decisions.md eval_format.md
   a wrong accepted fact becomes a wrong health record.
 - Gap rules flag; they never fill.
 - The ASHA confirms before anything is saved.
-- Keep the audit log: raw text, every edit, every flag.
+- Keep the audit log: raw text, every edit, every flag. It is append only (database triggers);
+  only `services/audit.py` writes it. Add no update or delete route.
+- Confirm never trusts flags or AI values from the browser: it rebuilds them from the recap.
 - Mock data only. No real patient data in code, tests, seeds or docs.
 - Do not claim integration with any government system. Output is copy-paste blocks.
 - Dates come from plain code (scheduling.py), never from the LLM.

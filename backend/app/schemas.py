@@ -1,6 +1,6 @@
 """Pydantic schemas for LLM output, verified output, gaps, visit states and copy blocks."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, create_model, field_validator
@@ -177,6 +177,88 @@ class ParseNumberRequest(BaseModel):
 
 class ParsedNumbers(BaseModel):
     numbers: list[str]
+
+
+FixSource = Literal["ai_verified", "accepted_flagged", "typed_edit", "dictated_fix", "skipped"]
+
+
+def _blank_to_none(text: Optional[str]) -> Optional[str]:
+    return text if text and text.strip() else None
+
+
+class AiOriginal(BaseModel):
+    """The extraction result for a field, as the browser received it."""
+
+    value: Optional[str] = None
+    quote: Optional[str] = None
+    polarity: Optional[Polarity] = None
+    status: VerifyStatus
+    reason: Optional[ClearReason] = None
+    warnings: list[str] = Field(default_factory=list, max_length=20)
+
+
+class ConfirmField(BaseModel):
+    id: str
+    value: Optional[str] = Field(default=None, max_length=MAX_RECAP_CHARS)
+    number: Optional[str] = Field(default=None, max_length=50)
+    polarity: Optional[Polarity] = None
+    source: FixSource
+    ai: AiOriginal
+
+    _blank = field_validator("value", "number")(_blank_to_none)
+
+
+class ConfirmRequest(BaseModel):
+    household_id: int
+    visit_day: int
+    recap_text: str = Field(max_length=MAX_RECAP_CHARS)  # stored exactly as sent
+    fields: list[ConfirmField] = Field(max_length=100)
+    skipped: list[str] = Field(default_factory=list, max_length=100)
+    ai_source: Literal["llm", "mock"] = "llm"
+
+    @field_validator("recap_text")
+    @classmethod
+    def _not_blank(cls, text: str) -> str:
+        if not text.strip():
+            raise ValueError("recap_text is blank")
+        return text
+
+
+class ConfirmResponse(BaseModel):
+    visit_id: int
+    next_visit_day: Optional[int]
+    next_visit_date: Optional[date]
+    next_visit_state: Optional[VisitState]
+
+
+class SavedField(BaseModel):
+    id: str
+    label: str
+    kind: str
+    unit: str
+    yes_no: bool
+    value: Optional[str]
+    number: Optional[str]
+    polarity: Optional[str]
+    quote: Optional[str]
+    source: Optional[str]
+    status: str
+
+
+class SavedVisit(BaseModel):
+    """GET /api/visits/{id}"""
+
+    id: int
+    household_id: int
+    mother_name: str
+    baby_name: str
+    visit_day: int
+    recap_text: str
+    saved_at: Optional[datetime]
+    next_visit_day: Optional[int]
+    next_visit_date: Optional[date]
+    next_visit_state: Optional[VisitState]
+    fields: list[SavedField]
 
 
 class HealthResponse(BaseModel):

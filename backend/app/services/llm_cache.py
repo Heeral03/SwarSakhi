@@ -24,6 +24,11 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def rules_hash(rules: Rules) -> str:
+    """Identifies the rules actually in use."""
+    return _sha256(json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str))
+
+
 def cache_key(
     *,
     model: str,
@@ -34,9 +39,8 @@ def cache_key(
     reasoning_effort: str | None,
 ) -> str:
     # Hashes the rules actually in use. They are loaded once, so the file on disk may be newer.
-    rules_hash = _sha256(json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str))
     # A JSON list keeps the parts apart, so text cannot slide from one into the next.
-    parts = [model, prompt, rules_hash, recap_text, visit_day, reasoning_effort]
+    parts = [model, prompt, rules_hash(rules), recap_text, visit_day, reasoning_effort]
     return _sha256(json.dumps(parts, ensure_ascii=False))
 
 

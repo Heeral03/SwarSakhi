@@ -1,0 +1,114 @@
+"""Checks a confirmed visit before it is saved. Plain code, no LLM.
+
+The flags and AI values sent by the browser are not trusted. The AI result is built again
+from the recap and the AI quotes with the same pipeline as extraction, and every field is
+checked against that.
+"""
+
+from typing import NamedTuple
+
+from app.routers.form import form_fields
+from app.schemas import ConfirmField, ConfirmRequest, ExtractedField, ExtractionResult, FormField
+from app.services.extraction import check_answers
+from app.services.numbers import read_numbers
+from app.services.rules import Rules
+
+
+class Problem(NamedTuple):
+    field: str | None
+    problem: str
+
+
+class Answer(NamedTuple):
+    value: str | None
+    number: str | None
+    polarity: str | None
+
+
+def ai_answer(checked: ExtractedField, form: FormField) -> Answer:
+    return Answer(checked.value, checked.value if form.kind == "number" else None, checked.polarity)
+
+
+def _has_answer(answer: Answer, form: FormField) -> bool:
+    if form.kind == "number":
+        return answer.number is not None
+    return bool(answer.value) or (form.yes_no and answer.polarity is not None)
+
+
+def _rebuild(request: ConfirmRequest, sent: dict[str, ConfirmField], rules: Rules) -> ExtractionResult:
+    answers = {}
+    for key, field in sent.items():
+        quoted = field.ai.status == "verified_exact"
+        answers[key] = {
+            "quote": field.ai.quote if quoted else None,
+            "polarity": field.ai.polarity if quoted else None,
+        }
+    return check_answers(request.recap_text, request.visit_day, answers, rules)
+
+
+def _matches(sent: ConfirmField, rebuilt: ExtractedField) -> bool:
+    original = sent.ai
+    if original.status == "verified_exact":
+        return (rebuilt.status, rebuilt.value, rebuilt.quote, rebuilt.polarity) == (
+            "verified_exact", original.value, original.quote, original.polarity)
+    # An empty or cleared field carries nothing.
+    return original.value is None and original.quote is None and original.polarity is None
+
+
+def _check_field(sent: ConfirmField, original: Answer, form: FormField, flagged: bool) -> list[str]:
+    final = Answer(sent.value, sent.number, sent.polarity)
+    found = []
+    if sent.source in ("ai_verified", "accepted_flagged"):
+        if sent.source == "ai_verified" and flagged:
+            found.append("unresolved_flag")
+        if final != original:
+            found.append("changed_without_a_fix")
+    elif sent.source == "skipped":
+        if not form.required or _has_answer(original, form) or final != Answer(None, None, None):
+            found.append("cannot_skip")
+        return found
+    else:  # typed_edit, dictated_fix
+        if (form.kind != "number" and final.number is not None) or (
+            not form.yes_no and final.polarity is not None
+        ):
+            found.append("answer_does_not_fit_field")
+        if form.kind == "number" and (
+            final.number is None or final.number not in read_numbers(final.value or "")
+        ):
+            found.append("number_not_in_dictated_text")
+        if form.yes_no and final.polarity is None:
+            found.append("yes_no_unanswered")
+    if form.required and not _has_answer(final, form):
+        found.append("required_missing")
+    return found
+
+
+def check_confirmation(
+    request: ConfirmRequest, rules: Rules
+) -> tuple[ExtractionResult | None, list[Problem]]:
+    """The rebuilt AI result, and every reason the request cannot be saved (empty when it can)."""
+    forms = {form.id: form for form in form_fields(rules, request.visit_day)}
+    sent = {field.id: field for field in request.fields}
+    if len(sent) != len(request.fields) or set(sent) != set(forms):
+        return None, [Problem(None, "fields_do_not_match_the_form")]
+
+    rebuilt = _rebuild(request, sent, rules)
+    checked = {field.id: field for field in rebuilt.fields}
+    problems = [
+        Problem(key, "ai_output_does_not_match_recap")
+        for key, field in sent.items()
+        if not _matches(field, checked[key])
+    ]
+    if problems:
+        return rebuilt, problems
+
+    gaps = {gap.field_key for gap in rebuilt.gaps}
+    for key, field in sent.items():
+        flagged = key in gaps or field.ai.status == "cleared"
+        original = ai_answer(checked[key], forms[key])
+        problems += [Problem(key, p) for p in _check_field(field, original, forms[key], flagged)]
+
+    skipped = {key for key, field in sent.items() if field.source == "skipped"}
+    if sorted(request.skipped) != sorted(skipped):
+        problems.append(Problem(None, "skipped_list_does_not_match"))
+    return rebuilt, problems

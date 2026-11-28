@@ -363,3 +363,33 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     "Nahi hai" is tapped. A missing one is answered by tapping, with no text box.
 114. **"Sahi hai"** is not offered where it would leave a required field empty. "Nahi liya" is
     offered only for a required field the recap gave nothing for.
+
+## P5 part B: save and audit
+
+115. **Confirm rebuilds the AI result** from the recap and each sent AI quote and polarity, with
+    the extraction pipeline (no LLM call). Flags and required fields come from that rebuild. A
+    sent AI value, quote or polarity that differs is 422, so removing warnings in the browser
+    does not remove a flag. Limit: the server cannot prove a quote came from the model, and a
+    cleared field sent as empty would lose its flag on optional fields.
+116. **Rules per source.** A flagged field (gap or cleared) cannot stay `ai_verified`.
+    `ai_verified` and `accepted_flagged` must equal the AI answer. `skipped` is only for a
+    required field with no AI answer, and `skipped[]` must match. A changed number must be one
+    the code reads from the dictated text. A changed yes/no field needs an answer. A required
+    field needs an answer or `skipped`. Every form field is sent exactly once.
+117. **Errors.** 404 unknown household, 422 with field ids and problem codes (no recap text),
+    409 for a visit already saved (also a unique index). The visit day must be in the schedule
+    for the delivery type; it does not have to be the next one.
+118. **Saving** is one transaction: Visit, a VisitField per form field (new columns `number`,
+    `polarity`, `source`; `quote` is the AI quote), a follow-up and the audit row.
+    `ai_source` ("llm" or "mock") is extra in the request so canned results are marked.
+119. **Next visit** is `scheduling.next_visit`: the first visit with no saved record, which can
+    be an earlier overdue one with a past date. Older open next-visit follow-ups are marked done.
+120. **Audit.** One `visit_confirmed` row: recap, AI output (with warnings as rebuilt and as
+    sent), flags, one edit per field not left as `ai_verified` (old and new value, number,
+    yes/no, source), model, SHA-256 of the system prompt, rules hash and time. Model, prompt and
+    rules are the server's at confirm time. Only the final answer is kept, not earlier changes
+    on the screen. `audit.log` now takes the caller's session.
+121. **Append only** is enforced by SQLite triggers (update, delete, replace), and tests check
+    that no route uses PUT, PATCH or DELETE. Someone with the database file can still remove the
+    triggers or the file. A non-SQLite database would need its own guard.
+122. **Old databases** gain missing nullable columns at startup; rows are kept.

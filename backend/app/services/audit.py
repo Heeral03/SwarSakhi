@@ -1,14 +1,25 @@
-"""Audit log writer. Records raw text, every edit and every flag. Stub."""
+"""Audit log writer. Append only: this module adds rows and nothing else in the app touches them.
 
+The database also refuses to change or delete audit rows (see app/db.py).
+"""
+
+import json
 from typing import Any
 
+from sqlmodel import Session
 
-def log(visit_id: int | None, event: str, payload: dict[str, Any]) -> None:
-    """Append one row to the AuditLog table.
+from app.models import AuditLog
+
+
+def log(session: Session, visit_id: int | None, event: str, payload: dict[str, Any]) -> None:
+    """Add one row. The caller commits, so the row is saved together with what it records.
 
     Args:
-        visit_id: The visit this event belongs to, or None for household-level events.
-        event: Short event name, for example "recap_received", "field_edited", "flag_raised".
+        session: The caller's open session.
+        visit_id: The visit this event belongs to, or None.
+        event: Short event name, for example "visit_confirmed".
         payload: JSON-serialisable details. Stored as payload_json.
     """
-    raise NotImplementedError("implement in build phase")
+    session.add(
+        AuditLog(visit_id=visit_id, event=event, payload_json=json.dumps(payload, ensure_ascii=False))
+    )

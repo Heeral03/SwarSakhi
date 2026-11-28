@@ -127,6 +127,19 @@ def extract(
     """
     rules = load_rules() if rules is None else rules
     llm_output = _ask_model(recap_text, visit_day, client, rules)
+    return _check_output(recap_text, visit_day, llm_output, rules)
+
+
+def check_answers(recap_text: str, visit_day: int, answers: dict, rules: Rules) -> ExtractionResult:
+    """Run the checks again on known quotes ({field id: {quote, polarity}}). No LLM call."""
+    output = build_llm_output_model(rules).model_validate(answers)
+    return _check_output(recap_text, visit_day, output, rules)
+
+
+def _check_output(
+    recap_text: str, visit_day: int, llm_output: BaseModel, rules: Rules
+) -> ExtractionResult:
+    """Everything after the model's reply: values, verifier, snapping and gaps."""
     specs = field_specs(rules)
     polarity_fields = set(rules["polarity_fields"])
 
