@@ -44,6 +44,7 @@ class _InvalidOutput(Exception):
 
 class ExtractionClient(Protocol):
     model: str
+    reasoning_effort: str | None
 
     def complete(self, system_prompt: str, user_message: str, output_model: type[Output]) -> Output: ...
 
@@ -88,6 +89,7 @@ class LLMClient:
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
         timeout: float = TIMEOUT_SECONDS,
+        reasoning_effort: str | None = None,
     ) -> None:
         self._api_key = api_key
         self._base_url = base_url.rstrip("/")
@@ -97,6 +99,8 @@ class LLMClient:
         self.timeout = timeout
         self.json_mode = "json_schema"  # becomes "json_object" if strict mode is rejected
         self.requests_sent = 0
+        self.reasoning_effort = reasoning_effort  # not sent when None
+        self.reasoning_effort_rejected = False
 
     def complete(self, system_prompt: str, user_message: str, output_model: type[Output]) -> Output:
         """One JSON reply that matches `output_model`. Invalid output is retried once.
@@ -142,22 +146,23 @@ class LLMClient:
                     "content": f"Your previous reply was invalid: {problem}\nReturn only JSON that matches the schema.",
                 }
             )
-        return {
+        body = {
             "model": self.model,
             "temperature": 0,
             "messages": messages,
             "response_format": response_format,
         }
+        if self.reasoning_effort:
+            body["reasoning_effort"] = self.reasoning_effort
+        return body
 
     def _ask(
         self, system_prompt: str, user_message: str, output_model: type[BaseModel], problem: str | None
     ) -> str:
-        response = self._send(self._body(system_prompt, user_message, output_model, problem))
-        if response.status_code == 400 and self.json_mode == "json_schema":
-            if _rejects_strict_mode(*_api_error(response)):
-                logger.warning("strict json_schema was rejected; falling back to json_object")
-                self.json_mode = "json_object"
-                response = self._send(self._body(system_prompt, user_message, output_model, problem))
+        while True:
+            response = self._send(self._body(system_prompt, user_message, output_model, problem))
+            if response.status_code != 400 or not self._drop_rejected_setting(response):
+                break
         if not response.is_success:
             code, message = _api_error(response)
             if code == "json_validate_failed":
@@ -178,6 +183,24 @@ class LLMClient:
         if not isinstance(content, str):
             raise _InvalidOutput("the reply had no content")
         return content
+
+    def _drop_rejected_setting(self, response: httpx.Response) -> bool:
+        """Turn off an optional setting that the API named in a 400. True means send again.
+
+        Each setting can only be turned off once, so this cannot loop.
+        """
+        code, message = _api_error(response)
+        # Checked first: such a message can also mention the response format.
+        if self.reasoning_effort and "reasoning_effort" in message.lower():
+            logger.warning("reasoning_effort was rejected by the API; sending without it")
+            self.reasoning_effort = None
+            self.reasoning_effort_rejected = True
+            return True
+        if self.json_mode == "json_schema" and _rejects_strict_mode(code, message):
+            logger.warning("strict json_schema was rejected; falling back to json_object")
+            self.json_mode = "json_object"
+            return True
+        return False
 
     def _send(self, body: dict) -> httpx.Response:
         """POST with the 429 and 5xx retry rules."""
@@ -217,5 +240,8 @@ def get_llm_client() -> ExtractionClient:
     """FastAPI dependency. Tests override it with a fake."""
     settings = get_settings()
     return LLMClient(
-        api_key=settings.LLM_API_KEY, base_url=settings.LLM_BASE_URL, model=settings.LLM_MODEL
+        api_key=settings.LLM_API_KEY,
+        base_url=settings.LLM_BASE_URL,
+        model=settings.LLM_MODEL,
+        reasoning_effort=settings.LLM_REASONING_EFFORT or None,
     )

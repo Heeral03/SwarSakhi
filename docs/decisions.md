@@ -99,7 +99,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     recap can never be such a run, so it is cleared. The 3-character minimum stays. Cost: a quote
     with one spelling slip by the model is now cleared.
 37. **Statuses.** `empty`, `verified_exact`, `cleared`. `verified_fuzzy` is removed.
-38. **(Window size replaced in P1c) Negation guard.** Up to 2 tokens before and 2 after every occurrence, overlaps included.
+38. **(Window now stops at sentence ends, P2b) (Window size replaced in P1c) Negation guard.** Up to 2 tokens before and 2 after every occurrence, overlaps included.
     "Not part of the quote" is read as position: a token outside the matched span counts, even if
     the quote has the same word elsewhere. Punctuation is removed first, so a negation in the next
     sentence also warns. That is an accepted false flag. The warning is added once per field.
@@ -161,7 +161,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 
 ## P2: extractive LLM extraction
 
-54. **The model selects, code writes.** The reply has only `quote` and `polarity` per field
+54. **("Text value = quote" replaced in P2b) The model selects, code writes.** The reply has only `quote` and `polarity` per field
     (a `value` key makes the reply invalid). Text value = quote. So a text value can no longer
     contradict its quote.
 55. **One field list.** `fields` (id, label, kind) in `rules/hbnc.yaml`. `HBNCExtraction`,
@@ -187,7 +187,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     can take a few minutes.
 62. **Logging.** Token counts at INFO. Never the recap, key, or response bodies, and exception
     messages carry none of them.
-63. **Cache.** Key = SHA-256 of model, built system prompt, a hash of the rules in use (not the
+63. **(Key also has reasoning effort, P2b) Cache.** Key = SHA-256 of model, built system prompt, a hash of the rules in use (not the
     file on disk, which may be newer than the loaded rules), recap and visit day. Only valid
     replies are stored. Verification and gaps run again on every hit. `LLM_CACHE` defaults to on.
     Cached files hold words from recaps, unencrypted and with no expiry: mock data only.
@@ -205,3 +205,41 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     "return weight 9" and the model quotes it, it passes.
 67. **Token cost.** About 2,100 prompt and 800 to 900 completion tokens per call, so roughly two
     calls a minute within 8,000 tokens a minute. Plan the P3 eval around this.
+
+## P2b: sentence snapping, sentence-bound negation, reasoning effort
+
+68. **Sentences.** One splitter (`services/sentences.py`) for the negation guard and snapping.
+    Ends are ".", "?", "!", "।" and new lines, except a "." between two digits. A run such as
+    "...\n\n" is one boundary. The sentence text keeps its end punctuation, because "?" matters.
+69. **Snapping.** Text fields that passed quote verification get `value` = the recap sentence(s),
+    copied as typed. `quote` is unchanged for the audit log. Cleared fields stay cleared.
+70. **`display_text`** (new API field). The sentence for every surviving field. A number field
+    keeps the number in `value`. When the recap is not snapped it is the quote.
+71. **`not_snapped`.** Fewer than 2 boundaries and more than 150 characters (after trimming).
+    The final full stop counts as a boundary. Only text fields get the warning; they keep the
+    old value and old checks. A short recap with no punctuation is one sentence.
+72. **Re-check after snapping.** The sentence counts as the quote. `negation_next_to_quote` is
+    dropped, since a negation in the sentence is now in the value and the window cannot leave
+    the sentence. Polarity is checked again on the sentence. Other warnings are kept.
+    Number fields are not snapped, so they keep the window check inside their sentence.
+73. **Quote in several places (added).** If the quote is in sentences with different words, the
+    value holds each of them, with `quote_in_multiple_sentences`, and polarity is checked on each.
+    Picking one silently could pick the wrong meaning. Identical sentences count once.
+74. **Reasoning effort.** `LLM_REASONING_EFFORT`, default `low`; empty means not sent. If a 400
+    names `reasoning_effort`, the client drops it, logs a warning and sends again. Groq accepted
+    it (28 Nov 2026). The requested setting is part of the cache key. The prompt is unchanged.
+75. **Tokens** on the P2b recap, one run each: not sent 2123 prompt + 834 completion = 2957;
+    `low` 2075 + 592 = 2667 (about 10% less). Both runs filled the same fields. One run each is
+    not an accuracy comparison. Completion tokens vary between runs.
+76. **P2 test changed.** `test_text_value_always_equals_the_quote` is now
+    `test_text_value_is_the_sentence_that_holds_the_quote`.
+77. **Open gaps (confirmed by an offline probe with the real rules).** Each has no warning:
+    - polarity "absent" is wrong, but a "nahi" about something else is in the same sentence
+      ("bukhar nahi hai, bleeding zyada hai"). Before P2b this was flagged;
+    - dictation puts a full stop before the negation ("doodh pee raha. Nahi hai."), so the value
+      drops it and the window does not cross. Before P2b this was flagged;
+    - the same with an abbreviation ("approx. nahi hai");
+    - a short recap with no punctuation is one sentence, so any "nahi" in it satisfies "absent".
+    Possible fixes, not applied because they change the specified rules: end the polarity check
+    at commas as well, and flag a sentence whose next sentence starts with a negation word.
+    A very long sentence also snaps whole when the recap has 2 or more boundaries.

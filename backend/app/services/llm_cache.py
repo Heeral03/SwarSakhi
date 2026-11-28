@@ -24,11 +24,20 @@ def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def cache_key(*, model: str, prompt: str, rules: Rules, recap_text: str, visit_day: int) -> str:
+def cache_key(
+    *,
+    model: str,
+    prompt: str,
+    rules: Rules,
+    recap_text: str,
+    visit_day: int,
+    reasoning_effort: str | None,
+) -> str:
     # Hashes the rules actually in use. They are loaded once, so the file on disk may be newer.
     rules_hash = _sha256(json.dumps(rules, sort_keys=True, ensure_ascii=False, default=str))
     # A JSON list keeps the parts apart, so text cannot slide from one into the next.
-    return _sha256(json.dumps([model, prompt, rules_hash, recap_text, visit_day], ensure_ascii=False))
+    parts = [model, prompt, rules_hash, recap_text, visit_day, reasoning_effort]
+    return _sha256(json.dumps(parts, ensure_ascii=False))
 
 
 def read(key: str, output_model: type[Output]) -> Output | None:

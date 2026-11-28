@@ -34,9 +34,16 @@ def main() -> int:
         print(f"Failed: {exc}", file=sys.stderr)
         return 1
 
-    rows = [("field", "status", "quote", "value", "warnings")]
+    rows = [("field", "status", "quote", "value", "shown", "warnings")]
     rows += [
-        (f.id, f.status, f.quote or "-", f.value or "-", ", ".join(f.warnings) or f.reason or "-")
+        (
+            f.id,
+            f.status,
+            f.quote or "-",
+            f.value or "-",
+            "(= value)" if f.value and f.display_text == f.value else f.display_text or "-",
+            ", ".join(f.warnings) or f.reason or "-",
+        )
         for f in result.fields
     ]
     widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
@@ -44,7 +51,8 @@ def main() -> int:
         print("  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip())
     print("\ngaps:", ", ".join(f"{g.field_key} ({g.kind})" for g in result.gaps) or "none")
     if client.requests_sent:
-        print(f"API requests: {client.requests_sent}; JSON mode used: {client.json_mode}")
+        effort = client.reasoning_effort or ("rejected by the API" if client.reasoning_effort_rejected else "not sent")
+        print(f"API requests: {client.requests_sent}; JSON mode used: {client.json_mode}; reasoning_effort: {effort}")
     else:
         print("API requests: 0 (answered from the cache)")
     return 0

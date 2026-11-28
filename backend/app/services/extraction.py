@@ -1,7 +1,7 @@
 """Extractive LLM extraction. The model selects spans; code writes every value.
 
 recap -> model returns a quote (and polarity) per field -> code derives values ->
-verifier -> gap rules. Nothing is saved here.
+verifier -> number warnings and sentence snapping -> gap rules. Nothing is saved here.
 """
 
 import re
@@ -16,12 +16,14 @@ from app.schemas import (
     ExtractionResult,
     HBNCExtraction,
     VerifiedExtraction,
+    VerifiedField,
     build_llm_output_model,
 )
 from app.services import llm_cache
 from app.services.gaps import find_gaps
 from app.services.llm_client import ExtractionClient
 from app.services.rules import Rules, field_specs, load_rules
+from app.services.snapping import can_snap, quote_passages, snap_text_field
 from app.services.verifier import normalize, verify_extraction
 
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "hbnc_extraction.md"
@@ -85,7 +87,12 @@ def _ask_model(
     use_cache = get_settings().LLM_CACHE
     if use_cache:
         key = llm_cache.cache_key(
-            model=client.model, prompt=prompt, rules=rules, recap_text=recap_text, visit_day=visit_day
+            model=client.model,
+            prompt=prompt,
+            rules=rules,
+            recap_text=recap_text,
+            visit_day=visit_day,
+            reasoning_effort=client.reasoning_effort,
         )
         if (cached := llm_cache.read(key, output_model)) is not None:
             return cached
@@ -93,6 +100,15 @@ def _ask_model(
     if use_cache:
         llm_cache.write(key, output)
     return output
+
+
+def _display_text(field: VerifiedField, kind: str, recap_text: str) -> str:
+    """The sentence to show. For a number field the value stays the number."""
+    if not can_snap(recap_text):
+        return field.quote
+    if kind == "text":
+        return field.value  # already the sentence
+    return " ".join(passage.text for passage in quote_passages(field.quote, recap_text))
 
 
 def extract(
@@ -136,14 +152,29 @@ def extract(
         updates[key] = field.model_copy(update=change)
     verified = verified.model_copy(update=updates)
 
+    snapped = {
+        spec.id: snap_text_field(
+            getattr(verified, spec.id),
+            candidates[spec.id].polarity,
+            spec.id in polarity_fields,
+            recap_text,
+            rules,
+        )
+        for spec in specs
+        if spec.kind == "text"
+    }
+    verified = verified.model_copy(update=snapped)
+
     fields = []
     for spec in specs:
         checked = getattr(verified, spec.id)
+        survived = checked.status == "verified_exact"
         fields.append(
             ExtractedField(
                 id=spec.id,
                 # A cleared or empty field carries nothing the model claimed.
-                polarity=candidates[spec.id].polarity if checked.status == "verified_exact" else None,
+                polarity=candidates[spec.id].polarity if survived else None,
+                display_text=_display_text(checked, spec.kind, recap_text) if survived else None,
                 **checked.model_dump(),
             )
         )

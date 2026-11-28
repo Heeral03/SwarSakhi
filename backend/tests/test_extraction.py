@@ -46,10 +46,17 @@ def test_happy_path(run, rules) -> None:
     assert result.visit_day == 3
 
 
-def test_text_value_always_equals_the_quote(run) -> None:
+def test_text_value_is_the_sentence_that_holds_the_quote(run) -> None:
     fields = by_id(run(HAPPY))
-    for key in ("feeding", "cord", "baby_danger_signs", "mother_bleeding"):
-        assert fields[key].value == fields[key].quote
+    expected = {
+        "feeding": "Bachcha doodh achhe se pee raha hai.",
+        "cord": "Naal sookhi hai.",
+        "baby_danger_signs": "Khatre ka koi lakshan nahi hai.",
+        "mother_bleeding": "Maa ko zyada bleeding nahi hai.",
+    }
+    for key, sentence in expected.items():
+        assert (fields[key].value, fields[key].display_text) == (sentence, sentence)
+        assert fields[key].quote == (HAPPY[key][0] if isinstance(HAPPY[key], tuple) else HAPPY[key])
     assert fields["mother_bleeding"].polarity == "absent"
     assert fields["feeding"].polarity is None
 
@@ -210,7 +217,7 @@ def test_cache_off_calls_every_time(rules, fake_client) -> None:
 
 
 def test_cache_key_changes_with_each_input(rules) -> None:
-    base = dict(model="m", prompt="p", rules=rules, recap_text="r", visit_day=3)
+    base = dict(model="m", prompt="p", rules=rules, recap_text="r", visit_day=3, reasoning_effort=None)
     key = llm_cache.cache_key(**base)
     assert key == llm_cache.cache_key(**base)
     changed = [
@@ -219,8 +226,9 @@ def test_cache_key_changes_with_each_input(rules) -> None:
         {"rules": rules | {"negation_window": 2}},
         {"recap_text": "r2"},
         {"visit_day": 7},
+        {"reasoning_effort": "low"},
     ]
-    assert len({key, *(llm_cache.cache_key(**(base | c)) for c in changed)}) == 6
+    assert len({key, *(llm_cache.cache_key(**(base | c)) for c in changed)}) == 7
 
 
 def test_broken_cache_file_is_ignored(rules, fake_client, cache_on) -> None:

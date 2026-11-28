@@ -22,6 +22,7 @@ def isolate_llm(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "LLM_BASE_URL", "https://llm.test/v1")
     monkeypatch.setattr(settings, "LLM_MODEL", "test-model")
     monkeypatch.setattr(settings, "LLM_CACHE", False)
+    monkeypatch.setattr(settings, "LLM_REASONING_EFFORT", "low")
     monkeypatch.setattr("app.services.llm_cache.CACHE_DIR", tmp_path / "llm-cache")
 
 
@@ -29,6 +30,7 @@ class FakeClient:
     """Stands in for LLMClient. Returns the given quotes and records every call."""
 
     model = "fake-model"
+    reasoning_effort = None
 
     def __init__(self, answers: dict | None = None, error: Exception | None = None) -> None:
         self.answers = answers or {}

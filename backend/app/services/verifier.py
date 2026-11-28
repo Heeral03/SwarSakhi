@@ -7,18 +7,27 @@ gap rules turn into a "needs_check" flag. Nothing is invented.
 
 import re
 import unicodedata
+from typing import NamedTuple
 
 from app.schemas import (
     FIELD_KEYS,
     ClearReason,
     ExtractedField,
     HBNCExtraction,
+    Polarity,
     VerifiedExtraction,
     VerifiedField,
 )
 from app.services.rules import Rules, load_rules
+from app.services.sentences import split_sentences
 
 MIN_QUOTE_CHARS = 3
+NEGATION_WARNING = "negation_next_to_quote"
+POLARITY_WARNINGS = (
+    "polarity_missing",
+    "polarity_absent_without_negation",
+    "polarity_present_with_negation",
+)
 
 _DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 
@@ -42,7 +51,7 @@ def normalize(text: str) -> str:
     return " ".join("".join(kept).split())
 
 
-def _negation_words(rules: Rules) -> set[str]:
+def negation_words(rules: Rules) -> set[str]:
     # A missing key raises KeyError: a config mistake must not switch the guard off.
     words = rules["negation_words"]
     if not all(isinstance(word, str) for word in words):
@@ -67,10 +76,39 @@ def _polarity_fields(rules: Rules) -> set[str]:
     return fields
 
 
-def _find_runs(needle: list[str], haystack: list[str]) -> list[int]:
-    """Every start index where `needle` is a contiguous run of tokens in `haystack`."""
-    size = len(needle)
-    return [i for i in range(len(haystack) - size + 1) if haystack[i : i + size] == needle]
+class TokenizedRecap(NamedTuple):
+    tokens: list[str]
+    sentence_of: list[int]  # the sentence index of each token
+    spans: list[tuple[int, int]]  # each sentence's offsets in the recap
+
+
+def tokenize_recap(raw_text: str) -> TokenizedRecap:
+    spans = split_sentences(raw_text)
+    tokens: list[str] = []
+    sentence_of: list[int] = []
+    for index, (start, end) in enumerate(spans):
+        words = normalize(raw_text[start:end]).split()
+        tokens.extend(words)
+        sentence_of.extend([index] * len(words))
+    return TokenizedRecap(tokens, sentence_of, spans)
+
+
+def find_quote(quote_tokens: list[str], recap: TokenizedRecap) -> list[int]:
+    """Every start index where the quote is a contiguous run of recap tokens."""
+    size = len(quote_tokens)
+    return [i for i in range(len(recap.tokens) - size + 1) if recap.tokens[i : i + size] == quote_tokens]
+
+
+def polarity_warnings(polarity: Polarity | None, tokens: list[str], negations: set[str]) -> list[str]:
+    """Cross-check "present"/"absent" against the negation words in `tokens`."""
+    negated = bool(negations.intersection(tokens))
+    if polarity is None:
+        return ["polarity_missing"]
+    if polarity == "absent" and not negated:
+        return ["polarity_absent_without_negation"]
+    if polarity == "present" and negated:
+        return ["polarity_present_with_negation"]
+    return []
 
 
 def _cleared(reason: ClearReason) -> VerifiedField:
@@ -101,7 +139,7 @@ def verify_field(
             and listed in `polarity_fields`. verify_extraction always gives it.
     """
     rules = load_rules() if rules is None else rules
-    negations = _negation_words(rules)
+    negations = negation_words(rules)
     window = _negation_window(rules)
     polarity_fields = _polarity_fields(rules)
 
@@ -115,8 +153,8 @@ def verify_field(
         return _cleared("quote_too_short")
 
     quote_tokens = quote.split()
-    recap_tokens = normalize(raw_text).split()
-    starts = _find_runs(quote_tokens, recap_tokens)
+    recap = tokenize_recap(raw_text)
+    starts = find_quote(quote_tokens, recap)
     if not starts:  # also covers a quote longer than the recap
         return _cleared("quote_not_found")
 
@@ -125,23 +163,26 @@ def verify_field(
     if not _numbers(normalize(field.value)) <= _numbers(quote):
         warnings.append("number_not_in_quote")
 
-    # Tokens just outside the quote, at every place it occurs.
+    # Tokens just outside the quote, at every place it occurs, within the same sentence.
     neighbours = set()
     for start in starts:
         end = start + len(quote_tokens)
-        neighbours.update(recap_tokens[max(0, start - window) : start])
-        neighbours.update(recap_tokens[end : end + window])
+        first, last = recap.sentence_of[start], recap.sentence_of[end - 1]
+        neighbours.update(
+            recap.tokens[i]
+            for i in range(max(0, start - window), start)
+            if recap.sentence_of[i] == first
+        )
+        neighbours.update(
+            recap.tokens[i]
+            for i in range(end, min(len(recap.tokens), end + window))
+            if recap.sentence_of[i] == last
+        )
     if neighbours & negations:
-        warnings.append("negation_next_to_quote")
+        warnings.append(NEGATION_WARNING)
 
     if field_key in polarity_fields:
-        quote_is_negated = bool(negations.intersection(quote_tokens))
-        if field.polarity is None:
-            warnings.append("polarity_missing")
-        elif field.polarity == "absent" and not quote_is_negated:
-            warnings.append("polarity_absent_without_negation")
-        elif field.polarity == "present" and quote_is_negated:
-            warnings.append("polarity_present_with_negation")
+        warnings.extend(polarity_warnings(field.polarity, quote_tokens, negations))
 
     return VerifiedField(
         value=field.value, quote=field.quote, status="verified_exact", warnings=warnings

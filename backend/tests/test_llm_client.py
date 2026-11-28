@@ -6,8 +6,9 @@ import logging
 import httpx
 import pytest
 
+from app.config import get_settings
 from app.schemas import build_llm_output_model
-from app.services.llm_client import ExtractionError, LLMClient, RateLimited
+from app.services.llm_client import ExtractionError, LLMClient, RateLimited, get_llm_client
 
 RECAP_MARKER = "bahut-khaas-recap-shabd"
 
@@ -195,3 +196,49 @@ def test_logs_token_usage_and_never_the_recap_or_key(good, output_model, caplog)
 def test_client_repr_hides_the_key() -> None:
     client = LLMClient(api_key="test-key-not-real", base_url="https://llm.test/v1", model="m")
     assert "test-key-not-real" not in repr(client)
+
+
+# --- reasoning effort ---
+
+
+def with_effort(script: Script) -> LLMClient:
+    client = script.client()
+    client.reasoning_effort = "low"
+    return client
+
+
+def test_reasoning_effort_is_sent_only_when_set(good, output_model) -> None:
+    script = Script(ok(good), ok(good))
+    call(script.client(), output_model)
+    call(with_effort(script), output_model)
+    assert "reasoning_effort" not in script.body(0)
+    assert script.body(1)["reasoning_effort"] == "low"
+
+
+def test_rejected_reasoning_effort_is_dropped_and_reported(good, output_model, caplog) -> None:
+    script = Script(error(400, "property 'reasoning_effort' is unsupported"), ok(good))
+    client = with_effort(script)
+    with caplog.at_level(logging.WARNING):
+        call(client, output_model)
+    assert "reasoning_effort" not in script.body(1)
+    assert script.body(1)["response_format"]["type"] == "json_schema"  # strict mode is kept
+    assert client.reasoning_effort_rejected is True
+    assert "reasoning_effort was rejected" in caplog.text
+
+
+def test_both_settings_can_be_rejected_in_turn(good, output_model) -> None:
+    script = Script(
+        error(400, "reasoning_effort is not supported with this response_format"),
+        error(400, "response_format json_schema is not supported"),
+        ok(good),
+    )
+    client = with_effort(script)
+    call(client, output_model)
+    assert client.json_mode == "json_object"
+    assert len(script.requests) == 3
+
+
+def test_dependency_reads_reasoning_effort_from_settings(monkeypatch) -> None:
+    assert get_llm_client().reasoning_effort == "low"
+    monkeypatch.setattr(get_settings(), "LLM_REASONING_EFFORT", "")
+    assert get_llm_client().reasoning_effort is None
