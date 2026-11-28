@@ -303,6 +303,11 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 96. **Test tools.** vitest, jsdom and Testing Library (dev only). `npm run typecheck` checks the
     real tsconfig files; plain `tsc --noEmit` checks nothing with this solution-style config.
 97. **Home** no longer shows the setup "Connected" text; the header is the app name only.
+98. **Phone testing.** `make phone` serves the production build (not the dev server, which can
+    serve source files) and passes `/api` to the local backend, so the page and API share one
+    address and CORS is not involved. `make tunnel` exposes it through ngrok with HTTP basic
+    auth, because the API has no login of its own and every check spends LLM quota. The
+    password is generated into `.phone/policy.yml` (git-ignored). Invented data only.
 
 ## P2d: snap text values to the clause
 
