@@ -16,6 +16,7 @@ from app.routers.households import get_today
 from app.services.extraction import extract
 from app.services.rules import load_rules
 from app.services.scheduling import next_visit
+from tests.conftest import TEST_ASHA_ID, sign_in
 
 TODAY = date(2026, 3, 20)
 # Invented. Day 3 needs: weight, temperature, feeding, cord, danger signs, bleeding.
@@ -48,7 +49,8 @@ def session(engine):
 @pytest.fixture
 def home(session) -> Household:
     row = Household(mother_name="Mock Mother", baby_name="Mock Baby", village="V",
-                    delivery_type="institutional", birth_date=TODAY - timedelta(days=3))
+                    delivery_type="institutional", birth_date=TODAY - timedelta(days=3),
+                    asha_id=TEST_ASHA_ID)
     session.add(row)
     session.commit()
     session.refresh(row)
@@ -59,6 +61,7 @@ def home(session) -> Household:
 def client(session):
     app.dependency_overrides[get_session] = lambda: session
     app.dependency_overrides[get_today] = lambda: TODAY
+    sign_in()
     yield TestClient(app)
     app.dependency_overrides.clear()
 

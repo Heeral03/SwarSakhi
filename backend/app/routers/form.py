@@ -2,10 +2,11 @@
 
 from fastapi import APIRouter, Depends
 
+from app.routers.deps import current_asha
 from app.schemas import FormField
 from app.services.rules import Rules, field_specs, load_rules
 
-router = APIRouter(prefix="/api/form", tags=["form"])
+router = APIRouter(prefix="/api/form", tags=["form"], dependencies=[Depends(current_asha)])
 
 
 def get_rules() -> Rules:

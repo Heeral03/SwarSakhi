@@ -4,6 +4,8 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.services.llm_client import ExtractionError, RateLimited, get_llm_client
 
+pytestmark = pytest.mark.usefixtures("signed_in")
+
 URL = "/api/visits/extract"
 
 

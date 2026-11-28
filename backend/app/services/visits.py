@@ -133,7 +133,7 @@ def save_visit(
     now = datetime.now(timezone.utc)
     visit = Visit(
         household_id=home.id, visit_day=request.visit_day, status="saved",
-        raw_text=request.recap_text, saved_at=now,
+        raw_text=request.recap_text, saved_at=now, asha_id=home.asha_id,
     )
     session.add(visit)
     session.flush()  # gives visit.id, and fails here if this visit is already saved
@@ -173,10 +173,11 @@ def save_visit(
             )
         )
 
-    audit.log(session, visit.id, "visit_confirmed", _audit_payload(request, rebuilt, rules, now))
+    owner = {"asha_id": home.asha_id, "household_id": home.id}  # the caller checked she owns it
+    audit.log(session, visit.id, "visit_confirmed", _audit_payload(request, rebuilt, rules, now), **owner)
     for field in request.fields:
         for event, payload in _sign_rows(field, now):
-            audit.log(session, visit.id, event, payload)
+            audit.log(session, visit.id, event, payload, **owner)
     visit_id = visit.id
     session.commit()
     return ConfirmResponse(

@@ -10,7 +10,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, select
 
 from app.db import get_session
-from app.models import Household, Visit
+from app.models import Asha, Household, Visit
+from app.routers.deps import current_asha, owned_household, owned_visit
 from app.routers.households import get_today
 from app.schemas import (
     ConfirmRequest,
@@ -30,7 +31,8 @@ from app.services.visits import read_visit, save_visit, visit_output
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/visits", tags=["visits"])
+# Every route here needs a session, extraction too: it spends API quota.
+router = APIRouter(prefix="/api/visits", tags=["visits"], dependencies=[Depends(current_asha)])
 
 
 # A plain `def`: the client blocks while it waits, so FastAPI runs this in a worker thread.
@@ -57,23 +59,15 @@ def extract_visit(
 _ALREADY_SAVED = "This visit is already saved."
 
 
-def _saved_visit(session: Session, visit_id: int) -> Visit:
-    visit = session.get(Visit, visit_id)
-    if visit is None or visit.status != "saved":
-        raise HTTPException(status_code=404, detail="Unknown visit.")
-    return visit
-
-
 @router.post("/confirm", response_model=ConfirmResponse)
 def confirm_visit(
     request: ConfirmRequest,
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
+    asha: Asha = Depends(current_asha),
 ) -> ConfirmResponse:
     rules = load_rules()
-    home = session.get(Household, request.household_id)
-    if home is None:
-        raise HTTPException(status_code=404, detail="Unknown household.")
+    home = owned_household(session, asha, request.household_id)
     if request.visit_day not in visit_days(home.delivery_type, rules):
         raise HTTPException(status_code=422, detail=[{"field": None, "problem": "not_a_visit_day"}])
     saved = select(Visit).where(
@@ -98,9 +92,10 @@ def get_visit(
     visit_id: int,
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
+    asha: Asha = Depends(current_asha),
 ) -> SavedVisit:
-    visit = _saved_visit(session, visit_id)
-    return read_visit(session, visit, session.get(Household, visit.household_id), today, load_rules())
+    visit, home = owned_visit(session, asha, visit_id)
+    return read_visit(session, visit, home, today, load_rules())
 
 
 @router.get("/{visit_id}/output", response_model=VisitOutput)
@@ -109,7 +104,7 @@ def get_output(
     lang: Lang = "en",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
+    asha: Asha = Depends(current_asha),
 ) -> VisitOutput:
-    visit = _saved_visit(session, visit_id)
-    home = session.get(Household, visit.household_id)
+    visit, home = owned_visit(session, asha, visit_id)
     return visit_output(session, visit, home, today, load_rules(), lang)

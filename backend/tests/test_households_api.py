@@ -9,6 +9,7 @@ from app.db import get_session
 from app.main import app
 from app.models import Household, Visit
 from app.routers.households import get_today
+from tests.conftest import TEST_ASHA_ID, sign_in
 
 TODAY = date(2026, 3, 20)
 
@@ -25,6 +26,7 @@ def session():
 def get(session):
     app.dependency_overrides[get_session] = lambda: session
     app.dependency_overrides[get_today] = lambda: TODAY
+    sign_in()
     yield lambda: TestClient(app).get("/api/households")
     app.dependency_overrides.clear()
 
@@ -32,7 +34,7 @@ def get(session):
 def add(session, name: str, days_old: int, delivery: str = "institutional") -> Household:
     row = Household(
         mother_name=f"Mother {name}", baby_name=name, village="V",
-        delivery_type=delivery, birth_date=TODAY - timedelta(days=days_old),
+        delivery_type=delivery, birth_date=TODAY - timedelta(days=days_old), asha_id=TEST_ASHA_ID,
     )
     session.add(row)
     session.commit()
@@ -66,8 +68,8 @@ def test_overdue_first_then_due_then_later(session, get) -> None:
 
 def test_only_saved_visits_count_as_done(session, get) -> None:
     row = add(session, "A", 7)
-    session.add(Visit(household_id=row.id, visit_day=3, status="saved"))
-    session.add(Visit(household_id=row.id, visit_day=7, status="draft"))
+    session.add(Visit(household_id=row.id, visit_day=3, status="saved", asha_id=TEST_ASHA_ID))
+    session.add(Visit(household_id=row.id, visit_day=7, status="draft", asha_id=TEST_ASHA_ID))
     session.commit()
     assert [(r["next_visit_day"], r["due_state"]) for r in get().json()] == [(7, "due")]
 
@@ -75,7 +77,7 @@ def test_only_saved_visits_count_as_done(session, get) -> None:
 def test_household_with_every_visit_saved_is_left_out(session, get) -> None:
     row = add(session, "A", 50)
     for day in (3, 7, 14, 21, 28, 42):
-        session.add(Visit(household_id=row.id, visit_day=day, status="saved"))
+        session.add(Visit(household_id=row.id, visit_day=day, status="saved", asha_id=TEST_ASHA_ID))
     session.commit()
     assert get().json() == []
 

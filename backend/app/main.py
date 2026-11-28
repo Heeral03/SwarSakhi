@@ -4,13 +4,16 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import create_db_and_tables
-from app.routers import followups, form, households, numbers, visits
+from app.routers import auth, followups, form, households, numbers, visits
 from app.schemas import HealthResponse
+from app.services.auth import check_secret
 
 # Shows INFO lines such as LLM token usage. Recap text is never logged.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -20,6 +23,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    check_secret()  # fail at start, not at the first login
     create_db_and_tables()
     yield
 
@@ -36,11 +40,19 @@ app.add_middleware(
 )
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_request: Request, error: RequestValidationError) -> JSONResponse:
+    """422 without the values that were sent, so a PIN or a recap is never echoed back."""
+    detail = [{key: item[key] for key in ("type", "loc", "msg")} for item in error.errors()]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
+
 @app.get("/api/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse(status="ok")
 
 
+app.include_router(auth.router)
 app.include_router(households.router)
 app.include_router(visits.router)
 app.include_router(followups.router)

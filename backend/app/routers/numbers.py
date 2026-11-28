@@ -1,13 +1,14 @@
 """Reads numbers from text the ASHA dictates as a fix. Plain code, no LLM."""
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from app.routers.deps import current_asha
 from app.schemas import ParsedNumbers, ParseNumberRequest
 from app.services.number_checks import number_warnings
 from app.services.numbers import distinct_numbers, read_numbers
 from app.services.rules import field_specs, load_rules
 
-router = APIRouter(prefix="/api/numbers", tags=["numbers"])
+router = APIRouter(prefix="/api/numbers", tags=["numbers"], dependencies=[Depends(current_asha)])
 
 
 @router.post("/parse", response_model=ParsedNumbers)

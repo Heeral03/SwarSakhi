@@ -6,6 +6,9 @@ import httpx
 import pytest
 
 from app.config import get_settings
+from app.main import app
+from app.models import Asha
+from app.routers.deps import current_asha
 from app.schemas import ExtractedField, HBNCExtraction
 
 
@@ -23,7 +26,25 @@ def isolate_llm(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "LLM_MODEL", "test-model")
     monkeypatch.setattr(settings, "LLM_CACHE", False)
     monkeypatch.setattr(settings, "LLM_REASONING_EFFORT", "low")
+    monkeypatch.setattr(settings, "SESSION_SECRET", "test-secret-not-real-" * 2)
     monkeypatch.setattr("app.services.llm_cache.CACHE_DIR", tmp_path / "llm-cache")
+
+
+TEST_ASHA_ID = 1
+
+
+def sign_in() -> None:
+    """For tests of other things: skip the real login. test_auth.py uses real sessions."""
+    app.dependency_overrides[current_asha] = lambda: Asha(
+        id=TEST_ASHA_ID, name="Test ASHA", village_or_ward="V", pin_hash="unused"
+    )
+
+
+@pytest.fixture
+def signed_in():
+    sign_in()
+    yield
+    app.dependency_overrides.pop(current_asha, None)
 
 
 class FakeClient:

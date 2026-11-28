@@ -4,6 +4,8 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.routers.form import form_fields, get_rules
 
+pytestmark = pytest.mark.usefixtures("signed_in")
+
 
 def test_order_follows_copy_blocks_then_any_field_left_over(rules) -> None:
     rules["copy_blocks"] = [

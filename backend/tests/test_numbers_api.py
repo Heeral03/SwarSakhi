@@ -4,6 +4,8 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.services.numbers import distinct_numbers, read_numbers
 
+pytestmark = pytest.mark.usefixtures("signed_in")
+
 
 @pytest.mark.parametrize(
     ("text", "numbers"),

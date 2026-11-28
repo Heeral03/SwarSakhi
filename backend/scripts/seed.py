@@ -1,50 +1,86 @@
-"""Seed 8 fictional households with birth dates relative to today.
+"""Seed the two demo ASHAs and 8 fictional babies, 4 each.
 
 Run from backend/:  python -m scripts.seed
-Does nothing if households already exist, so it is safe to run twice.
+
+Safe to run twice. On a database made before logins existed, it gives the mock babies (and
+their saved visits) to the demo ASHAs and changes nothing else. The audit log is not touched.
 """
 
+import re
 from datetime import date, timedelta
 
 from sqlmodel import Session, select
 
 from app.db import create_db_and_tables, engine
-from app.models import Household
+from app.demo import DEMO_ASHAS
+from app.models import Asha, Household, Visit
+from app.services.auth import hash_pin
+
+# (days old today, delivery). Offsets from today, so some visits are due, overdue or later.
+_BABIES = [
+    (3, "institutional"),  # 1: day-3 visit due today
+    (0, "home"),  # 2: day-1 visit due today
+    (10, "home"),  # 3: overdue
+    (20, "institutional"),  # 4: overdue
+    (1, "home"),  # 5: due today
+    (6, "institutional"),  # 6: later
+    (40, "home"),  # 7: overdue
+    (15, "institutional"),  # 8: later
+]
+_MOCK_NAME = re.compile(r"Mock Mother ([1-8])")
 
 
-def _mock_households(today: date) -> list[Household]:
-    # Birth dates are offsets from today so that some visits are due today,
-    # some are overdue and some are upcoming. Names are fictional.
-    return [
-        Household(mother_name="Mock Mother 1", baby_name="Mock Baby 1", village="Village A",
-                  delivery_type="institutional", birth_date=today - timedelta(days=3)),   # day-3 visit due today
-        Household(mother_name="Mock Mother 2", baby_name="Mock Baby 2", village="Village A",
-                  delivery_type="home", birth_date=today),                                # day-1 visit due today
-        Household(mother_name="Mock Mother 3", baby_name="Mock Baby 3", village="Village B",
-                  delivery_type="home", birth_date=today - timedelta(days=10)),           # overdue
-        Household(mother_name="Mock Mother 4", baby_name="Mock Baby 4", village="Village B",
-                  delivery_type="institutional", birth_date=today - timedelta(days=20)),  # overdue
-        Household(mother_name="Mock Mother 5", baby_name="Mock Baby 5", village="Village C",
-                  delivery_type="home", birth_date=today - timedelta(days=1)),            # upcoming
-        Household(mother_name="Mock Mother 6", baby_name="Mock Baby 6", village="Village C",
-                  delivery_type="institutional", birth_date=today - timedelta(days=6)),   # upcoming
-        Household(mother_name="Mock Mother 7", baby_name="Mock Baby 7", village="Village D",
-                  delivery_type="home", birth_date=today - timedelta(days=40)),           # overdue
-        Household(mother_name="Mock Mother 8", baby_name="Mock Baby 8", village="Village D",
-                  delivery_type="institutional", birth_date=today - timedelta(days=15)),  # upcoming
-    ]
+def _owner(number: int, ashas: list[Asha]) -> Asha:
+    """Odd numbers go to the first ASHA, even to the second: each gets a mix of due dates."""
+    return ashas[(number - 1) % len(ashas)]
+
+
+def _demo_ashas(session: Session) -> list[Asha]:
+    found = []
+    for demo in DEMO_ASHAS:
+        query = select(Asha).where(Asha.name == demo.name, Asha.is_demo == True)  # noqa: E712
+        asha = session.exec(query).first()
+        if asha is None:
+            asha = Asha(name=demo.name, village_or_ward=demo.village_or_ward,
+                        pin_hash=hash_pin(demo.pin), is_demo=True)
+            session.add(asha)
+            session.flush()
+        found.append(asha)
+    return found
+
+
+def seed(session: Session, today: date) -> str:
+    ashas = _demo_ashas(session)
+    homes = session.exec(select(Household)).all()
+    if not homes:
+        for number, (age, delivery) in enumerate(_BABIES, start=1):
+            asha = _owner(number, ashas)
+            session.add(Household(
+                mother_name=f"Mock Mother {number}", baby_name=f"Mock Baby {number}",
+                village=asha.village_or_ward, delivery_type=delivery,
+                birth_date=today - timedelta(days=age), asha_id=asha.id,
+            ))
+        session.commit()
+        return "Seeded 2 demo ASHAs and 8 mock babies."
+
+    adopted = 0
+    for home in homes:
+        match = _MOCK_NAME.fullmatch(home.mother_name)
+        if home.asha_id is None and match:
+            home.asha_id = _owner(int(match[1]), ashas).id
+            session.add(home)
+            for visit in session.exec(select(Visit).where(Visit.household_id == home.id)):
+                visit.asha_id = home.asha_id
+                session.add(visit)
+            adopted += 1
+    session.commit()
+    return f"Demo ASHAs are ready. Gave {adopted} existing mock babies an owner; nothing else changed."
 
 
 def main() -> None:
     create_db_and_tables()
     with Session(engine) as session:
-        existing = session.exec(select(Household)).all()
-        if existing:
-            print(f"Seed skipped: {len(existing)} household(s) already exist.")
-            return
-        session.add_all(_mock_households(date.today()))
-        session.commit()
-        print("Seeded 8 mock households.")
+        print(seed(session, date.today()))
 
 
 if __name__ == "__main__":

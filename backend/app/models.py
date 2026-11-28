@@ -10,6 +10,26 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class Asha(SQLModel, table=True):
+    """A health worker who can log in. Demo accounts only in this version."""
+
+    __tablename__ = "ashas"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    name: str
+    village_or_ward: str
+    pin_hash: str  # argon2id; the PIN itself is never stored
+    created_at: datetime = Field(default_factory=utcnow)
+    is_demo: bool = False  # listed with its PIN on the login screen
+
+
+class RevokedSession(SQLModel, table=True):
+    """A session that was logged out before it expired."""
+
+    token_id: str = Field(primary_key=True)
+    expires_at: int  # unix time; the row is useless after this
+
+
 class Household(SQLModel, table=True):
     """One mother and baby. Fictional data only in version 1."""
 
@@ -19,6 +39,8 @@ class Household(SQLModel, table=True):
     village: str
     delivery_type: str  # "institutional" | "home"
     birth_date: date
+    # Added in P8. Nullable, so older databases keep their rows. No owner = shown to nobody.
+    asha_id: Optional[int] = Field(default=None, foreign_key="ashas.id", index=True)
 
 
 class Visit(SQLModel, table=True):
@@ -29,6 +51,7 @@ class Visit(SQLModel, table=True):
     visit_day: int
     status: str = "draft"  # "draft" | "saved"
     raw_text: str = ""
+    asha_id: Optional[int] = Field(default=None, index=True)  # who saved it (P8)
     created_at: datetime = Field(default_factory=utcnow)
     saved_at: Optional[datetime] = None
 
@@ -73,3 +96,6 @@ class AuditLog(SQLModel, table=True):
     event: str
     payload_json: str = "{}"
     created_at: datetime = Field(default_factory=utcnow)
+    # Added in P8: who did it and for which baby. Empty on rows written before that.
+    asha_id: Optional[int] = None
+    household_id: Optional[int] = None

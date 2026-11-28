@@ -306,6 +306,26 @@ class VisitOutput(BaseModel):
     follow_ups: list[FollowUpItem]
 
 
+class LoginRequest(BaseModel):
+    asha_id: int = Field(ge=1, le=2**31)
+    # Not limited here on purpose: anything that is not the PIN is simply a wrong PIN.
+    pin: str
+
+
+class Me(BaseModel):
+    """The logged-in ASHA."""
+
+    asha_id: int
+    name: str
+    village_or_ward: str
+
+
+class DemoAccount(Me):
+    """A demo login, with its PIN, for judges. Mock data only."""
+
+    pin: str
+
+
 class HealthResponse(BaseModel):
     status: str
 

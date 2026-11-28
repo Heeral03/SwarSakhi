@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     LLM_REASONING_EFFORT: str = "low"  # empty = do not send it (for models without it)
     LLM_CACHE: bool = True  # reuse stored replies for identical requests (backend/.cache/llm/)
 
+    # Signs the login session. Required, at least 32 characters, never committed.
+    SESSION_SECRET: str = ""
+
     DATABASE_URL: str = "sqlite:///./asha.db"
     CORS_ORIGINS: str = "http://localhost:5173"
 

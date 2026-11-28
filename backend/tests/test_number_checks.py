@@ -114,6 +114,7 @@ def test_every_number_field_in_the_real_rules_has_both_checks() -> None:
     assert numbers and all(s.conflict_unit_words and s.plausible_range for s in numbers)
 
 
+@pytest.mark.usefixtures("signed_in")
 @pytest.mark.parametrize(
     ("text", "field_id", "checks"),
     [
@@ -131,5 +132,6 @@ def test_parse_endpoint_reports_the_checks_for_the_field(text, field_id, checks)
     assert response.json() == {"numbers": list(checks), "checks": checks}
 
 
+@pytest.mark.usefixtures("signed_in")
 def test_parse_endpoint_rejects_an_unknown_field() -> None:
     assert TestClient(app).post("/api/numbers/parse", json={"text": "1", "field_id": "x"}).status_code == 422
