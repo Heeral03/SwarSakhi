@@ -1,9 +1,10 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import PageHeader from '../components/PageHeader';
 import StatusPill from '../components/StatusPill';
 import { api } from '../lib/api';
+import { babyName } from '../lib/register';
 import { formatDate } from '../lib/format';
 import { t } from '../lib/i18n';
 import { useLoad } from '../lib/useLoad';
@@ -37,7 +38,7 @@ export default function Home() {
             >
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center justify-between gap-x-2">
-                  <span className="break-words font-semibold">{home.baby_name}</span>
+                  <span className="break-words font-semibold">{babyName(home)}</span>
                   <StatusPill status={home.due_state} />
                 </span>
                 {/* The mother's name helps her pick the right house. */}
@@ -53,6 +54,13 @@ export default function Home() {
           </li>
         ))}
       </ul>
+      {/* Stays at the bottom of the screen, so it is always in reach. */}
+      <div className="sticky bottom-0 -mx-4 mt-4 border-t border-border bg-bg px-4 py-3">
+        <Button onClick={() => navigate('/register')}>
+          <Plus aria-hidden="true" size={22} />
+          {t('home.addBaby')}
+        </Button>
+      </div>
     </main>
   );
 }

@@ -28,6 +28,30 @@ export interface HouseholdSummary {
   due_state: DueState;
 }
 
+export type BabySex = 'girl' | 'boy' | 'not_told';
+export type DeliveryPlace = 'home' | 'institution';
+
+/** POST /api/households. Nothing else is collected. */
+export interface RegisterBaby {
+  mother_name: string;
+  baby_name: string;
+  baby_sex: BabySex;
+  birth_date: string; // YYYY-MM-DD
+  delivery_place: DeliveryPlace;
+  village: string;
+  family_note: string;
+}
+
+/** One baby with the whole visit schedule. */
+export interface BabyDetail extends RegisterBaby {
+  id: number;
+  age_days: number;
+  /** Registered too old for any HBNC visit. */
+  hbnc_closed: boolean;
+  can_correct: boolean;
+  visits: { visit_day: number; due_date: string; state: VisitState }[];
+}
+
 export type VerifyStatus = 'empty' | 'verified_exact' | 'cleared';
 export type ClearReason = 'no_quote' | 'quote_too_short' | 'quote_not_found';
 export type Polarity = 'present' | 'absent';
@@ -180,6 +204,7 @@ export interface FollowUpItem {
 export interface VisitOutput {
   visit_id: number;
   household_id: number;
+  mother_name: string;
   baby_name: string;
   visit_day: number;
   blocks: Block[];

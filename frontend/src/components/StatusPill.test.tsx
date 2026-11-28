@@ -17,6 +17,7 @@ const expected: Record<PillStatus, string> = {
   due: 'आज',
   overdue: 'देर हो गई',
   later: 'बाद में',
+  done: 'हो गई',
 };
 
 test.each(Object.entries(expected))('StatusPill %s shows "%s"', (status, text) => {

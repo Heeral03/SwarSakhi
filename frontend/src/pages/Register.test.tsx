@@ -1,0 +1,312 @@
+/* P8 step 4: registering a baby, the confirmation page and the way in from Today. */
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import App from '../App';
+import { api, ApiError } from '../lib/api';
+import { AuthProvider } from '../lib/auth';
+import { DraftProvider } from '../lib/draft';
+import { t, type TranslationKey } from '../lib/i18n';
+import { todayIso } from '../lib/register';
+import type { BabyDetail, HouseholdSummary, Me } from '../lib/types';
+
+const ASHA: Me = { asha_id: 1, name: 'आशा देवी', village_or_ward: 'मानपुरा' };
+
+const daysAgo = (days: number) => {
+  const now = new Date();
+  return todayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days));
+};
+
+const detail = (over: Partial<BabyDetail> = {}): BabyDetail => ({
+  id: 9, mother_name: 'मीरा', baby_name: '', baby_sex: 'not_told', birth_date: '2026-11-30',
+  delivery_place: 'home', village: 'मानपुरा', family_note: '', age_days: 3, hbnc_closed: false,
+  can_correct: true,
+  visits: [
+    { visit_day: 1, due_date: '2026-12-01', state: 'overdue' },
+    { visit_day: 3, due_date: '2026-12-03', state: 'due_today' },
+    { visit_day: 7, due_date: '2026-12-07', state: 'upcoming' },
+  ],
+  ...over,
+});
+
+const row: HouseholdSummary = {
+  id: 4, mother_name: 'गीता', baby_name: '', village: 'V', delivery_type: 'home', age_days: 3,
+  next_visit_day: 3, next_visit_due: '2026-12-03', due_state: 'due',
+};
+
+let where = '';
+function Spy() {
+  where = useLocation().pathname;
+  return null;
+}
+
+beforeEach(() => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  vi.spyOn(api, 'me').mockResolvedValue(ASHA);
+  vi.spyOn(api, 'households').mockResolvedValue([row]);
+  vi.spyOn(api, 'baby').mockResolvedValue(detail());
+  vi.spyOn(api, 'form').mockResolvedValue([]);
+  vi.spyOn(api, 'logout').mockResolvedValue(undefined);
+  vi.spyOn(api, 'demoAccounts').mockResolvedValue([]);
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+async function open(path = '/register') {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <DraftProvider>
+        <AuthProvider autoDemo={false}>
+          <App />
+          <Spy />
+        </AuthProvider>
+      </DraftProvider>
+    </MemoryRouter>,
+  );
+  await screen.findByTestId('top-bar');
+  await screen.findByRole('button', { name: t('top.logout') });
+}
+
+const box = (key: TranslationKey) => screen.getByRole('textbox', { name: t(key) }) as HTMLInputElement;
+const write = (key: TranslationKey, value: string) => fireEvent.change(box(key), { target: { value } });
+const date = () => screen.getByLabelText(t('register.birthDate')) as HTMLInputElement;
+const setDate = (value: string) => fireEvent.change(date(), { target: { value } });
+const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const save = () => screen.getByRole('button', { name: t('register.save') }) as HTMLButtonElement;
+const shown = (key: TranslationKey, params = {}) => screen.queryByText(t(key, params));
+function fillRequired(days = 3, mother = 'मीरा') {
+  write('register.mother', mother);
+  setDate(daysAgo(days));
+  tap(t('place.home'));
+}
+const saving = (result: BabyDetail = detail()) => vi.spyOn(api, 'register').mockResolvedValue(result);
+
+test('Today always has a big button to add a baby, with the babies above it', async () => {
+  await open('/');
+  await screen.findByText(t('baby.of', { mother: 'गीता' }));
+  tap(t('home.addBaby'));
+  expect(where).toBe('/register');
+});
+
+test('the button is there even when the list did not load', async () => {
+  vi.mocked(api.households).mockRejectedValue(new Error('offline'));
+  await open('/');
+  await screen.findByText(t('home.error'));
+  expect(screen.getByRole('button', { name: t('home.addBaby') })).toBeTruthy();
+});
+
+test('the fields are on one page in the asked order, with the village filled in', async () => {
+  await open();
+  const labels: TranslationKey[] = [
+    'register.mother', 'register.babyName', 'register.sex', 'register.birthDate', 'register.place',
+    'register.village', 'register.note',
+  ];
+  const nodes = labels.map((key) => screen.getByText(t(key)));
+  nodes.slice(1).forEach((node, i) => {
+    expect(nodes[i].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+  for (const name of ['sex.girl', 'sex.boy', 'sex.not_told', 'place.home', 'place.institution'] as const) {
+    expect(screen.getByRole('button', { name: t(name) }).getAttribute('aria-pressed')).toBe('false');
+  }
+  expect(box('register.village').value).toBe('मानपुरा');
+  expect(date().type).toBe('date');
+  expect([date().min, date().max]).toEqual([daysAgo(60), daysAgo(0)]);
+});
+
+test('every text box says to speak, and nothing shortens or autocorrects what is said', async () => {
+  await open();
+  const boxes = screen.getAllByRole('textbox') as HTMLInputElement[];
+  expect(boxes).toHaveLength(4); // no phone, Aadhaar or other number box
+  for (const each of boxes) {
+    const hint = (each.getAttribute('aria-describedby') ?? '').split(' ')
+      .map((id) => document.getElementById(id)?.textContent).join(' ');
+    expect(hint).toContain(t('register.speak'));
+    expect(each.maxLength).toBe(-1);
+    expect(each.getAttribute('autocomplete')).toBe('off');
+    expect(each.getAttribute('autocorrect')).toBe('off');
+    expect(each.getAttribute('spellcheck')).toBe('false');
+  }
+});
+
+test('Save waits for the three required fields and says what is missing next to each', async () => {
+  await open();
+  expect(save().disabled).toBe(true);
+  expect(shown('register.needMother')).toBeTruthy();
+  expect(shown('register.needDate')).toBeTruthy();
+  expect(shown('register.needPlace')).toBeTruthy();
+
+  write('register.mother', '   ');
+  expect(shown('register.needMother')).toBeTruthy();
+  write('register.mother', 'मीरा');
+  setDate(daysAgo(3));
+  expect([shown('register.needMother'), shown('register.needDate'), save().disabled]).toEqual([null, null, true]);
+  tap(t('place.institution'));
+  expect([shown('register.needPlace'), save().disabled]).toEqual([null, false]);
+});
+
+test('it shows the age, and over 42 days it says so but still saves', async () => {
+  await open();
+  fillRequired(42);
+  expect(shown('register.age', { days: 42 })).toBeTruthy();
+  expect(shown('register.over42')).toBeNull();
+  setDate(daysAgo(43));
+  expect(screen.getByText('42 दिन से ज्यादा: HBNC विज़िट अब नहीं बनती')).toBeTruthy();
+  expect(save().disabled).toBe(false);
+  setDate(daysAgo(60));
+  expect(save().disabled).toBe(false);
+});
+
+test.each([[-1, 'register.future'], [61, 'register.tooOld']] as const)(
+  'a birth date %s days ago blocks Save with a reason',
+  async (days, reason) => {
+    await open();
+    fillRequired();
+    setDate(daysAgo(days));
+    expect([shown(reason) !== null, save().disabled]).toEqual([true, true]);
+  },
+);
+
+test.each([
+  ['register.note', 'phone 98765 43210', 'register.longNumber'],
+  ['register.mother', 'मीरा ९८७६५४३२१०', 'register.longNumber'],
+  ['register.babyName', 'क'.repeat(81), 'register.tooLong'],
+  ['register.village', 'v'.repeat(81), 'register.tooLong'],
+  ['register.note', 'n'.repeat(201), 'register.tooLong'],
+] as const)('%s with bad text keeps it, explains, and blocks Save', async (field, text, reason) => {
+  await open();
+  fillRequired();
+  write(field, text);
+  const max = field === 'register.note' ? 200 : 80;
+  expect(shown(reason, { max })).toBeTruthy();
+  expect([box(field).value, save().disabled]).toEqual([text, true]);
+});
+
+test('it sends exactly what was said, once, and shows the confirmation page', async () => {
+  const send = saving();
+  await open();
+  fillRequired(3, 'मीरा देवी।');
+  write('register.babyName', 'गुड़िया');
+  tap(t('sex.girl'));
+  write('register.note', 'घर नीले दरवाज़े वाला, 28-11-2026');
+  const button = save();
+  fireEvent.click(button);
+  fireEvent.click(button); // its label has already changed to "saving"
+
+  await waitFor(() => expect(where).toBe('/baby/9'));
+  expect(send).toHaveBeenCalledExactlyOnceWith({
+    mother_name: 'मीरा देवी।', baby_name: 'गुड़िया', baby_sex: 'girl', birth_date: daysAgo(3),
+    delivery_place: 'home', village: 'मानपुरा', family_note: 'घर नीले दरवाज़े वाला, 28-11-2026',
+  });
+  expect(await screen.findByRole('heading', { name: t('baby.added') })).toBeTruthy();
+});
+
+test('boy or girl left alone is saved as not told', async () => {
+  const send = saving();
+  await open();
+  fillRequired();
+  fireEvent.click(save());
+  await waitFor(() => expect(send).toHaveBeenCalled());
+  expect(send.mock.calls[0][0].baby_sex).toBe('not_told');
+});
+
+test('a duplicate says so and opens the baby that is already there', async () => {
+  vi.spyOn(api, 'register').mockRejectedValue(new ApiError(409, null, { problem: 'duplicate_baby', household_id: 4 }));
+  await open();
+  fillRequired();
+  fireEvent.click(save());
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain('यह बच्चा पहले से जुड़ा है');
+  tap(t('register.openIt'));
+  await waitFor(() => expect(where).toBe('/baby/4'));
+  expect(api.baby).toHaveBeenCalledWith(4);
+  expect(screen.queryByRole('heading', { name: t('baby.added') })).toBeNull();
+});
+
+test('the server can refuse a date the phone allowed, and the reason shows at the field', async () => {
+  vi.spyOn(api, 'register').mockRejectedValue(
+    new ApiError(422, null, [{ field: 'birth_date', problem: 'in_future' }]),
+  );
+  await open();
+  fillRequired(0);
+  fireEvent.click(save());
+  await screen.findByText(t('register.future'));
+});
+
+test('a failed save keeps everything she said', async () => {
+  vi.spyOn(api, 'register').mockRejectedValue(new Error('offline'));
+  await open();
+  fillRequired();
+  fireEvent.click(save());
+  expect((await screen.findByRole('alert')).textContent).toBe(t('register.failed'));
+  expect([box('register.mother').value, save().disabled]).toEqual(['मीरा', false]);
+});
+
+test('switching language keeps what she has filled in, and logout drops it', async () => {
+  await open();
+  fillRequired();
+  tap(t('lang.switch'));
+  expect((screen.getByRole('textbox', { name: /Mother/ }) as HTMLInputElement).value).toBe('मीरा');
+  tap('हिन्दी');
+  expect(date().value).toBe(daysAgo(3));
+
+  tap(t('top.logout'));
+  await screen.findByText(t('login.help'));
+  cleanup();
+  await open();
+  expect(box('register.mother').value).toBe('');
+});
+
+test('the confirmation page names the baby and lists every visit date', async () => {
+  await open('/baby/9');
+  await screen.findByText(t('baby.of', { mother: 'मीरा' }), { exact: false });
+  const visits = within(screen.getByRole('list', { name: t('baby.visits') })).getAllByRole('listitem');
+  expect(visits.map((li) => li.textContent)).toEqual([
+    expect.stringContaining('दिन 1: 1 दिस'),
+    expect.stringContaining('दिन 3: 3 दिस'),
+    expect.stringContaining('दिन 7: 7 दिस'),
+  ]);
+  expect(visits[0].textContent).toContain(t('pill.overdue'));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  tap(t('baby.firstVisit'));
+  expect(where).toBe('/visit/9');
+});
+
+test('with nothing due yet there is only the way back to Today', async () => {
+  vi.mocked(api.baby).mockResolvedValue(
+    detail({ visits: [{ visit_day: 3, due_date: '2026-12-03', state: 'upcoming' }] }),
+  );
+  await open('/baby/9');
+  await screen.findByRole('list', { name: t('baby.visits') });
+  expect(screen.queryByRole('button', { name: t('baby.firstVisit') })).toBeNull();
+  tap(t('baby.backToday'));
+  expect(where).toBe('/');
+});
+
+test('after a visit is saved the button no longer says first visit', async () => {
+  vi.mocked(api.baby).mockResolvedValue(detail({
+    visits: [
+      { visit_day: 1, due_date: '2026-12-01', state: 'done' },
+      { visit_day: 3, due_date: '2026-12-03', state: 'due_today' },
+    ],
+  }));
+  await open('/baby/9');
+  await screen.findByRole('button', { name: t('baby.visit') });
+  expect(screen.getByText(t('pill.done'))).toBeTruthy();
+});
+
+test('a baby too old for visits shows the note and no dates', async () => {
+  vi.mocked(api.baby).mockResolvedValue(detail({ hbnc_closed: true, visits: [], age_days: 50 }));
+  await open('/baby/9');
+  await screen.findByText(t('register.over42'));
+  expect(screen.queryByRole('list', { name: t('baby.visits') })).toBeNull();
+  expect(screen.queryByRole('button', { name: t('baby.firstVisit') })).toBeNull();
+});
+
+test('a baby that is not hers says it could not be found', async () => {
+  vi.mocked(api.baby).mockRejectedValue(new ApiError(404));
+  await open('/baby/77');
+  await screen.findByText(t('baby.loadError'));
+  expect(screen.getByRole('button', { name: t('baby.backToday') })).toBeTruthy();
+});

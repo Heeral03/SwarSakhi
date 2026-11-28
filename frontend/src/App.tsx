@@ -4,9 +4,11 @@ import Button from './components/Button';
 import TopBar from './components/TopBar';
 import { useAuth } from './lib/auth';
 import { getLang, setLang, t, type Lang } from './lib/i18n';
+import Baby from './pages/Baby';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Recap from './pages/Recap';
+import Register from './pages/Register';
 import Review from './pages/Review';
 import Output from './pages/Output';
 import Week from './pages/Week';
@@ -57,6 +59,8 @@ function Screens() {
       <Route path="/visit/:visitId/output" element={<Output />} />
       <Route path="/saved/:visitId" element={<Saved />} />
       <Route path="/week" element={<Week />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/baby/:householdId" element={<Baby />} />
     </Routes>
   );
 }

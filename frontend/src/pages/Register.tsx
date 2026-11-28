@@ -1,0 +1,193 @@
+import { CircleAlert } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Button from '../components/Button';
+import Choices from '../components/Choices';
+import PageHeader from '../components/PageHeader';
+import { api, ApiError } from '../lib/api';
+import { useAuth } from '../lib/auth';
+import { useDraft } from '../lib/draft';
+import { t, type TranslationKey } from '../lib/i18n';
+import {
+  addDays, ageInDays, EMPTY_REGISTRATION, formProblems, HBNC_LAST_DAY, MAX_AGE_DAYS, todayIso,
+  type FormField, type Problem, type RegisterForm,
+} from '../lib/register';
+
+const inputClass = 'mt-1 block w-full min-w-0 rounded-card border border-border bg-bg p-3 text-base';
+
+/** For a text box: Wispr types into it, and the phone must not "correct" a name. */
+const asSpoken = { autoComplete: 'off', autoCorrect: 'off', spellCheck: false } as const;
+
+// The server's refusals, shown at the same fields as the screen's own checks.
+const SERVER_FIELDS: Record<string, FormField> = {
+  mother_name: 'motherName', baby_name: 'babyName', birth_date: 'birthDate', village: 'village', family_note: 'note',
+};
+const SERVER_PROBLEMS: Record<string, TranslationKey> = {
+  in_future: 'register.future', too_old: 'register.tooOld', has_long_number: 'register.longNumber',
+  required: 'register.needMother',
+};
+
+function Reason({ id, problem }: { id: string; problem?: Problem }) {
+  if (!problem) return null;
+  return (
+    <p id={id} className="mt-1 text-small text-attention-text">
+      {t(problem.key, problem.max ? { max: problem.max } : {})}
+    </p>
+  );
+}
+
+export default function Register() {
+  const navigate = useNavigate();
+  const { state } = useAuth();
+  const { registration: form, setRegistration } = useDraft();
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [duplicate, setDuplicate] = useState<number | null>(null);
+  const [refused, setRefused] = useState<Partial<Record<FormField, Problem>>>({});
+  const sending = useRef(false);
+  useEffect(() => window.scrollTo(0, 0), []);
+
+  const today = todayIso();
+  const village = form.village ?? (state.status === 'in' ? state.asha.village_or_ward : '');
+  const problems = { ...refused, ...formProblems(form, today) };
+  const ready = Object.keys(problems).length === 0;
+  const age = ageInDays(form.birthDate, today);
+
+  function change(update: Partial<RegisterForm>) {
+    setRegistration({ ...form, ...update });
+    setFailed(false);
+    setDuplicate(null);
+    setRefused({});
+  }
+
+  async function save() {
+    if (!ready || sending.current) return;
+    sending.current = true;
+    setSaving(true);
+    setFailed(false);
+    try {
+      const baby = await api.register({
+        mother_name: form.motherName, baby_name: form.babyName, baby_sex: form.sex ?? 'not_told',
+        birth_date: form.birthDate, delivery_place: form.place!, village, family_note: form.note,
+      });
+      setRegistration(EMPTY_REGISTRATION);
+      // Replaced, so "back" does not return to the form.
+      navigate(`/baby/${baby.id}`, { replace: true, state: { justSaved: true } });
+    } catch (error) {
+      explain(error);
+      sending.current = false;
+      setSaving(false);
+    }
+  }
+
+  function explain(error: unknown) {
+    const detail = error instanceof ApiError ? error.detail : null;
+    if (error instanceof ApiError && error.status === 409) {
+      const { household_id } = (detail ?? {}) as { household_id?: number };
+      if (household_id !== undefined) return setDuplicate(household_id);
+    }
+    const found: Partial<Record<FormField, Problem>> = {};
+    if (error instanceof ApiError && error.status === 422 && Array.isArray(detail)) {
+      for (const item of detail as { field?: string; problem?: string }[]) {
+        const field = SERVER_FIELDS[item.field ?? ''];
+        const key = SERVER_PROBLEMS[item.problem ?? ''];
+        if (field && key) found[field] = { key };
+      }
+    }
+    if (Object.keys(found).length) setRefused(found);
+    else setFailed(true);
+  }
+
+  /** A labelled text box with the "speak" hint, and the reason under it if it blocks Save. */
+  function textBox(
+    field: 'motherName' | 'babyName' | 'village' | 'note', label: TranslationKey, value: string,
+    onValue: (next: string) => void, extra?: ReactNode,
+  ) {
+    const problem = problems[field];
+    const described = [`${field}-hint`, problem ? `${field}-reason` : ''].join(' ').trim();
+    const shared = {
+      id: field, value, readOnly: saving, className: inputClass, 'aria-describedby': described, ...asSpoken,
+    };
+    return (
+      <div>
+        <label htmlFor={field} className="block font-semibold">{t(label)}</label>
+        <p id={`${field}-hint`} className="text-small text-muted">
+          {t('register.speak')}
+          {extra}
+        </p>
+        {field === 'note' ? (
+          <textarea rows={3} {...shared} onChange={(e) => onValue(e.target.value)} />
+        ) : (
+          <input type="text" {...shared} onChange={(e) => onValue(e.target.value)} />
+        )}
+        <Reason id={`${field}-reason`} problem={problem} />
+      </div>
+    );
+  }
+
+  return (
+    <main>
+      <PageHeader title={t('register.title')} backTo="/" />
+      <fieldset disabled={saving} className="min-w-0 space-y-4">
+        {textBox('motherName', 'register.mother', form.motherName, (motherName) => change({ motherName }))}
+        {textBox('babyName', 'register.babyName', form.babyName, (babyName) => change({ babyName }))}
+        <div role="group" aria-labelledby="sex-label">
+          <p id="sex-label" className="font-semibold">{t('register.sex')}</p>
+          <Choices
+            options={(['girl', 'boy', 'not_told'] as const).map((v) => ({ value: v, label: t(`sex.${v}`) }))}
+            picked={form.sex}
+            onPick={(sex) => change({ sex })}
+          />
+        </div>
+        <div>
+          <label htmlFor="birthDate" className="block font-semibold">{t('register.birthDate')}</label>
+          <input
+            id="birthDate"
+            type="date"
+            min={addDays(today, -MAX_AGE_DAYS)}
+            max={today}
+            value={form.birthDate}
+            onChange={(e) => change({ birthDate: e.target.value })}
+            className={`${inputClass} min-h-tap`}
+          />
+          {age !== null && age >= 0 && <p className="mt-1">{t('register.age', { days: age })}</p>}
+          {age !== null && age > HBNC_LAST_DAY && age <= MAX_AGE_DAYS && (
+            <p className="mt-1 rounded-card border border-attention bg-attention-bg p-2 text-attention-text">
+              {t('register.over42')}
+            </p>
+          )}
+          <Reason id="birthDate-reason" problem={problems.birthDate} />
+        </div>
+        <div role="group" aria-labelledby="place-label">
+          <p id="place-label" className="font-semibold">{t('register.place')}</p>
+          <Choices
+            options={(['home', 'institution'] as const).map((v) => ({ value: v, label: t(`place.${v}`) }))}
+            picked={form.place}
+            onPick={(place) => change({ place })}
+          />
+          <Reason id="place-reason" problem={problems.place} />
+        </div>
+        {textBox('village', 'register.village', village, (next) => change({ village: next }))}
+        {textBox('note', 'register.note', form.note, (note) => change({ note }),
+          <span className="block">{t('register.noNumbers')}</span>)}
+      </fieldset>
+      {duplicate !== null && (
+        <div role="alert" className="mt-4 space-y-2 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
+          <p className="flex gap-2">
+            <CircleAlert aria-hidden="true" size={24} className="mt-1 shrink-0" />
+            <span>{t('register.duplicate')}</span>
+          </p>
+          <Button variant="secondary" onClick={() => navigate(`/baby/${duplicate}`)}>{t('register.openIt')}</Button>
+        </div>
+      )}
+      {failed && (
+        <p role="alert" className="mt-4 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
+          {t('register.failed')}
+        </p>
+      )}
+      <Button className="mt-4 min-h-[56px]" disabled={!ready || saving} onClick={save}>
+        {saving ? t('register.saving') : t('register.save')}
+      </Button>
+    </main>
+  );
+}

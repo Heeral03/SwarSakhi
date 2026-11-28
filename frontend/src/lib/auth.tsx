@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, onSessionLost, USE_MOCK } from './api';
 import { useDraft } from './draft';
+import { EMPTY_REGISTRATION } from './register';
 import type { Me } from './types';
 
 export type AuthState =
@@ -31,18 +32,24 @@ async function demoLogin(): Promise<Me> {
 }
 
 export function AuthProvider({ children, autoDemo = USE_MOCK }: { children: ReactNode; autoDemo?: boolean }) {
-  const { clear } = useDraft();
+  const { clear, setRegistration } = useDraft();
   const [state, setState] = useState<AuthState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   /** Whose draft is in memory. */
   const owner = useRef<number | null>(null);
 
+  /** Drops everything half-written. */
+  const forget = useCallback(() => {
+    clear();
+    setRegistration(EMPTY_REGISTRATION);
+  }, [clear, setRegistration]);
+
   const enter = useCallback((asha: Me) => {
     // Another ASHA must never see what the last one was writing.
-    if (owner.current !== null && owner.current !== asha.asha_id) clear();
+    if (owner.current !== null && owner.current !== asha.asha_id) forget();
     owner.current = asha.asha_id;
     setState({ status: 'in', asha });
-  }, [clear]);
+  }, [forget]);
 
   useEffect(() => {
     let current = true;
@@ -76,10 +83,10 @@ export function AuthProvider({ children, autoDemo = USE_MOCK }: { children: Reac
 
   const logout = useCallback(async () => {
     await api.logout();
-    clear();
+    forget();
     owner.current = null;
     setState(signedOut('logout'));
-  }, [clear]);
+  }, [forget]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
 

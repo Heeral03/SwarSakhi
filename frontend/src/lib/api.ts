@@ -1,7 +1,7 @@
 import { mockExtract } from './mock';
 import type {
-  ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField, HouseholdSummary, Me,
-  SavedVisit, VisitOutput,
+  BabyDetail, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
+  HouseholdSummary, Me, RegisterBaby, SavedVisit, VisitOutput,
 } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
@@ -14,10 +14,14 @@ export class ApiError extends Error {
   /** Seconds to wait, from a 429 reply. */
   readonly waitSeconds: number | null;
 
-  constructor(status: number, waitSeconds: number | null = null) {
+  /** The reply's `detail`, when it had one. */
+  readonly detail: unknown;
+
+  constructor(status: number, waitSeconds: number | null = null, detail: unknown = null) {
     super(`API error ${status}`);
     this.status = status;
     this.waitSeconds = waitSeconds;
+    this.detail = detail;
   }
 }
 
@@ -47,7 +51,9 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   if (!res.ok) {
     // A wrong PIN and the first "who am I" are not a lost session.
     if (res.status === 401 && !path.startsWith('/api/auth/')) sessionLost.forEach((handler) => handler());
-    throw new ApiError(res.status, res.status === 429 ? await waitSecondsFrom(res) : null);
+    if (res.status === 429) throw new ApiError(429, await waitSecondsFrom(res));
+    const body = await res.json().catch(() => null);
+    throw new ApiError(res.status, null, body?.detail ?? null);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
@@ -64,6 +70,11 @@ export const api = {
   demoAccounts: () => apiFetch<DemoAccount[]>('/api/auth/demo-accounts'),
 
   households: () => apiFetch<HouseholdSummary[]>('/api/households'),
+
+  register: (baby: RegisterBaby) =>
+    apiFetch<BabyDetail>('/api/households', { method: 'POST', body: JSON.stringify(baby) }),
+
+  baby: (householdId: number) => apiFetch<BabyDetail>(`/api/households/${householdId}`),
 
   form: (visitDay: number) => apiFetch<FormField[]>(`/api/form?visit_day=${visitDay}`),
 

@@ -1,5 +1,6 @@
 /* The recap being worked on. Kept in memory only: it is lost on reload. */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { EMPTY_REGISTRATION, type RegisterForm } from './register';
 import { DANGER_SIGN_FIELD, type Fix, type Signs } from './review';
 import type { ExtractionResult } from './types';
 
@@ -25,6 +26,9 @@ interface DraftStore {
   /** With `fix`, the danger-sign answer changes in the same step as the signs. */
   setSigns: (signs: Signs, fix?: Fix) => void;
   clear: () => void;
+  /** The half-filled new-baby form, kept so switching language does not empty it. */
+  registration: RegisterForm;
+  setRegistration: (form: RegisterForm) => void;
 }
 
 const DraftContext = createContext<DraftStore | null>(null);
@@ -54,10 +58,11 @@ export function DraftProvider({ children, initial = null }: { children: ReactNod
   }, []);
 
   const clear = useCallback(() => setDraft(null), []);
+  const [registration, setRegistration] = useState<RegisterForm>(EMPTY_REGISTRATION);
 
   const store = useMemo(
-    () => ({ draft, setRecapText, setResult, setFix, setSigns, clear }),
-    [draft, setRecapText, setResult, setFix, setSigns, clear],
+    () => ({ draft, setRecapText, setResult, setFix, setSigns, clear, registration, setRegistration }),
+    [draft, setRecapText, setResult, setFix, setSigns, clear, registration],
   );
   return <DraftContext.Provider value={store}>{children}</DraftContext.Provider>;
 }

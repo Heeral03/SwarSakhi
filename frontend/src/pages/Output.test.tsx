@@ -8,7 +8,7 @@ import type { VisitOutput } from '../lib/types';
 import Output from './Output';
 
 const output: VisitOutput = {
-  visit_id: 1, household_id: 1, baby_name: 'Mock Baby', visit_day: 3,
+  visit_id: 1, household_id: 1, mother_name: 'Mock Mother', baby_name: 'Mock Baby', visit_day: 3,
   blocks: [
     { title: 'Baby', lines: ['Baby weight: 2.8 kg'], text: 'Baby weight: 2.8 kg' },
     { title: 'Mother', lines: ["Mother's bleeding: Nahi hai"], text: "Mother's bleeding: Nahi hai" },
