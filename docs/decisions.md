@@ -499,3 +499,10 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 148. **Mock and sample** are in Devanagari and live in `mock.ts`, not translated, because
     confirm rebuilds the canned result from those exact words. They were checked against the
     real rules.
+
+## P4b step 2: Recap
+
+149. **Title** "आज की विज़िट बोलो", with the baby and visit day under it.
+150. **Memory list** is a closed `<details>`. Fields and order come from `/api/form`; short words
+    (`say.<id>`) and icons are decoration, with the rules label as fallback. It detects nothing.
+    If the form cannot load, the list is left out. The text box is at least 42% of the screen.

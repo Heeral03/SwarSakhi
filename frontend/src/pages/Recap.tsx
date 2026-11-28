@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import DemoNotice from '../components/DemoNotice';
 import PageHeader from '../components/PageHeader';
+import SayList from '../components/SayList';
 import { api, ApiError } from '../lib/api';
 import { useDraft } from '../lib/draft';
 import { SAMPLE_RECAP } from '../lib/mock';
@@ -76,11 +77,13 @@ export default function Recap() {
   return (
     <main>
       <PageHeader
-        title={household.baby_name}
-        subtitle={t('home.visitDay', { day: household.next_visit_day })}
+        title={t('recap.title')}
+        // The baby's name stays on screen: a recap must not go to the wrong baby.
+        subtitle={`${household.baby_name} · ${t('home.visitDay', { day: household.next_visit_day })}`}
         backTo="/"
       />
       <DemoNotice />
+      <SayList visitDay={household.next_visit_day} />
       <textarea
         autoFocus
         aria-label={t('recap.label')}
@@ -89,7 +92,7 @@ export default function Recap() {
         maxLength={MAX_RECAP_CHARS}
         readOnly={waiting}
         onChange={(event) => setRecapText(householdId, event.target.value)}
-        className="block min-h-[45vh] w-full resize-y rounded-card border border-border bg-bg p-4 text-base placeholder:text-muted read-only:bg-surface"
+        className="block min-h-[42vh] w-full resize-y rounded-card border border-border bg-bg p-4 text-base placeholder:text-muted read-only:bg-surface"
       />
       <div className="mt-4 space-y-3">
         {error && (
