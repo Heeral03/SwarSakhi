@@ -3,7 +3,14 @@
 Voice-first HBNC (newborn home visit) record for ASHA workers. The ASHA dictates a recap with
 Wispr Flow, and the app turns it into a checked form and copy-paste blocks.
 
-Status: setup only. Features are built in the next phase. See `docs/product.md`.
+What works now (hackathon prototype, mock data only):
+
+- Pick a mock household, then dictate or type the visit recap. The screens are in Hindi, with an English switch.
+- The AI picks quotes from the recap; code checks them and flags doubts and missing required fields.
+- The ASHA reviews, fixes, can add danger signs, and confirms. Saving keeps an append-only audit log.
+- Copy-paste blocks and the next visit date. No connection to any government system.
+
+Not built yet: the week page. See also `docs/product.md` and the known limits below.
 
 ## Requirements
 

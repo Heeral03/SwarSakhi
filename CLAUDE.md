@@ -28,7 +28,7 @@ backend/scripts/      seed.py try_extract.py (manual test with the real LLM, inv
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py rescore.py new_recap.py convert_labels.py
 frontend/src/pages/     Home Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md
@@ -51,7 +51,8 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - The form's field list lives only in `fields` in `rules/hbnc.yaml`.
 - Never log the recap text, the API key, or LLM response bodies.
 - No medical advice, no diagnosis, no risk score, no inference. Record and flag only.
-- Never fill a field the ASHA did not say. Every value needs a `quote` from her recap.
+- Never fill a field the ASHA did not say. Every AI value needs a `quote` from her recap. What she
+  types or dictates herself (fixes, added danger signs) is saved as her own words and marked so.
 - The verifier clears any field whose quote is not in the recap, word for word. No fuzzy matching.
 - Fail closed: when the verifier is unsure, it clears or flags the field. A wrong flag costs one tap;
   a wrong accepted fact becomes a wrong health record.
@@ -76,6 +77,7 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - Font: system-ui, Noto Sans, Noto Sans Devanagari. Body 20px in Hindi (18px English), line height
   at least 1.5, headings 24 to 28px.
 - Tap targets at least 8px apart. At most two buttons on a card (see `docs/decisions.md` item 152).
+  The danger-sign card also has "add" and one "remove" per added sign (item 200).
 - Optional fields she did not mention are grey, never orange. Every status has a word.
 - Tap targets at least 48px high. One main action per screen, full width at the bottom on mobile.
 - Content max width 480px, centred. Radius 12px. No heavy shadows.

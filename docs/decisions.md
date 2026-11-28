@@ -721,3 +721,39 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     git-ignored, so this works only on a machine that has it.
 199. **Result:** r07 baby_danger_signs went from correct to partial (1 of 3 signs). Fields correct
     76/78 → 75/78; correct lines 76 → 75; false flags 3 → 2. Nothing else changed.
+
+## P3F: the ASHA adds danger signs (28 Nov 2026). Closes the gap in item 194.
+
+200. **Buttons:** the danger-sign card has yes, no, "add" and one "remove" per added sign. This
+    is an agreed exception to the two-button rule.
+201. **Answer reset:** adding or removing a sign takes the yes/no answer back. With a sign on the
+    card only "yes" can be saved: "no", "not taken" and no answer are refused by the screen and
+    the server. "Not taken" returns if all signs are removed from a missing required field; she
+    may also tap yes or no.
+202. **Text left in the box blocks Confirm**, so dictated words are not lost without notice. It
+    does not reset the answer; only "add" and "remove" do.
+203. **Text rules:** trimmed, runs of spaces and line breaks become one space, 1 to 120
+    characters. Long text is refused with a message, never cut (the box has no `maxLength`).
+    Not compared with the recap; no number read; repeats allowed. The server also caps a request
+    at 50 signs and 500 add/remove events; the screen has no such cap.
+204. **Removals:** the server cannot see a removal, so the confirm payload also has
+    `sign_events` (add or remove, text, place, phone time). Replaying them must give
+    `added_signs`, or the request is refused. One `danger_sign_added` or `danger_sign_removed`
+    audit row each. `time` is the phone's clock and is not verified (`time_from`);
+    `recorded_at` is the server's. Without a history, each sign gets one "added" row with the
+    server time. As with fixes, nothing is recorded for a visit that is never confirmed, and
+    changing the recap and checking again starts over, history included.
+205. **Storage:** `VisitField.added_signs` (JSON list) and `VisitField.ai_sign_words`, on the
+    danger-sign row. Older databases gain both columns at startup.
+206. **Copy line**, one per field as before: `<label>: Hai (<AI words>); <sign> (ASHA ne joda)`.
+    The mark is `output_words.added`; in the Hindi output it is "आशा ने जोड़ा". TODO(verify)
+    with the other output words.
+207. **Bug fixed:** a danger sign said with a "no" word ("doodh nahi pee raha") was treated as
+    contradicting "yes", and the copy line showed only "Hai (aapne chuna)". The words are now
+    kept when the AI's rebuilt answer was also "present". If the AI said "absent" and the ASHA
+    answers "yes", the old rule still applies. Other fields are unchanged.
+    **Risk:** if the AI wrongly marks a "no danger" sentence as "present" and she taps yes, that
+    sentence is printed after "Hai". The card is flagged in that case.
+208. **Cache:** the new output word changed the rules hash. The prompt is unchanged, but earlier
+    cached replies no longer match, so a repeated recap calls the model again, and
+    `eval/rescore.py` can no longer re-score the saved run from item 199.
