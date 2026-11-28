@@ -17,6 +17,8 @@ MOTHERS = (
     "गीता देवी", "ममता कुमारी", "सीमा देवी", "किरण कुमारी",
 )
 HISTORY_MOTHERS = ("शांति देवी", "बबीता कुमारी")  # with saved visits: scripts/seed_demo.py
+# Invented pregnant women, two for each demo ASHA: scripts/seed_demo.py
+PREGNANT_MOTHERS = (("लक्ष्मी देवी", "राधा कुमारी"), ("सरिता देवी", "नीलम कुमारी"))
 
 # Placeholder names used by earlier versions, and what `make seed` renames them to.
 OLD_NAMES = {f"Mock Mother {n}": (name, f"Mock Baby {n}") for n, name in enumerate(MOTHERS, start=1)} | {

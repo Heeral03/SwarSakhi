@@ -14,7 +14,8 @@ from sqlmodel import Session, select
 
 from app.models import Asha, Household, Visit
 from app.schemas import BabyDetail, CorrectBaby, EditBaby, RegisterBaby
-from app.services import audit
+from app.services import audit, mother_links
+from app.services.names import same_name as _same_name
 from app.services.rules import Rules, load_rules
 from app.services.scheduling import due_visits, visit_days
 
@@ -47,6 +48,10 @@ class Invalid(Refused):
         self.problems = problems
 
 
+class UnknownMother(Refused):
+    """No such profile for this ASHA."""
+
+
 class Conflict(Refused):
     def __init__(self, problem: str, **more) -> None:
         super().__init__(problem)
@@ -74,12 +79,6 @@ def _birth_date_problems(birth_date: date, today: date) -> list[Problem]:
 def too_old_for_visits(delivery_type: str, birth_date: date, today: date, rules: Rules) -> bool:
     """Older than the last HBNC visit day (42): no visits are made."""
     return (today - birth_date).days > max(visit_days(delivery_type, rules)) + rules["day_offset"]
-
-
-def _same_name(name: str) -> str:
-    """For finding duplicates only; never stored. Dictation may add a full stop."""
-    folded = " ".join(unicodedata.normalize("NFC", name).casefold().split())
-    return folded.rstrip(" .।!,?")
 
 
 def _check_duplicate(
@@ -134,7 +133,8 @@ def _mark_sibling(
 
 
 def _audit(session: Session, asha: Asha, home: Household, event: str, payload: dict, now: datetime) -> None:
-    audit.log(session, None, event, payload | {"time": now.isoformat()}, asha_id=asha.id, household_id=home.id)
+    audit.log(session, None, event, payload | {"mother_id": home.mother_id, "time": now.isoformat()},
+              asha_id=asha.id, household_id=home.id)
 
 
 def _snapshot(home: Household) -> dict:
@@ -148,6 +148,12 @@ def _snapshot(home: Household) -> dict:
 
 def register(session: Session, asha: Asha, request: RegisterBaby, today: date, now: datetime) -> Household:
     text = {key: getattr(request, key).strip() for key in MAX_LENGTHS}
+    mother = None
+    if request.mother_id is not None:
+        mother = mother_links.hers(session, asha.id, request.mother_id)
+        if mother is None:
+            raise UnknownMother
+        text["mother_name"] = mother.name  # one woman, one spelling
     problems = [] if text["mother_name"] else [Problem("mother_name", "required")]
     if request.twin and request.twin_order is None:
         problems.append(Problem("twin_order", "required"))
@@ -162,8 +168,19 @@ def register(session: Session, asha: Asha, request: RegisterBaby, today: date, n
             session, asha.id, text["mother_name"], request.birth_date,
             twin_order=request.twin_order, baby_name=text["baby_name"],
         )
+        if mother is None and sibling is not None and sibling.mother_id is not None:
+            mother = mother_links.hers(session, asha.id, sibling.mother_id)  # twins share her
+        if mother is None:
+            # Two women can share a name, so she is asked; the records are never merged by guess.
+            if not request.new_mother and (known := mother_links.same_named(session, asha.id, text["mother_name"])):
+                raise Conflict("mother_exists", mothers=[mother_links.brief(session, m) for m in known])
+            mother = mother_links.create(session, asha.id, text["mother_name"], text["village"] or asha.village_or_ward)
+        if sibling is not None and sibling.mother_id is None:
+            sibling.mother_id = mother.id
+            session.add(sibling)
         home = Household(
-            **(text | {"village": text["village"] or asha.village_or_ward}),
+            **(text | {"village": text["village"] or asha.village_or_ward, "mother_name": mother.name}),
+            mother_id=mother.id,
             baby_sex=request.baby_sex, birth_date=request.birth_date, delivery_type=delivery_type,
             asha_id=asha.id, created_at=now, twin_order=request.twin_order,
             hbnc_closed=too_old_for_visits(delivery_type, request.birth_date, today, load_rules()),
@@ -172,6 +189,10 @@ def register(session: Session, asha: Asha, request: RegisterBaby, today: date, n
         session.flush()
         _audit(session, asha, home, "baby_registered", {"baby": _snapshot(home)}, now)
         _mark_sibling(session, asha, sibling, home, now)
+        # Her newborn ends the pregnancy she was registered with. An older baby does not.
+        pregnancy = mother_links.active_pregnancy(session, mother.id)
+        if pregnancy is not None and request.birth_date >= pregnancy.registered_on:
+            mother_links.deliver(session, pregnancy, request.birth_date, request.delivery_place, now, home.id)
         session.commit()
     session.refresh(home)
     return home
@@ -255,7 +276,7 @@ def detail(session: Session, home: Household, today: date, now: datetime, rules:
     done = {visit.visit_day for visit in session.exec(saved)}
     visits = [] if home.hbnc_closed else due_visits(home.delivery_type, home.birth_date, done, today, rules)
     return BabyDetail(
-        **_snapshot(home), id=home.id, age_days=(today - home.birth_date).days,
+        **_snapshot(home), mother_id=home.mother_id, id=home.id, age_days=(today - home.birth_date).days,
         hbnc_closed=bool(home.hbnc_closed), visits=visits,
         can_correct=_why_not_correctable(session, home, now) is None,
     )

@@ -18,7 +18,7 @@ def log(
     payload: dict[str, Any],
     *,
     asha_id: int,
-    household_id: int,
+    household_id: int | None,
 ) -> None:
     """Add one row. The caller commits, so the row is saved together with what it records.
 
@@ -28,7 +28,7 @@ def log(
         event: Short event name, for example "visit_confirmed".
         payload: JSON-serialisable details. Stored as payload_json.
         asha_id: The logged-in ASHA who did it.
-        household_id: The baby it is about.
+        household_id: The baby it is about, or None for a mother's own record.
     """
     session.add(
         AuditLog(

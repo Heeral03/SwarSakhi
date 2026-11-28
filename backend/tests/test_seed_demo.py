@@ -12,7 +12,7 @@ from sqlmodel import Session, create_engine, select
 from sqlmodel.pool import StaticPool
 
 from app.db import create_db_and_tables
-from app.models import Asha, AuditLog, Household, Visit, VisitField
+from app.models import Asha, AuditLog, CareEntry, Household, Mother, Pregnancy, Visit, VisitField
 from app.services.monthly_summary import monthly_summary
 from app.services.rules import load_rules
 from app.services.visits import save_visit
@@ -52,9 +52,11 @@ def prepared(session, today=TODAY) -> list[Asha]:
     return session.exec(select(Asha).where(Asha.is_demo == True).order_by(Asha.id)).all()  # noqa: E712
 
 
-def test_the_normal_seed_makes_no_visits(session) -> None:
+def test_the_normal_seed_makes_no_visits_or_health_entries(session) -> None:
     prepared(session)
-    assert session.exec(select(Visit)).all() == session.exec(select(AuditLog)).all() == []
+    assert session.exec(select(Visit)).all() == session.exec(select(CareEntry)).all() == []
+    assert session.exec(select(Pregnancy)).all() == []
+    assert {r.event for r in session.exec(select(AuditLog))} == {"mother_linked"}
 
 
 def test_nothing_runs_it_by_default() -> None:
@@ -108,10 +110,11 @@ def test_every_demo_visit_is_marked_mock_and_dated_in_the_past(session, no_ai) -
 
 def test_every_demo_record_has_its_audit_rows_stamped_with_the_real_time(session, no_ai) -> None:
     prepared(session)
+    earlier = len(session.exec(select(AuditLog)).all())
     before = datetime.now(timezone.utc).replace(tzinfo=None)
     seed_demo(session, TODAY)
     after = datetime.now(timezone.utc).replace(tzinfo=None)
-    rows = session.exec(select(AuditLog).order_by(AuditLog.id)).all()
+    rows = session.exec(select(AuditLog).order_by(AuditLog.id)).all()[earlier:]
     assert all(before <= naive(row.created_at) <= after for row in rows)  # never backdated
     confirmed = {r.visit_id: json.loads(r.payload_json) for r in rows if r.event == "visit_confirmed"}
     assert set(confirmed) == {v.id for v in session.exec(select(Visit))}
@@ -194,3 +197,34 @@ def test_demo_babies_with_the_old_placeholder_names_are_renamed_not_duplicated(s
     seed(session, TODAY)
     names = [h.mother_name for h in session.exec(select(Household))]
     assert "नमूना माँ 1" not in names and names.count("शांति देवी") == 1
+
+
+def test_demo_pregnancies_and_baby_notes_use_the_same_checked_path(session, no_ai) -> None:
+    ashas = prepared(session)
+    seed_demo(session, TODAY)
+    for asha in ashas:
+        waiting = [p for p in session.exec(select(Pregnancy).where(Pregnancy.asha_id == asha.id)) if not p.delivery_date]
+        assert len(waiting) == 2 and all(p.edd and p.edd > TODAY for p in waiting)
+        kinds = {e.kind for e in session.exec(select(CareEntry).where(CareEntry.asha_id == asha.id))}
+        assert kinds == {"anc", "weight", "immunisation"}
+    events = {r.event for r in session.exec(select(AuditLog))}
+    assert {"pregnancy_registered", "care_entry_added"} <= events
+
+
+def test_running_it_on_a_later_day_adds_no_second_woman(session, no_ai) -> None:
+    prepared(session)
+    seed_demo(session, TODAY - timedelta(days=9))
+    count = lambda model: len(session.exec(select(model)).all())  # noqa: E731
+    before = [count(m) for m in (Household, Mother, Pregnancy, CareEntry)]
+    seed_demo(session, TODAY)
+    assert [count(m) for m in (Household, Mother, Pregnancy, CareEntry)] == before
+
+
+def test_a_real_woman_with_a_demo_name_is_left_alone(session, no_ai) -> None:
+    ashas = prepared(session)
+    session.add(Mother(asha_id=ashas[0].id, name="शांति देवी", village="V"))
+    session.commit()
+    seed_demo(session, TODAY)
+    same = session.exec(select(Mother).where(Mother.name == "शांति देवी", Mother.asha_id == ashas[0].id)).all()
+    assert len(same) == 2
+    assert session.exec(select(Household).where(Household.mother_id == same[0].id)).all() == []

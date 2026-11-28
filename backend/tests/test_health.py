@@ -9,3 +9,10 @@ def test_health_returns_ok() -> None:
     response = client.get("/api/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_tests_never_use_the_real_database() -> None:
+    from app.db import engine, get_session
+
+    session = next(get_session())
+    assert str(session.get_bind().url) == "sqlite://"  # in memory

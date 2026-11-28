@@ -13,9 +13,10 @@ from sqlmodel import Session, select
 
 from app.db import create_db_and_tables, engine
 from app.demo import DEMO_ASHAS, MOTHERS, OLD_NAMES
-from app.models import Asha, Household, Visit
+from app.models import Asha, Household, Mother, Visit
 from app.services import audit
 from app.services.auth import hash_pin
+from app.services.mothers import link_mothers
 
 # (days old today, delivery). Offsets from today, so some visits are due, overdue or later.
 _BABIES = [
@@ -60,6 +61,10 @@ def _rename_placeholders(session: Session) -> int:
         mother, old_baby = OLD_NAMES[home.mother_name]
         changes = {"mother_name": {"old": home.mother_name, "new": mother}}
         home.mother_name = mother
+        profile = session.get(Mother, home.mother_id) if home.mother_id else None
+        if profile and profile.name == changes["mother_name"]["old"]:
+            profile.name = mother
+            session.add(profile)
         if old_baby and home.baby_name == old_baby:  # a name someone typed stays
             changes["baby_name"] = {"old": old_baby, "new": ""}
             home.baby_name = ""
@@ -82,6 +87,7 @@ def seed(session: Session, today: date) -> str:
                 birth_date=today - timedelta(days=age), asha_id=asha.id,
             ))
         session.commit()
+        link_mothers(session)
         return "Seeded 2 demo ASHAs and 8 mock babies."
 
     adopted = 0
@@ -96,6 +102,7 @@ def seed(session: Session, today: date) -> str:
             adopted += 1
     session.commit()
     renamed = _rename_placeholders(session)
+    link_mothers(session)
     return (f"Demo ASHAs are ready. Gave {adopted} existing mock babies an owner and renamed "
             f"{renamed} placeholder rows.")
 

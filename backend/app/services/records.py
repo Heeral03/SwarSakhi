@@ -36,7 +36,8 @@ def record_rows(session: Session, asha_id: int, today: date, rules: Rules) -> li
             status = "all_done" if coming is None else "over_42" if age > last_day else "pending"
         rows.append(RecordRow(
             id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
-            twin_order=home.twin_order, age_days=age, status=status,
+            twin_order=home.twin_order, mother_id=home.mother_id, baby_sex=home.baby_sex,
+            birth_date=home.birth_date, age_days=age, status=status,
             next_visit_day=coming.visit_day if coming else None,
             next_visit_due=coming.due_date if coming else None,
         ))

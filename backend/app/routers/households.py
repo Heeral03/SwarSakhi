@@ -10,6 +10,8 @@ from app.models import Asha, Household, utcnow
 from app.routers.deps import current_asha, owned_household
 from app.schemas import (
     BabyDetail,
+    BabyEntry,
+    CareEntryOut,
     CorrectBaby,
     DueState,
     EditBaby,
@@ -18,7 +20,7 @@ from app.schemas import (
     RegisterBaby,
     SavedVisitRow,
 )
-from app.services import records, registration
+from app.services import mothers, records, registration
 from app.services.rules import load_rules
 from app.services.scheduling import next_visit
 
@@ -39,6 +41,8 @@ def get_now() -> datetime:
 
 
 def _refused(error: registration.Refused) -> HTTPException:
+    if isinstance(error, registration.UnknownMother):
+        return HTTPException(status_code=404, detail="Unknown mother.")
     if isinstance(error, registration.Invalid):
         return HTTPException(status_code=422, detail=[p._asdict() for p in error.problems])
     return HTTPException(status_code=409, detail=error.detail)
@@ -117,6 +121,34 @@ def list_saved_visits(
     asha: Asha = Depends(current_asha),
 ) -> list[SavedVisitRow]:
     return records.saved_visits(session, owned_household(session, asha, household_id))
+
+
+# HBYC visits, weights and vaccines, as she writes them. No schedule comes from these.
+
+
+@router.get("/{household_id}/entries", response_model=list[CareEntryOut])
+def list_baby_entries(
+    household_id: int,
+    session: Session = Depends(get_session),
+    asha: Asha = Depends(current_asha),
+) -> list[CareEntryOut]:
+    return mothers.baby_entries(session, owned_household(session, asha, household_id))
+
+
+@router.post("/{household_id}/entries", response_model=CareEntryOut, status_code=201)
+def add_baby_entry(
+    household_id: int,
+    request: BabyEntry,
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    now: datetime = Depends(get_now),
+    asha: Asha = Depends(current_asha),
+) -> CareEntryOut:
+    home = owned_household(session, asha, household_id)
+    try:
+        return mothers.add_baby_entry(session, asha, home, request, today, now)
+    except registration.Refused as error:
+        raise _refused(error) from None
 
 
 # POST, not PATCH: the app has no update or delete methods. Every change here is audited.

@@ -5,11 +5,26 @@ from collections.abc import Callable
 import httpx
 import pytest
 
+from sqlmodel import create_engine
+from sqlmodel.pool import StaticPool
+
 from app.config import get_settings
+from app.db import create_db_and_tables
 from app.main import app
 from app.models import Asha
 from app.routers.deps import current_asha
 from app.schemas import ExtractedField, HBNCExtraction
+
+
+@pytest.fixture(autouse=True)
+def isolate_database(monkeypatch):
+    """No test may open the developer's real database, even one that forgets to override
+    get_session. (Without this the extraction tests used up the real daily LLM limit.)"""
+    throwaway = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    create_db_and_tables(throwaway)
+    monkeypatch.setattr("app.db.engine", throwaway)
+    monkeypatch.setattr("app.main.engine", throwaway)
+    return throwaway
 
 
 @pytest.fixture(autouse=True)

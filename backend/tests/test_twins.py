@@ -113,7 +113,8 @@ def test_registration_audit_holds_the_twin_number(api, session) -> None:
 
 def test_a_correction_can_move_a_baby_next_to_its_twin(api) -> None:
     first = add_twin(api, 1)
-    second = add_twin(api, 2, birth_date=(TODAY - timedelta(days=4)).isoformat())  # date typed wrong
+    wrong = (TODAY - timedelta(days=4)).isoformat()  # date typed wrong; she picks the same mother
+    second = add_twin(api, 2, birth_date=wrong, mother_id=first["mother_id"])
     assert correct(api, second, birth_date=first["birth_date"]).status_code == 200
 
 

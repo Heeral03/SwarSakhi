@@ -153,6 +153,8 @@ class HouseholdSummary(BaseModel):
     mother_name: str
     baby_name: str
     twin_order: Optional[int] = None
+    mother_id: Optional[int] = None
+    baby_sex: Optional[str] = None
     village: str
     delivery_type: str
     age_days: int
@@ -180,6 +182,10 @@ class RegisterBaby(BaseModel):
     # A twin may share the mother and birth date of one other baby, and must say which it is.
     twin: StrictBool = False
     twin_order: Optional[Literal[1, 2]] = None
+    # Link to this woman's profile; her name is then taken from it.
+    mother_id: Optional[int] = Field(default=None, ge=1, le=2**31)
+    # "A different woman with the same name": without it, a known name is asked about.
+    new_mother: StrictBool = False
 
 
 class EditBaby(BaseModel):
@@ -211,6 +217,7 @@ class BabyDetail(BaseModel):
     village: str
     family_note: str
     twin_order: Optional[int]
+    mother_id: Optional[int] = None
     age_days: int
     hbnc_closed: bool
     can_correct: bool
@@ -227,6 +234,9 @@ class RecordRow(BaseModel):
     mother_name: str
     baby_name: str
     twin_order: Optional[int]
+    mother_id: Optional[int] = None
+    baby_sex: Optional[str] = None
+    birth_date: date
     age_days: int
     status: RecordStatus
     next_visit_day: Optional[int]
@@ -252,6 +262,93 @@ class MonthlySummary(BaseModel):
     babies_visited: int
     danger_sign_present: int
     with_not_taken: int
+
+
+MotherStatus = Literal["pregnant", "mother"]
+
+
+class RegisterPregnancy(BaseModel):
+    """A pregnant woman: a new profile, or a new pregnancy on an existing one (mother_id)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = ""
+    village: str = ""  # empty = the ASHA's village
+    note: str = ""
+    edd: Optional[date] = None  # only what is entered; never worked out
+    mother_id: Optional[int] = Field(default=None, ge=1, le=2**31)
+    new_mother: StrictBool = False
+
+
+class RecordDelivery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    delivery_date: date
+    delivery_place: DeliveryPlace
+
+
+class _NewEntry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    entry_date: date
+    value: str = ""
+    note: str = ""
+
+
+class MotherEntry(_NewEntry):
+    kind: Literal["anc", "pnc"]
+
+
+class BabyEntry(_NewEntry):
+    kind: Literal["hbyc", "weight", "immunisation"]
+
+
+class CareEntryOut(BaseModel):
+    id: int
+    kind: str
+    entry_date: date
+    value: Optional[str]
+    note: str
+
+
+class MotherRow(BaseModel):
+    id: int
+    name: str
+    village: str
+    status: MotherStatus
+    edd: Optional[date]  # of the current pregnancy
+    baby_count: int
+
+
+class PregnancyOut(BaseModel):
+    id: int
+    registered_on: date
+    edd: Optional[date]
+    delivery_date: Optional[date]
+    delivery_place: Optional[str]
+
+
+class MotherVisit(BaseModel):
+    """A saved home visit for one of her babies."""
+
+    visit_id: int
+    household_id: int
+    visit_day: int
+    saved_on: date
+    baby_name: str
+    twin_order: Optional[int]
+
+
+class MotherDetail(BaseModel):
+    id: int
+    name: str
+    village: str
+    note: str
+    status: MotherStatus
+    pregnancies: list[PregnancyOut]  # newest first
+    babies: list[RecordRow]
+    entries: list[CareEntryOut]  # ANC and PNC, newest first
+    visits: list[MotherVisit]  # newest first
 
 
 class FormField(BaseModel):

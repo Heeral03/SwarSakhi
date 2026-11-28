@@ -818,7 +818,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 
 ## P7 step 4: demo data
 
-249. `make seed-demo` (`scripts/seed_demo.py`) is run only by hand; `seed`, startup and every other target leave it alone (tested). For each `is_demo` ASHA it registers two babies ("नमूना माँ 1/2", note "डेमो के लिए नकली डेटा") born last month, and saves their day 3, 7 and 14 visits that are due. The set includes a recorded danger sign and a missing temperature marked "नहीं लिया". Running it again the same day adds nothing; on a later day the birth dates move, so it can add more mock babies.
+249. `make seed-demo` (`scripts/seed_demo.py`) is run only by hand; `seed`, startup and every other target leave it alone (tested). For each `is_demo` ASHA it registers two babies ("नमूना माँ 1/2", note "डेमो के लिए नकली डेटा") born last month, and saves their day 3, 7 and 14 visits that are due. The set includes a recorded danger sign and a missing temperature marked "नहीं लिया". Running it again adds no second baby or woman (changed in redesign B): it reuses the demo ones and only adds visits that have become due.
 250. **Same save path, audit rules unchanged:** babies go through `registration.register`, visits through `check_confirmation` and `save_visit`. The script never writes the audit table. No model is called; the invented quotes are checked against the invented recap like any others.
 251. **One addition to `save_visit`:** `visited_at` dates a mock visit in the past. It is refused unless `ai_source` is `mock`, no route passes it, and the audit rows keep the **real** time, adding `mock_visit_dated`. So the visit's date is made up and says so; the audit log's times are not. The audit table, its triggers and `services/audit.py` are unchanged.
 252. New column `visit.is_mock`, set for every visit saved from a canned result (demo data and the sample recap). Older visits are empty.
@@ -828,4 +828,15 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 253. **Palette changed by the author:** dark green `#174B35`, cream `#F6F1E5`, light green `#DCE8DC`, white cards. This replaces the earlier "no green" rule and blue primary. Terracotta stays for flags only (text `#8A3B0C`).
 254. Lists lead with the **mother's name** and an initial in a circle. Seeded babies have no name. Invented names have **no surnames**, because many surnames show caste, which is not collected.
 255. `make seed` renames earlier placeholder rows ("Mock Mother n", "नमूना माँ n") of demo ASHAs, with a `demo_renamed` audit row. A baby name someone typed is kept.
+
+## Redesign B: one linked record per mother (28 Nov 2026)
+
+256. **Tables:** `mother`, `pregnancy`, `careentry`, and `household.mother_id`. A woman has pregnancies and babies; `anc` and `pnc` entries are hers, `hbyc`, `weight` and `immunisation` entries are the baby's.
+257. **Record only. No schedules.** The app works out no expected delivery date, ANC, PNC, HBYC or vaccine date, no late or due state for them, and no judgement on any weight. None of those schedules has been checked. Each value is what the ASHA enters. TODO(verify) the entry limits (`services/mothers.py`: expected date from 60 days back to 300 ahead, entries up to 300 days old, weight above 0 and up to 100 kg). They only catch typing mistakes.
+258. **Never merged by guess.** A baby or pregnancy for a name already on the list gets a 409 `mother_exists` with each woman's village, baby count and pregnancy state. The ASHA picks one (`mother_id`) or says it is another woman (`new_mother`). Twins share one mother. With `mother_id` the profile's spelling of the name is used.
+259. Adding a baby to a pregnant woman records the delivery (date and place from the baby) if the birth date is on or after the day the pregnancy was added. An older baby leaves the pregnancy open. Delivery can also be recorded alone.
+260. ANC needs an open pregnancy; PNC needs a delivery or a baby. An identical entry (same kind, date, value and note) is refused, which covers double taps. Entries cannot be edited or deleted. Every write is audited with the ASHA and the mother's id.
+261. **Babies saved earlier** get profiles at startup and in `make seed`: only twins (same name and birth date) share one. Two same-named babies with different birth dates get two profiles even if she is one woman; there is no merge screen.
+262. `make seed-demo` also adds two invented pregnant women per demo ASHA with two ANC notes each, and a vaccine and weight notes for one demo baby, through the same checked functions.
+263. **Test isolation bug fixed:** the extraction API tests used the real database, so test runs added to the real daily LLM counter. Every test now gets a throwaway database.
 

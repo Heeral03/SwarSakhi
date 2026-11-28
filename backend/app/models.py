@@ -37,6 +37,46 @@ class ExtractUsage(SQLModel, table=True):
     calls: int = 0
 
 
+class Mother(SQLModel, table=True):
+    """One woman's profile. Her pregnancies and babies hang from it: one continuous record."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    asha_id: int = Field(foreign_key="ashas.id", index=True)
+    name: str
+    village: str
+    note: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Pregnancy(SQLModel, table=True):
+    """Pregnant until a delivery date is recorded. Dates are what the ASHA enters, never worked out."""
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    asha_id: int = Field(index=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    registered_on: date
+    edd: Optional[date] = None  # expected delivery date, as entered
+    delivery_date: Optional[date] = None
+    delivery_place: Optional[str] = None  # "home" | "institution"
+
+
+class CareEntry(SQLModel, table=True):
+    """One dated note she recorded. No schedule, due date or judgement comes from it.
+
+    kind: "anc" and "pnc" belong to a mother; "hbyc", "weight" and "immunisation" to a baby.
+    """
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    asha_id: int = Field(index=True)
+    mother_id: Optional[int] = Field(default=None, index=True)
+    household_id: Optional[int] = Field(default=None, index=True)
+    kind: str
+    entry_date: date
+    value: Optional[str] = None  # weight in kg, or the vaccine as she wrote it
+    note: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+
+
 class Household(SQLModel, table=True):
     """One mother and baby. Fictional data only in version 1."""
 
@@ -55,6 +95,7 @@ class Household(SQLModel, table=True):
     corrected_at: Optional[datetime] = None  # birth date or delivery place was corrected (once)
     hbnc_closed: Optional[bool] = None  # registered too old for any HBNC visit
     twin_order: Optional[int] = None  # 1 or 2 for twins, so they can be told apart
+    mother_id: Optional[int] = Field(default=None, index=True)  # her profile
 
 
 class Visit(SQLModel, table=True):

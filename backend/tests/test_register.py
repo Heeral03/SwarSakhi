@@ -90,7 +90,7 @@ def test_only_the_required_fields_are_needed(api, session) -> None:
         "id": made["id"], "mother_name": "मीरा", "baby_name": "", "baby_sex": "not_told",
         "birth_date": "2026-03-17", "delivery_place": "institution", "village": "मानपुरा",
         "family_note": "", "twin_order": None, "age_days": 3, "hbnc_closed": False, "can_correct": True,
-        "visits": made["visits"],
+        "visits": made["visits"], "mother_id": made["mother_id"],
     }
     row = session.get(Household, made["id"])
     assert (row.asha_id, row.delivery_type, row.hbnc_closed) == (TEST_ASHA_ID, "institutional", False)
@@ -204,7 +204,7 @@ def test_latin_names_match_without_case_or_extra_spaces(api) -> None:
 
 def test_another_date_mother_or_asha_is_not_a_duplicate(api, session) -> None:
     register(api)
-    register(api, days_old=4)
+    register(api, days_old=4, new_mother=True)
     register(api, mother_name="गीता")
     other_asha(session)
     register(api)
@@ -366,7 +366,7 @@ def test_a_correction_is_checked_and_a_refused_one_is_not_used_up(api, values, p
 
 def test_a_correction_cannot_make_a_duplicate(api) -> None:
     first = register(api)
-    second = register(api, days_old=4)
+    second = register(api, days_old=4, new_mother=True)
     response = correct(api, second, birth_date=first["birth_date"])
     assert response.status_code == 409
     assert response.json()["detail"] == {"problem": "duplicate_baby", "household_id": first["id"]}
