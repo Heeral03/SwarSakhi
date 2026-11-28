@@ -543,3 +543,16 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     320x568: Home 2.34 (8 babies), Recap 1.23, Review 2.57, Saved 1.19, Output 2.59, so three
     screens are over two heights at 320. A phone browser's own bars leave less height than this.
 160. **Hindi review list** is `docs/hindi_review.md`, generated from the strings and rules.
+
+## P3 part A: eval labels
+
+161. **Labels** are in `backend/data/eval_recaps.json` (format in `docs/eval_format.md`). A
+    `sentence` is found by the app's word matching, so case and punctuation do not matter.
+162. **Stricter than the brief, so a label mistake cannot hide a wrong answer:** a yes/no field
+    must have a polarity; a number must be one of the sentence's digits when it has any; each
+    required field must be in `expected` or `expected_gaps`; unknown keys are errors.
+163. **Old format.** No old-format recaps existed and no recap sheet was saved. The converter
+    assumes `fields_mentioned` is a list of field ids and `numbers` maps field id to number.
+    It leaves sentences and polarities empty and lists them.
+164. **`new_recap`** appends to the label file and never changes existing entries. The setting
+    is guessed from the script.

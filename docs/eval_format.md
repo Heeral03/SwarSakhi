@@ -1,40 +1,53 @@
-# Eval format
+# Eval label format
 
-Eval cases live in `backend/data/mock_recaps.json` as a JSON array. Each case is one recap
-with the expected extraction and expected gaps.
+Labels live in `backend/data/eval_recaps.json`: a JSON list, one object per dictated recap.
+A person writes them by hand. Use invented content only: the file is committed to git.
 
-## One case
+## Steps (run from `backend/`)
+
+1. `.venv/bin/python -m eval.new_recap recap.txt --visit-day 3` (or paste the text, then Ctrl+D).
+   It prints the sentences as the app splits them and adds an unfilled entry. No AI is called.
+2. Fill `expected` and `expected_gaps`.
+3. `.venv/bin/python -m eval.labels` checks every entry and lists all problems.
+
+## One entry
 
 ```json
 {
-  "id": "hbnc-d3-001",
+  "id": "r01",
+  "setting": "hinglish",
   "visit_day": 3,
-  "text": "Bachcha aaj theek hai, doodh peeta hai. Naal sookhi hai. Bukhar nahi hai.",
+  "text": "Naal sookhi hai. Vajan 2.8 nahi 3.2 kilo hai. Maa ko zyada bleeding nahi hai.",
   "expected": {
-    "baby_weight": null,
-    "baby_temperature": null,
-    "feeding": "doodh peeta hai",
-    "cord": "naal sookhi hai",
-    "baby_danger_signs": null,
-    "mother_bleeding": null
+    "cord": {"sentence": "Naal sookhi hai."},
+    "baby_weight": {"sentence": "Vajan 2.8 nahi 3.2 kilo hai.", "number": "3.2"},
+    "mother_bleeding": {"sentence": "Maa ko zyada bleeding nahi hai.", "polarity": "absent"}
   },
-  "expected_gaps": ["baby_temperature", "baby_danger_signs", "mother_bleeding", "baby_weight"]
+  "expected_gaps": ["feeding", "baby_temperature", "baby_danger_signs"]
 }
 ```
 
-## Fields
+| Key | Meaning |
+|---|---|
+| `id` | Unique id |
+| `setting` | `hinglish` or `hindi` |
+| `visit_day` | HBNC visit day |
+| `text` | The recap exactly as Wispr Flow typed it. Do not correct it |
+| `expected` | Only the fields that **were said**. A field that was not said must not appear |
+| `expected.<field>.sentence` | The exact sentence from `text` that holds the fact |
+| `expected.<field>.number` | Number fields. The number that counts (after a correction, the corrected one). Leave it out if no number can be read, for example if she said only "bukhar nahi" |
+| `expected.<field>.polarity` | `present` or `absent`. **Required** for yes/no fields, not allowed elsewhere |
+| `expected_gaps` | Required fields for this day that were **not** said |
 
-| Key | Type | Meaning |
-|---|---|---|
-| `id` | string | Unique case id |
-| `visit_day` | int | HBNC visit day (1, 3, 7, ...) |
-| `text` | string | The recap exactly as dictated (Hinglish, Wispr output) |
-| `expected` | object | Each field key from `HBNCExtraction` mapped to the expected value, or `null` when the recap does not say it |
-| `expected_gaps` | list of strings | Field keys the gap rules should flag for this visit day (either gap kind) |
+## Checks
 
-## Rules for writing cases
+- Each `sentence` must be found in `text` (same word matching as the app).
+- Field ids must exist in the rules.
+- If the sentence has digits, `number` must be one of them.
+- Every required field for the visit day is in exactly one of `expected` and `expected_gaps`.
+- Unknown keys are errors, so a typing mistake cannot silently drop an answer.
 
-- Use fictional content only. No real patient data.
-- Expected values must appear in `text` (verifier rule). Do not expect a value the text does not contain.
-- Every key in `expected` is one of the 12 keys in `HBNCExtraction`.
-- Add a case with a missing required field so the gap rule is tested.
+## Old format
+
+`python -m eval.convert_labels old.json new.json` converts entries with `fields_mentioned`,
+`numbers` and `expected_gaps`. It cannot invent `sentence` or `polarity`: add them yourself.
