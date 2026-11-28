@@ -1,8 +1,9 @@
 import { Check, Pencil } from 'lucide-react';
 import { useState } from 'react';
+import { api } from '../lib/api';
 import { t } from '../lib/i18n';
 import {
-  aiAnswer, canAccept, cardStatus, isOrange, needsFilling, numbersIn, sourceFor,
+  aiAnswer, canAccept, cardStatus, isOrange, needsAcknowledgement, needsFilling, numbersIn, sourceFor,
   type CardInput, type Fix,
 } from '../lib/review';
 import type { Polarity } from '../lib/types';
@@ -24,15 +25,27 @@ interface FieldCardProps extends CardInput {
 export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCardProps) {
   const { field, kind, yesNo, required, fix } = input;
   const [editing, setEditing] = useState(false);
+  const [pickFailed, setPickFailed] = useState(false);
   const status = cardStatus(input);
   const answer = fix ?? aiAnswer(input);
   const filling = needsFilling(input);
   const numbers = field.warnings.includes('multiple_numbers') && field.quote ? numbersIn(field.quote) : [];
 
-  function save(value: string | null, number: string | null) {
+  function save(value: string | null, number: string | null, warnings?: string[]) {
     // New words on a yes/no field: the old answer may no longer fit, so it is cleared.
-    onFix({ source: sourceFor(input), value, number, polarity: null });
+    onFix({ source: sourceFor(input), value, number, polarity: null, warnings });
     setEditing(false);
+  }
+
+  // A picked number gets the same unit and range checks as a dictated one.
+  async function pickNumber(number: string) {
+    setPickFailed(false);
+    try {
+      const { checks } = await api.parseNumber(number, field.id);
+      onFix({ source: sourceFor(input), value: number, number, polarity: null, warnings: checks[number] });
+    } catch {
+      setPickFailed(true);
+    }
   }
 
   function pickPolarity(polarity: Polarity) {
@@ -55,12 +68,13 @@ export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCa
         <NumberChoices
           numbers={numbers}
           picked={fix?.number}
-          onPick={(number) => onFix({ source: sourceFor(input), value: number, number, polarity: null })}
+          onPick={pickNumber}
         />
       )}
+      {pickFailed && <p role="alert" className="mt-2 text-attention-text">{t('field.numberCheckFailed')}</p>}
       {yesNo && <YesNoButtons picked={answer.polarity} onPick={pickPolarity} />}
       {filling && !yesNo && !editing && (
-        <FieldEditor label={label} initial="" kind={kind} large onSave={save} />
+        <FieldEditor label={label} initial="" kind={kind} fieldId={field.id} large onSave={save} />
       )}
 
       {editing ? (
@@ -68,11 +82,18 @@ export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCa
           label={label}
           initial={answer.value ?? ''}
           kind={kind}
+          fieldId={field.id}
           onSave={save}
           onCancel={() => setEditing(false)}
         />
       ) : (
         <div className="mt-3 flex flex-col gap-2">
+          {fix && needsAcknowledgement(input) && (
+            <Button variant="secondary" onClick={() => onFix({ ...fix, acknowledged: true })}>
+              <Check aria-hidden="true" size={18} />
+              {t('field.accept')}
+            </Button>
+          )}
           {canAccept(input) && (
             <Button
               variant="secondary"

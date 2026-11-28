@@ -414,3 +414,19 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 126. **Open risks.** Units are not checked against what was said ("2800 gram" would show as
     "2800 kg" with no flag, and "37" as "37 °F"). Typed text values are not validated. A text
     edit on a number field keeps whatever number she picks from her words.
+
+## P6 part A: unit and range checks
+
+127. **Settings** `conflict_unit_words` and `plausible_range` on number fields in the rules. Every
+    value was chosen by the team, with no official source. TODO(verify). They are data-entry
+    checks: they add `unit_mismatch` or `number_out_of_range` and never convert, change or clear.
+128. **Matching.** Whole words after normalization, with digits split from letters ("2800g").
+    Unit words are looked for in the quote only. The range uses the number being recorded; one
+    that cannot be read as a number counts as out of range. Limits are included in the range.
+129. **Fixes are checked too.** A number she dictates or picks is checked on her own words
+    (`/api/numbers/parse` now takes `field_id` and returns warnings per number). The card stays
+    orange until "Sahi hai", sent as `acknowledged`. Confirm checks again and answers 422
+    `number_needs_check` without it. A pick from a quote is checked on the picked number, so the
+    pick itself answers a unit word elsewhere in that quote.
+130. **`accepted_flag`** (new VisitField column): "Sahi hai" on a flagged card, either the AI's
+    flag or a warning on her own number. The audit edit also lists `fix_warnings`.

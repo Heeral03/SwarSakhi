@@ -1,5 +1,7 @@
 import { t } from '../lib/i18n';
-import { cardStatus, hasAnswer, isKnownWarning, isOrange, type CardInput } from '../lib/review';
+import {
+  cardStatus, hasAnswer, isKnownWarning, isOrange, needsAcknowledgement, type CardInput,
+} from '../lib/review';
 
 /** The plain sentences under a field that still needs the ASHA. */
 export default function FieldMessages(input: CardInput) {
@@ -11,7 +13,11 @@ export default function FieldMessages(input: CardInput) {
   const cleared = !fix && field.status === 'cleared';
   if (fix) {
     // The fix is not complete: say what is still needed.
-    if (required && !hasAnswer(input, fix)) sentences.push(t('field.requiredHelp'));
+    if (needsAcknowledgement(input)) {
+      for (const code of fix.warnings ?? []) {
+        sentences.push(t(isKnownWarning(code) ? `warning.${code}` : 'warning.unknown'));
+      }
+    } else if (required && !hasAnswer(input, fix)) sentences.push(t('field.requiredHelp'));
     else if (yesNo) sentences.push(t('field.pickYesNo'));
   } else {
     if (status === 'check') {

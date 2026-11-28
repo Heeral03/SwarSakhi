@@ -25,6 +25,25 @@ class FieldSpec(NamedTuple):
     label: str
     kind: str  # one of FIELD_KINDS
     unit: str = ""  # shown with the label and the number
+    conflict_unit_words: list[str] | tuple = ()  # number fields: a sign of another unit
+    plausible_range: list[float] | None = None  # number fields: [low, high]
+
+
+def _check_number_settings(spec: FieldSpec) -> None:
+    words, limits = spec.conflict_unit_words, spec.plausible_range
+    if spec.kind != "number" and (words or limits is not None):
+        raise ValueError(f"field {spec.id}: unit words and ranges are for number fields only")
+    if not isinstance(words, (list, tuple)) or not all(
+        isinstance(word, str) and word.strip() for word in words
+    ):
+        raise ValueError(f"field {spec.id}: conflict_unit_words must be a list of words")
+    if limits is not None and not (
+        isinstance(limits, list)
+        and len(limits) == 2
+        and all(type(limit) in (int, float) for limit in limits)
+        and limits[0] <= limits[1]
+    ):
+        raise ValueError(f"field {spec.id}: plausible_range must be [low, high]")
 
 
 def field_specs(rules: Rules) -> list[FieldSpec]:
@@ -40,6 +59,7 @@ def field_specs(rules: Rules) -> list[FieldSpec]:
             raise ValueError(f"field {spec.id} needs a label")
         if not isinstance(spec.unit, str):
             raise ValueError(f"field {spec.id}: unit must be text")
+        _check_number_settings(spec)
         if spec.kind not in FIELD_KINDS:
             raise ValueError(f"field {spec.id} has unknown kind {spec.kind!r}")
     if len({spec.id for spec in specs}) != len(specs):

@@ -398,3 +398,42 @@ def test_old_database_gets_new_columns_without_losing_rows() -> None:
     with Session(db) as session:
         row = session.exec(select(VisitField)).one()
     assert (row.value, row.number, row.polarity, row.source) == ("v", None, None, None)
+
+
+# --- P6: the number checks run again on confirm ---
+
+
+def test_a_dictated_number_that_trips_a_check_must_be_acknowledged(client, session, body) -> None:
+    bad = change(body, "baby_temperature", value="37 celsius", number="37")
+    assert ("baby_temperature", "number_needs_check") in problems(post(client, bad))
+    assert session.exec(select(Visit)).all() == []
+
+    good = change(bad, "baby_temperature", acknowledged=True)
+    assert post(client, good).status_code == 200
+    row = next(r for r in session.exec(select(VisitField)) if r.field_key == "baby_temperature")
+    assert (row.number, row.accepted_flag) == ("37", True)  # never converted
+    edit = next(e for e in json.loads(session.exec(select(AuditLog)).one().payload_json)["edits"]
+                if e["field"] == "baby_temperature")
+    assert edit["fix_warnings"] == ["unit_mismatch", "number_out_of_range"]
+    assert edit["acknowledged"] is True
+
+
+def test_a_picked_number_is_checked_too(client, body) -> None:
+    bad = change(body, "baby_weight", value="2800", number="2800")
+    assert ("baby_weight", "number_needs_check") in problems(post(client, bad))
+
+
+@pytest.mark.parametrize(
+    ("quote", "number"),
+    [("Vajan 2800 gram hai", "2800"), ("Vajan 37 gram hai", "37")],
+)
+def test_an_ai_number_with_a_wrong_unit_cannot_stay_unresolved(client, home, fake_client, body, quote, number) -> None:
+    recap = RECAP.replace("Vajan 2.8 nahi 3.2 kilo hai", quote)
+    result = extract(recap, 3, fake_client(QUOTES | {"baby_weight": (quote, None)}), load_rules())
+    weight = next(f for f in result.fields if f.id == "baby_weight")
+    assert weight.warnings == ["unit_mismatch", "number_out_of_range"]
+
+    new = copy.deepcopy(body) | {"recap_text": recap}
+    new["fields"] = [field_body(weight, "number") if f["id"] == "baby_weight" else f for f in new["fields"]]
+    next(f for f in new["fields"] if f["id"] == "baby_weight")["ai"]["warnings"] = []  # hidden by the browser
+    assert ("baby_weight", "unresolved_flag") in problems(post(client, new))

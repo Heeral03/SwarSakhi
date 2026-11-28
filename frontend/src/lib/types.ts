@@ -33,6 +33,8 @@ export const WARNING_CODES = [
   'polarity_present_with_negation',
   'quote_in_multiple_sentences',
   'not_snapped',
+  'unit_mismatch',
+  'number_out_of_range',
 ] as const;
 export type WarningCode = (typeof WARNING_CODES)[number];
 
@@ -79,6 +81,8 @@ export interface ConfirmField {
   number: string | null;
   polarity: Polarity | null;
   source: 'ai_verified' | 'accepted_flagged' | 'typed_edit' | 'dictated_fix' | 'skipped';
+  /** "Sahi hai" on warnings raised by her own fix. */
+  acknowledged: boolean;
   ai: Pick<ExtractedField, 'value' | 'quote' | 'polarity' | 'status' | 'reason' | 'warnings'>;
 }
 

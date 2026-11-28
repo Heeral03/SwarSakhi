@@ -10,8 +10,9 @@ from typing import NamedTuple
 from app.routers.form import form_fields
 from app.schemas import ConfirmField, ConfirmRequest, ExtractedField, ExtractionResult, FormField
 from app.services.extraction import check_answers
+from app.services.number_checks import number_warnings
 from app.services.numbers import read_numbers
-from app.services.rules import Rules
+from app.services.rules import FieldSpec, Rules, field_specs
 
 
 class Problem(NamedTuple):
@@ -55,7 +56,27 @@ def _matches(sent: ConfirmField, rebuilt: ExtractedField) -> bool:
     return original.value is None and original.quote is None and original.polarity is None
 
 
-def _check_field(sent: ConfirmField, original: Answer, form: FormField, flagged: bool) -> list[str]:
+def fix_warnings(sent: ConfirmField, spec: FieldSpec) -> list[str]:
+    """Unit and range warnings raised by a number she changed, checked on her own words."""
+    if sent.source not in ("typed_edit", "dictated_fix") or sent.number is None:
+        return []
+    return number_warnings(spec, sent.value or "", sent.number)
+
+
+def is_flagged(sent: ConfirmField, rebuilt: ExtractionResult) -> bool:
+    return sent.ai.status == "cleared" or any(gap.field_key == sent.id for gap in rebuilt.gaps)
+
+
+def accepted_while_flagged(sent: ConfirmField, rebuilt: ExtractionResult, spec: FieldSpec) -> bool:
+    """Did she press "Sahi hai" on a flagged card?"""
+    if sent.source == "accepted_flagged":
+        return is_flagged(sent, rebuilt)
+    return sent.acknowledged and bool(fix_warnings(sent, spec))
+
+
+def _check_field(
+    sent: ConfirmField, original: Answer, form: FormField, spec: FieldSpec, flagged: bool
+) -> list[str]:
     final = Answer(sent.value, sent.number, sent.polarity)
     found = []
     if sent.source in ("ai_verified", "accepted_flagged"):
@@ -78,6 +99,8 @@ def _check_field(sent: ConfirmField, original: Answer, form: FormField, flagged:
             found.append("number_not_in_dictated_text")
         if form.yes_no and final.polarity is None:
             found.append("yes_no_unanswered")
+        if fix_warnings(sent, spec) and not sent.acknowledged:
+            found.append("number_needs_check")
     if form.required and not _has_answer(final, form):
         found.append("required_missing")
     return found
@@ -102,11 +125,12 @@ def check_confirmation(
     if problems:
         return rebuilt, problems
 
-    gaps = {gap.field_key for gap in rebuilt.gaps}
+    specs = {spec.id: spec for spec in field_specs(rules)}
     for key, field in sent.items():
-        flagged = key in gaps or field.ai.status == "cleared"
-        original = ai_answer(checked[key], forms[key])
-        problems += [Problem(key, p) for p in _check_field(field, original, forms[key], flagged)]
+        found = _check_field(
+            field, ai_answer(checked[key], forms[key]), forms[key], specs[key], is_flagged(field, rebuilt)
+        )
+        problems += [Problem(key, problem) for problem in found]
 
     skipped = {key for key, field in sent.items() if field.source == "skipped"}
     if sorted(request.skipped) != sorted(skipped):

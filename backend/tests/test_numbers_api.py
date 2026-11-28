@@ -22,7 +22,7 @@ from app.services.numbers import distinct_numbers, read_numbers
 def test_parse_endpoint_uses_the_backend_number_reader(text, numbers) -> None:
     response = TestClient(app).post("/api/numbers/parse", json={"text": text})
     assert response.status_code == 200
-    assert response.json() == {"numbers": numbers}
+    assert response.json() == {"numbers": numbers, "checks": {n: [] for n in numbers}}
     assert distinct_numbers(read_numbers(text)) == numbers
 
 

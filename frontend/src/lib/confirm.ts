@@ -19,6 +19,7 @@ export function buildConfirmRequest(
       number: answer.number,
       polarity: answer.polarity,
       source: input.fix?.source ?? ('ai_verified' as const),
+      acknowledged: input.fix?.acknowledged ?? false,
       ai: { value, quote, polarity, status, reason, warnings },
     };
   });

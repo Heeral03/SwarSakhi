@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
+import { api } from '../lib/api';
 import type { Fix } from '../lib/review';
 import type { ExtractedField } from '../lib/types';
 import FieldCard from './FieldCard';
@@ -52,11 +53,13 @@ test('the same words are never shown three times', () => {
   expect(container.textContent?.match(/Naal sookhi hai/g)).toHaveLength(1);
 });
 
-test('tapping a number button sets that value and marks the field as changed', () => {
+test('tapping a number button sets that value and marks the field as changed', async () => {
+  vi.spyOn(api, 'parseNumber').mockResolvedValue({ numbers: ['2.8'], checks: { '2.8': [] } });
   render(<Card field={weight} />);
   expect(screen.getByTestId('value').textContent).toBe('3.2 kg');
 
   fireEvent.click(screen.getByRole('button', { name: '2.8' }));
+  await screen.findByText('Aapne badla');
 
   expect(screen.getByTestId('value').textContent).toBe('2.8 kg');
   expect(screen.getByText('Aapne badla')).toBeTruthy();

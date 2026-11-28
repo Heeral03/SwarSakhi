@@ -46,6 +46,8 @@ class VisitField(SQLModel, table=True):
     number: Optional[str] = None  # number fields, read by code
     polarity: Optional[str] = None  # yes/no fields: "present" | "absent"
     source: Optional[str] = None  # ai_verified, accepted_flagged, typed_edit, dictated_fix, skipped
+    # Added in P6: she pressed "Sahi hai" while the card was flagged.
+    accepted_flag: Optional[bool] = None
 
 
 class FollowUp(SQLModel, table=True):

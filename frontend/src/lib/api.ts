@@ -46,10 +46,10 @@ export const api = {
   form: (visitDay: number) => apiFetch<FormField[]>(`/api/form?visit_day=${visitDay}`),
 
   /** The backend's own number reader, for values the ASHA dictates. No LLM. */
-  parseNumber: (text: string) =>
-    apiFetch<{ numbers: string[] }>('/api/numbers/parse', {
+  parseNumber: (text: string, fieldId: string) =>
+    apiFetch<{ numbers: string[]; checks: Record<string, string[]> }>('/api/numbers/parse', {
       method: 'POST',
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, field_id: fieldId }),
     }),
 
   confirm: (request: ConfirmRequest) =>

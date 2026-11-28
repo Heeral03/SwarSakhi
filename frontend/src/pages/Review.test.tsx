@@ -121,8 +121,8 @@ test('"Nahi liya" resolves a missing required field, and "Sahi hai" is not offer
 
 test('a dictated number is read by the backend, and is refused when there is none', async () => {
   const parse = vi.spyOn(api, 'parseNumber')
-    .mockResolvedValueOnce({ numbers: [] })
-    .mockResolvedValueOnce({ numbers: ['98', '6'] });
+    .mockResolvedValueOnce({ numbers: [], checks: {} })
+    .mockResolvedValueOnce({ numbers: ['98', '6'], checks: { '98': [], '6': [] } });
   await open();
 
   dictate('Temperature (°F)', 'bukhar nahi hai');
@@ -137,7 +137,7 @@ test('a dictated number is read by the backend, and is refused when there is non
 
   expect(card('Temperature (°F)').getByTestId('value').textContent).toBe('98 °F');
   expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
-  expect(parse).toHaveBeenLastCalledWith('98 point 6');
+  expect(parse).toHaveBeenLastCalledWith('98 point 6', 'temp');
 });
 
 test('Confirm sends the resolved fields and opens the saved page', async () => {
@@ -173,4 +173,27 @@ test('a failed save keeps the screen and what she did', async () => {
   await screen.findByText('Save nahi hua. Check karke phir try karo.');
   expect(card('Bleeding').getByText('Aapne maana')).toBeTruthy();
   expect(confirm().disabled).toBe(false);
+});
+
+test('a dictated number with a warning stays orange until "Sahi hai"', async () => {
+  vi.spyOn(api, 'parseNumber').mockResolvedValue({
+    numbers: ['37'], checks: { '37': ['unit_mismatch', 'number_out_of_range'] },
+  });
+  const send = vi.spyOn(api, 'confirm').mockRejectedValue(new Error('offline'));
+  await open();
+  click('Bleeding', 'Sahi hai');
+  click('Cord', 'Nahi liya');
+
+  dictate('Temperature (°F)', '37 celsius');
+  await waitFor(() => expect(card('Temperature (°F)').getByText('Unit alag lag raha hai, dekho')).toBeTruthy());
+  expect(card('Temperature (°F)').getByText('Ye number bahut alag hai, dekho')).toBeTruthy();
+  expect(card('Temperature (°F)').getByTestId('value').textContent).toBe('37 °F'); // never converted
+  expect(card('Temperature (°F)').queryByRole('textbox')).toBeNull();
+  expect(confirm().disabled).toBe(true);
+
+  click('Temperature (°F)', 'Sahi hai');
+  expect(confirm().disabled).toBe(false);
+  fireEvent.click(confirm());
+  await waitFor(() => expect(send).toHaveBeenCalled());
+  expect(send.mock.calls[0][0].fields.find((f) => f.id === 'temp')?.acknowledged).toBe(true);
 });

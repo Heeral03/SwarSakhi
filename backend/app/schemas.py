@@ -173,10 +173,12 @@ class FormField(BaseModel):
 
 class ParseNumberRequest(BaseModel):
     text: str = Field(max_length=500)
+    field_id: Optional[str] = None  # when given, each number is checked for this field
 
 
 class ParsedNumbers(BaseModel):
     numbers: list[str]
+    checks: dict[str, list[str]]  # warnings for each number
 
 
 FixSource = Literal["ai_verified", "accepted_flagged", "typed_edit", "dictated_fix", "skipped"]
@@ -203,6 +205,8 @@ class ConfirmField(BaseModel):
     number: Optional[str] = Field(default=None, max_length=50)
     polarity: Optional[Polarity] = None
     source: FixSource
+    # She pressed "Sahi hai" on warnings raised by her own fix (unit or range).
+    acknowledged: bool = False
     ai: AiOriginal
 
     _blank = field_validator("value", "number")(_blank_to_none)

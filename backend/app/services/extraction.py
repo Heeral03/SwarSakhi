@@ -20,6 +20,7 @@ from app.schemas import (
 from app.services import llm_cache
 from app.services.gaps import find_gaps
 from app.services.llm_client import ExtractionClient
+from app.services.number_checks import number_warnings
 from app.services.numbers import distinct_numbers, read_numbers
 from app.services.rules import Rules, field_specs, load_rules
 from app.services.snapping import (
@@ -144,25 +145,29 @@ def _check_output(
     polarity_fields = set(rules["polarity_fields"])
 
     candidates: dict[str, ExtractedField] = {}
-    number_warnings: dict[str, str] = {}
+    number_notes: dict[str, str] = {}
     for spec in specs:
         candidates[spec.id], warning = _from_llm(
             getattr(llm_output, spec.id), spec.kind, spec.id in polarity_fields
         )
         if warning:
-            number_warnings[spec.id] = warning
+            number_notes[spec.id] = warning
 
     verified: VerifiedExtraction = verify_extraction(HBNCExtraction(**candidates), recap_text, rules)
 
     updates = {}
-    for key, warning in number_warnings.items():
-        field = getattr(verified, key)
-        if field.status != "verified_exact":
+    for spec in specs:
+        field = getattr(verified, spec.id)
+        if spec.kind != "number" or field.status != "verified_exact":
             continue
-        change: dict = {"warnings": [*field.warnings, warning]}
-        if warning == "number_not_found":
-            change["value"] = None  # a number field never holds words
-        updates[key] = field.model_copy(update=change)
+        warnings = list(field.warnings)
+        value = field.value
+        if note := number_notes.get(spec.id):
+            warnings.append(note)
+            if note == "number_not_found":
+                value = None  # a number field never holds words
+        warnings += number_warnings(spec, field.quote, value)
+        updates[spec.id] = field.model_copy(update={"value": value, "warnings": warnings})
     verified = verified.model_copy(update=updates)
 
     snapped = {

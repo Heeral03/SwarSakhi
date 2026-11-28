@@ -89,6 +89,8 @@ const en = {
   'warning.polarity_present_with_negation': "App ne 'haan' samjha, par shabdon me 'nahi' hai.",
   'warning.quote_in_multiple_sentences': 'Ye baat ek se zyada vakya me hai. Check karo.',
   'warning.not_snapped': 'Poora vakya alag nahi ho paya. Recap se milaiye.',
+  'warning.unit_mismatch': 'Unit alag lag raha hai, dekho',
+  'warning.number_out_of_range': 'Ye number bahut alag hai, dekho',
   'warning.unknown': 'Ise ek baar check karo.',
 
   'cleared.no_quote': 'App aapke shabd nahi dikha paya, isliye khali rakha.',

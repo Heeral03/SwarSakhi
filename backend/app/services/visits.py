@@ -10,10 +10,10 @@ from app.models import FollowUp, Household, Visit, VisitField
 from app.routers.form import form_fields
 from app.schemas import ConfirmRequest, ConfirmResponse, ExtractionResult, SavedField, SavedVisit, VisitStatus
 from app.services import audit
-from app.services.confirm import ai_answer
+from app.services.confirm import accepted_while_flagged, ai_answer, fix_warnings
 from app.services.extraction import build_system_prompt
 from app.services.llm_cache import rules_hash
-from app.services.rules import Rules
+from app.services.rules import Rules, field_specs
 from app.services.scheduling import next_visit
 
 _FIELD_STATUS = {
@@ -41,6 +41,7 @@ def _audit_payload(
 ) -> dict:
     forms = {form.id: form for form in form_fields(rules, request.visit_day)}
     sent = {field.id: field for field in request.fields}
+    specs = {spec.id: spec for spec in field_specs(rules)}
     ai_output, edits = [], []
     for checked in rebuilt.fields:
         field = sent[checked.id]
@@ -59,15 +60,16 @@ def _audit_payload(
         if field.source == "ai_verified":
             continue
         old = ai_answer(checked, forms[checked.id])
-        edits.append(
-            {
-                "field": checked.id,
-                "source": field.source,
-                "old_value": old.value, "new_value": field.value,
-                "old_number": old.number, "new_number": field.number,
-                "old_polarity": old.polarity, "new_polarity": field.polarity,
-            }
-        )
+        edit = {
+            "field": checked.id,
+            "source": field.source,
+            "old_value": old.value, "new_value": field.value,
+            "old_number": old.number, "new_number": field.number,
+            "old_polarity": old.polarity, "new_polarity": field.polarity,
+        }
+        if warnings := fix_warnings(field, specs[checked.id]):
+            edit |= {"fix_warnings": warnings, "acknowledged": field.acknowledged}
+        edits.append(edit)
     mock = request.ai_source == "mock"
     return {
         "recap_text": request.recap_text,
@@ -101,12 +103,14 @@ def save_visit(
     session.add(visit)
     session.flush()  # gives visit.id, and fails here if this visit is already saved
 
+    specs = {spec.id: spec for spec in field_specs(rules)}
     for field in request.fields:
         session.add(
             VisitField(
                 visit_id=visit.id, field_key=field.id, value=field.value, quote=field.ai.quote,
                 status=_FIELD_STATUS[field.source], number=field.number,
                 polarity=field.polarity, source=field.source,
+                accepted_flag=accepted_while_flagged(field, rebuilt, specs[field.id]),
             )
         )
 

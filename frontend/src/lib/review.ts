@@ -16,6 +16,10 @@ export interface Answer {
 /** What the ASHA did to a field. */
 export interface Fix extends Answer {
   source: FixSource;
+  /** Unit or range warnings raised by the number in this fix. */
+  warnings?: string[];
+  /** She pressed "Sahi hai" on those warnings. */
+  acknowledged?: boolean;
 }
 
 export interface CardInput {
@@ -48,6 +52,7 @@ export function isFlagged({ field, gap }: CardInput): boolean {
 
 export function isComplete(input: CardInput, fix: Fix): boolean {
   if (fix.source === 'skipped') return true;
+  if (fix.warnings?.length && !fix.acknowledged) return false;
   if (input.required && !hasAnswer(input, fix)) return false;
   // Changing the words of a yes/no field resets the answer, so it must be tapped again.
   return fix.source === 'accepted_flagged' || !input.yesNo || fix.polarity !== null;
@@ -77,7 +82,15 @@ export const isOrange = (status: PillStatus) =>
 /** A required field the recap gave nothing for: it is filled right on the card. */
 export function needsFilling(input: CardInput): boolean {
   if (!input.required || hasAnswer(input, aiAnswer(input))) return false;
-  return !input.fix || !isComplete(input, input.fix);
+  const { fix } = input;
+  if (!fix) return true;
+  // A filled value that still needs "Sahi hai" keeps its card, not an empty box again.
+  return fix.source !== 'skipped' && !hasAnswer(input, fix);
+}
+
+/** Her new number raised a unit or range warning that she has not looked at yet. */
+export function needsAcknowledgement({ fix }: CardInput): boolean {
+  return Boolean(fix?.warnings?.length) && !fix?.acknowledged;
 }
 
 /** "Sahi hai" cannot be used to leave a required field empty. */
