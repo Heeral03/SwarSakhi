@@ -33,7 +33,7 @@ flowchart TD
 | Services | `backend/app/services/` | extraction, llm_client, llm_cache, sentences, snapping, numbers, number_checks, confirm, visits, auth, registration, records, monthly_summary, daily_cap, mothers, mother_links, names, verifier, gaps, scheduling, output_blocks, audit |
 | API | `backend/app/routers/` | auth, households, mothers, visits, followups, form, numbers, reports. All but health and login need a session (`deps.py`) |
 | Data | `backend/app/models.py` | SQLModel tables |
-| UI | `frontend/src/pages/` | Login, Home, Register, Records, Baby, Mother, MotherNew, Report, Recap, Review, Saved, Output (built); Week (placeholder) |
+| UI | `frontend/src/pages/` | Login, Home, Today, AddNew, Recap, Review, Saved, Records, Mother, Baby, VisitRecord, Report, Register, MotherNew |
 
 ## Open items
 

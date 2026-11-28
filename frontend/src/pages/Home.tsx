@@ -20,7 +20,7 @@ export default function Home() {
           <p className="text-[13px] italic leading-normal text-primary">{t('brand.tagline')}</p>
         </div>
       </div>
-      <nav aria-label={t('home.menu')} className="mt-4 space-y-3">
+      <nav aria-label={t('home.menu')} className="mt-3 space-y-3 max-[359px]:space-y-2">
         <MenuRow main icon={CalendarCheck} title={t('menu.today')} hint={t('menu.todayHint')} count={due} onClick={() => navigate('/today')} />
         <MenuRow icon={FolderOpen} title={t('menu.records')} hint={t('menu.recordsHint')} onClick={() => navigate('/records')} />
         <MenuRow icon={BarChart3} title={t('menu.report')} hint={t('menu.reportHint')} onClick={() => navigate('/report')} />

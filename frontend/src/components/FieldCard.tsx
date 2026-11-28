@@ -65,10 +65,11 @@ export default function FieldCard({ label, unit = '', onFix, note, ...input }: F
       {t('field.notTaken')}
     </Button>
   );
+  // With nothing on the card, "correct" would not say what she agrees to.
   const accept = (next: Fix) => (
     <Button variant="secondary" onClick={() => onFix(next)}>
       <Check aria-hidden="true" size={20} />
-      {t('field.accept')}
+      {t(hasAnswer(input, next) ? 'field.accept' : 'field.keepEmpty')}
     </Button>
   );
   // "Change" when there is something to change, "Speak" when there is nothing yet.

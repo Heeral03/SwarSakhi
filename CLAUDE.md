@@ -27,8 +27,8 @@ backend/data/         eval_recaps.json    (hand-written eval labels, invented te
 backend/scripts/      seed.py seed_demo.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py rescore.py new_recap.py convert_labels.py
-frontend/src/pages/     Login Home Register Records Baby Mother MotherNew VisitRecord Report Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar TabBar BabyProfile Choices Avatar PersonCard CategoryCard SectionTabs BackPill EntryForm EntryList NoteSection MotherChooser BackPill DetailList SavedBanner
+frontend/src/pages/     Login Home Today AddNew Register Records Baby Mother MotherNew VisitRecord Report Recap Review Saved
+frontend/src/components/ Button PageHeader BackPill TopBar MenuRow StepBar PersonCard Avatar StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns ReviewList DemoNotice CopyBlock CopyButton Collapsible SayList Choices BabyProfile AddNote EntryForm DetailList SavedBanner MotherChooser
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx auth.tsx register.ts review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md roadmap.md
@@ -94,6 +94,13 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - Colour contrast meets WCAG AA.
 
 ## UI rules
+
+- Built for a rural ASHA: plain words, few choices, one thing at a time. Do not add a button, tab or
+  second way to do something without a strong reason.
+- Home is the only menu (four choices). Other pages have one "back". No tab bar.
+- Speak visits only from आज की विज़िट; add people only from नया जोड़ो.
+- Checking shows one card at a time, then one list with a single Save. The danger-sign card is
+  always shown before Save.
 
 - The review screen must show each value next to its quote.
 - A cleared field shows why it was cleared.

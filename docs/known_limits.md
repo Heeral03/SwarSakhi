@@ -42,3 +42,9 @@
 - A half-filled pregnancy form or note is lost on reload or when the language is switched.
 - Voice recap extraction covers only the HBNC visit. ANC, PNC and HBYC notes are saved exactly as typed, with no AI.
 
+## The simpler layout
+
+- **A visit made before its day cannot be recorded yet.** Today's visits shows only visits due today or late.
+- The layout has been checked only by automated tests and screenshots. **No ASHA has used it.**
+- On a small phone, the danger-sign card needs scrolling: the full recap stays above the yes and no buttons.
+

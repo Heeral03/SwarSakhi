@@ -329,3 +329,22 @@ test('with no doubt at all, Save still waits until she has passed the danger-sig
   fireEvent.click(screen.getByRole('button', { name: t('review.next') }));
   expect(saveButton()!.disabled).toBe(false);
 });
+
+test('an empty doubt is not called "correct": the button says to leave it empty', async () => {
+  vi.mocked(api.form).mockResolvedValue([form[4]]);
+  const cleared: Draft = {
+    ...draft,
+    result: { visit_day: 3, gaps: [], fields: [{ ...empty('eyes'), status: 'cleared', reason: 'quote_not_found' }] },
+  };
+  await open(cleared, 'Eyes');
+  expect(card('Eyes').queryByRole('button', { name: t('field.accept') })).toBeNull();
+  click('Eyes', 'खाली रहने दो');
+  expect(saveButton()!.disabled).toBe(false);
+});
+
+test('her words are shown once, as the whole sentence with any cut word in it', async () => {
+  await open();
+  const text = screen.getByRole('region', { name: 'Bleeding' }).textContent!;
+  expect(text).toContain('Maa ko zyada bleeding nahi hai.');
+  expect(text).not.toContain(t('field.youSaid')); // the bare quote is not repeated under it
+});

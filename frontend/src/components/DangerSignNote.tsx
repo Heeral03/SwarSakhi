@@ -12,7 +12,7 @@ export default function DangerSignNote({ recap }: { recap: string }) {
       <div
         data-testid="full-recap"
         tabIndex={0}
-        className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-card border border-border bg-bg p-3 text-ink"
+        className="max-h-32 overflow-y-auto whitespace-pre-wrap break-words rounded-card border border-border bg-bg p-3 text-ink"
       >
         {recap}
       </div>

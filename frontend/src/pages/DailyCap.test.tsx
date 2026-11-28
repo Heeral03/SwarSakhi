@@ -96,7 +96,9 @@ test('a saved sample is sent as made up, not as an AI answer', async () => {
   fireEvent.click(await screen.findByRole('button', { name: '3.2' }));
   const save = () => screen.queryByRole('button', { name: t('review.confirm') }) as HTMLButtonElement | null;
   const answer = () =>
-    screen.queryByRole('button', { name: t('field.accept') }) ?? screen.queryByRole('button', { name: t('review.next') });
+    screen.queryByRole('button', { name: t('field.accept') }) ??
+    screen.queryByRole('button', { name: t('field.keepEmpty') }) ??
+    screen.queryByRole('button', { name: t('review.next') });
   for (let i = 0; i < 10 && !save(); i++) {
     // The number pick is checked by the server, so the next card arrives a moment later.
     await waitFor(() => expect(save() ?? answer()).toBeTruthy());

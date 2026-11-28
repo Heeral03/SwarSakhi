@@ -31,7 +31,7 @@ function Field({ field }: { field: SavedField }) {
       <p className="text-small text-muted">{fieldLabel(field)}</p>
       <p className="whitespace-pre-wrap font-bold">{main || t('saved.notWritten')}</p>
       {/* Her words, when the line above is the app's yes/no or the number alone. */}
-      {(field.yes_no || field.kind === 'number') && field.value && field.value !== main && (
+      {(field.yes_no || field.kind === 'number') && field.value && field.value !== main && field.value !== field.number && (
         <p className="text-small">{t('field.youSaid')} “{field.value}”</p>
       )}
       {field.added_signs?.map((sign) => (

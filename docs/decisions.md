@@ -859,3 +859,17 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 275. **A saved visit has its own page** (`/record/visit/:id`): every recorded answer, which ones the ASHA wrote or changed, the signs added, and the whole recap. The copy page opens from there. `SavedField` gained `label_hi`.
 276. Reloading a page's data keeps it on screen, so the "saved" box and the open part do not flash away. Loading a different record still clears the old one.
 
+## Simpler layout, built around the ASHA's day (28 Nov 2026)
+
+Replaces items 232, 240, 242, 264-268 and 273 where they differ.
+
+277. **Home is the only menu:** four large choices (आज की विज़िट with a count, रिकॉर्ड, रिपोर्ट, नया जोड़ो). The bottom tab bar is removed. Every other page has one "पीछे".
+278. **One place for each action.** A visit is spoken only from आज की विज़िट. A woman or baby is added only from नया जोड़ो (the same-name question still links them). Removed: "speak this visit" on profiles and after adding a baby, "add this mother's baby", "new pregnancy", and add buttons on Records.
+279. **आज की विज़िट lists only visits due today or late.** Later visits are no longer listed anywhere to start, so a visit made early cannot be recorded until its day.
+280. **The steps** बोलो, जाँचो, सेव are shown on top of the three visit screens.
+281. **Checking is one card at a time.** Each card that needs the ASHA fills the screen; answering moves on. When none is left, one list shows every value with the words behind it; a row opens its card; things not said are folded. Save exists only on this list. **The danger-sign card is always one of the cards**, flagged or not, with "आगे बढ़ो", so nothing can be saved without passing the reminder and recap. The checks and the confirm request are unchanged.
+282. An empty doubt offers "खाली रहने दो", not "सही है". A card shows the full sentence or the quote, not both. An unanswered yes/no says "जवाब बाकी".
+283. **Profiles are one page** (no inner tabs), with one "बात लिखो" button that asks which kind only when there is more than one.
+284. **Reports** lists the month's saved visits first, each opening the saved visit with "सब कॉपी करो" (new route `GET /api/reports/visits`), then the monthly counts. The separate copy page and its follow-up list are removed; the saved visit page copies everything or part by part. The unused week page is removed.
+285. **Forms** show only what is needed (mother's name, birth date, place; or woman's name and expected date). The rest is under "और जानकारी", which opens itself if something in it needs attention.
+

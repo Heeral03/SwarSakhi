@@ -12,8 +12,9 @@ What works now (hackathon prototype, mock data only):
   baby's HBNC visits, HBYC notes, weights and vaccines. Notes are kept as written; the app sets no
   schedule for them.
 - Add a pregnant woman, or a new baby (or twins) on one page; the app works out HBNC visit dates.
-- Three tabs: Today (visits due), Records (Mothers and Babies) and Report (five monthly counts to
-  copy; not an official report).
+- One home page with four choices: Today's visits, Records (mothers and babies), Report (the
+  month's visits to copy, and five counts; not an official report) and Add new.
+- A visit in three steps: speak, check one doubt at a time, save.
 - Pick a baby, then dictate or type the visit recap. The screens are in Hindi, with an English switch.
 - The AI picks quotes from the recap; code checks them and flags doubts and missing required fields.
 - The ASHA reviews, fixes, can add danger signs, and confirms. Saving keeps an append-only audit log.

@@ -417,3 +417,58 @@ in the logo, in both languages.
 | profile.view | See all details | पूरी जानकारी देखो | TODO(verify) |
 | tabs.today | Home | होम | TODO(verify) |
 | baby.backToday | Back to Home | होम पर वापस | TODO(verify) |
+
+## 10. The simpler layout. Every line is TODO(verify).
+
+This replaces earlier wording where a key appears again. Some keys in earlier sections are no longer
+shown on any screen. Please test these with an ASHA, not only for grammar: can they tell what each
+button does without help?
+
+| Key | English | Hindi | Check |
+|---|---|---|---|
+| field.keepEmpty | Leave it empty | खाली रहने दो | TODO(verify) |
+| home.menu | Menu | मुख्य सूची | TODO(verify) |
+| menu.today | Today’s visits | आज की विज़िट | TODO(verify) |
+| menu.todayHint | Houses to visit today | आज जिन घरों में जाना है | TODO(verify) |
+| menu.records | Records | रिकॉर्ड | TODO(verify) |
+| menu.recordsHint | Saved mothers and babies | सेव की हुई माँ और बच्चे | TODO(verify) |
+| menu.report | Report | रिपोर्ट | TODO(verify) |
+| menu.reportHint | Copy visits for the government app | सरकारी ऐप के लिए विज़िट कॉपी करो | TODO(verify) |
+| menu.add | Add new | नया जोड़ो | TODO(verify) |
+| menu.addHint | A new mother or baby | नई माँ या नया बच्चा | TODO(verify) |
+| today.tapHouse | Tap a house to start the visit. | विज़िट शुरू करने के लिए घर पर दबाओ। | TODO(verify) |
+| add.pregnant | Pregnant woman | गर्भवती महिला | TODO(verify) |
+| add.pregnantHint | Add a pregnancy | गर्भावस्था जोड़ो | TODO(verify) |
+| add.baby | Newborn baby | नया बच्चा | TODO(verify) |
+| add.babyHint | Add a baby after birth | जन्म के बाद बच्चा जोड़ो | TODO(verify) |
+| steps.label | Steps of a visit | विज़िट के कदम | TODO(verify) |
+| steps.speak | Speak | बोलो | TODO(verify) |
+| steps.check | Check | जाँचो | TODO(verify) |
+| steps.save | Saved | सेव | TODO(verify) |
+| recap.about | Details | जानकारी | TODO(verify) |
+| review.next | Next | आगे बढ़ो | TODO(verify) |
+| review.done | Back to the list | सूची पर वापस | TODO(verify) |
+| review.listTitle | Look once before saving | सेव करने से पहले एक बार देखो | TODO(verify) |
+| saved.nextHouse | Go to the next house | अगले घर पर जाओ | TODO(verify) |
+| saved.seeAndCopy | See and copy this visit | यह विज़िट देखो और कॉपी करो | TODO(verify) |
+| visit.copyHint | Copy, then paste it in the government app. | कॉपी करो, फिर सरकारी ऐप में चिपकाओ। | TODO(verify) |
+| visit.copyParts | Copy in parts | हिस्सों में कॉपी करो | TODO(verify) |
+| report.visitsTitle | Visits to report | रिपोर्ट करने की विज़िट | TODO(verify) |
+| report.visitsHint | Open one to copy it. | कॉपी करने के लिए खोलो। | TODO(verify) |
+| report.noVisits | No visit was saved in this month. | इस महीने कोई विज़िट सेव नहीं हुई। | TODO(verify) |
+| report.visitsError | Could not get the visits. | विज़िट की सूची नहीं मिली। | TODO(verify) |
+| report.copyCounts | Copy the counts | हिसाब कॉपी करो | TODO(verify) |
+| note.add | Write a note | बात लिखो | TODO(verify) |
+| note.which | What do you want to write? | क्या लिखना है? | TODO(verify) |
+| note.hbyc | HBYC visit | HBYC विज़िट | TODO(verify) |
+| note.weight | Weight | वज़न | TODO(verify) |
+| note.vaccine | Vaccine | टीका | TODO(verify) |
+| note.babyTitle | Weight, vaccines and HBYC | वज़न, टीके और HBYC | TODO(verify) |
+| note.none | Nothing is written yet. | अभी कुछ नहीं लिखा। | TODO(verify) |
+| profile.inToday | Speak it from “Today’s visits” on the home page. | होम पर ‘आज की विज़िट’ से बोलो। | TODO(verify) |
+| register.more | More details (optional) | और जानकारी (चाहो तो) | TODO(verify) |
+| mother.history | Visits and notes | विज़िट और लिखी बातें | TODO(verify) |
+| recap.check | Next | आगे बढ़ो | TODO(verify) |
+| recap.sampleButton | Demo: fill a sample | डेमो के लिए नमूना भरो | TODO(verify) |
+| review.confirm | Save | सेव करो | TODO(verify) |
+| yesno.unknown | Not answered | जवाब बाकी | TODO(verify) |

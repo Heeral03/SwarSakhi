@@ -39,7 +39,8 @@ export default function FieldValue({ input, answer, unit }: FieldValueProps) {
           </p>
         )
       )}
-      {lines.quote && (
+      {/* The full sentence holds the quote and any word cut from it, so one of the two is enough. */}
+      {lines.quote && !lines.sentence && (
         <p className="mt-2 text-small text-muted">{t('field.youSaid')} “{lines.quote}”</p>
       )}
       {/* The ASHA's own new words, when the big line does not already show them. */}

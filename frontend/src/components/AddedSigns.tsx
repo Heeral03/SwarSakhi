@@ -67,7 +67,7 @@ export default function AddedSigns({ input, onChange }: AddedSignsProps) {
         {/* No maxLength: it would silently cut off dictated words. */}
         <textarea
           id="add-danger-sign"
-          rows={2}
+          rows={1}
           placeholder={t('recap.placeholder')}
           value={signs.text}
           onChange={(event) => {
