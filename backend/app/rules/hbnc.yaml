@@ -71,6 +71,26 @@ baby_danger_signs_hint:
   - "convulsion" # TODO(verify) replace with the full list from the official form
   - "fast breathing" # TODO(verify) replace with the full list from the official form
 
+# Danger signs, put into the LLM prompt for the field baby_danger_signs so that code never
+# types them by hand. label: short English. spoken: ways a speaker may say it. They are examples.
+# The signs are from the MoHFW "Job Aid for Home Visits by ASHA" (hbnc-hbyc.mohfw.gov.in),
+# danger signs for the family. No numbers, thresholds, referral rules or advice go here.
+# TODO(verify) the WHOLE list below. The sign list was read through a summary: a person must
+# check it against the PDF (missing signs, extra signs, wording).
+# TODO(verify) a Hindi speaker must review every spoken form (Hinglish and Hindi), and whether
+# each one really means its sign.
+danger_sign_hints:
+  - label: "not able to feed"
+    spoken: ["doodh nahi pee raha", "doodh nahi pi pa raha hai", "दूध नहीं पी रहा", "दूध नहीं पी पा रहा है"]
+  - label: "weak cry or limp"
+    spoken: ["rone ki awaaz kamzor hai", "bachcha dheela pad gaya hai", "बच्चा सुस्त है", "रोने की आवाज़ कमज़ोर है", "बच्चा ढीला पड़ गया है"]
+  - label: "breathing fast or difficult"
+    spoken: ["saans tez chal rahi hai", "saans lene mein dikkat hai", "सांस तेज़ चल रही है", "सांस लेने में दिक्कत है"]
+  - label: "hot or cold to touch"
+    spoken: ["chhoone par bachcha garam lag raha hai", "chhoone par bachcha thanda lag raha hai", "छूने पर बच्चा गरम लग रहा है", "छूने पर बच्चा ठंडा लग रहा है"]
+  - label: "yellowness of palms and soles"
+    spoken: ["hatheli aur talve peele hain", "हथेली और तलवे पीले हैं"]
+
 # Words that can turn a statement around. Keep every word in quotes: YAML reads a bare `no`
 # as false. The verifier flags a quote that has one of these close before or after it.
 # TODO(verify) a Hindi speaker should review this list (spellings and missing words).

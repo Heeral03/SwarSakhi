@@ -47,6 +47,37 @@ def _check_number_settings(spec: FieldSpec) -> None:
         raise ValueError(f"field {spec.id}: plausible_range must be [low, high]")
 
 
+class DangerSignHint(NamedTuple):
+    label: str
+    spoken: list[str]
+
+
+def _is_text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def danger_sign_hints(rules: Rules) -> list[DangerSignHint]:
+    """`rules["danger_sign_hints"]`. Raises if it is missing or malformed."""
+    if "danger_sign_hints" not in rules:
+        raise KeyError("danger_sign_hints is missing from the rules")
+    entries = rules["danger_sign_hints"]
+    if not (
+        isinstance(entries, list)
+        and entries
+        and all(
+            isinstance(entry, dict)
+            and set(entry) == {"label", "spoken"}
+            and _is_text(entry["label"])
+            and isinstance(entry["spoken"], list)
+            and entry["spoken"]
+            and all(map(_is_text, entry["spoken"]))
+            for entry in entries
+        )
+    ):
+        raise ValueError("danger_sign_hints must be a list of {label, spoken: [words]} entries")
+    return [DangerSignHint(**entry) for entry in entries]
+
+
 def field_specs(rules: Rules) -> list[FieldSpec]:
     """The form fields from `rules["fields"]`, in order. Raises ValueError on a bad list."""
     entries = rules["fields"]

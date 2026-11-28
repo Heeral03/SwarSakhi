@@ -646,3 +646,19 @@ Choices made during setup. Each one is the simplest option that fits the brief.
       `quote_diff` labels those 4 only "other".
     - Medium used more tokens and time and scored lower on this one run. One run per setting
       does not show that low is better in general.
+
+## P3D A: danger-sign hints (28 Nov 2026)
+
+184. **`danger_sign_hints`** in `rules/hbnc.yaml`: five signs from the MoHFW ASHA job aid for home
+    visits, as given in the P3D task (read through a summary; the PDF was not read here). The
+    whole list and every spoken form are TODO(verify). Some spoken forms come from the task; the
+    rest were written by Claude. "बच्चा सुस्त है" was given under "weak cry or limp": a person
+    should confirm that "sust" belongs there.
+185. The prompt builder adds the section under the `baby_danger_signs` line only. The
+    instruction text is in `services/extraction.py`; the signs come only from the rules. A missing
+    list raises KeyError; a wrong shape or empty list raises ValueError.
+186. The older `baby_danger_signs_hint` list in the rules is not used by any code. It names
+    "convulsion", which is not in the new list. Left unchanged. TODO(verify) against the PDF.
+187. **Not an independent test:** "saans tez chal rahi hai" and "doodh nahi pee raha" are in the
+    prompt now and are also what eval recap r07 says. A pass on r07 shows the model uses the
+    list. It does not show that it finds danger signs said in other words.

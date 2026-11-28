@@ -23,7 +23,7 @@ from app.services.gaps import find_gaps
 from app.services.llm_client import ExtractionClient
 from app.services.number_checks import number_warnings
 from app.services.numbers import distinct_numbers, read_numbers
-from app.services.rules import Rules, field_specs, load_rules
+from app.services.rules import Rules, danger_sign_hints, field_specs, load_rules
 from app.services.snapping import (
     can_snap,
     distinct_text,
@@ -36,6 +36,22 @@ from app.services.verifier import verify_extraction
 
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "hbnc_extraction.md"
 _PLACEHOLDER = "{{FIELDS}}"
+DANGER_SIGN_FIELD = "baby_danger_signs"
+_DANGER_SIGN_RULE = (
+    "Danger signs are the signs in this list. Use the field when the ASHA says the baby has one "
+    "of them (quote that sentence, polarity present) or says there are none (quote that sentence, "
+    "polarity absent). The list gives examples. Do not decide that something is a danger sign when "
+    "it is not in the list. If unsure, return null. Do not diagnose and do not advise."
+)
+
+
+def _danger_sign_section(rules: Rules) -> str:
+    """Indented lines that go under the danger-sign field's line."""
+    lines = [_DANGER_SIGN_RULE]
+    for hint in danger_sign_hints(rules):
+        said = "; ".join(f'"{form}"' for form in hint.spoken)
+        lines.append(f"- {hint.label} (said like: {said})")
+    return "".join(f"\n  {line}" for line in lines)
 
 
 def build_system_prompt(rules: Rules) -> str:
@@ -46,6 +62,7 @@ def build_system_prompt(rules: Rules) -> str:
     yes_no = set(rules["polarity_fields"])
     lines = (
         f"- {spec.id} ({'yes/no' if spec.id in yes_no else spec.kind}): {spec.label}"
+        + (_danger_sign_section(rules) if spec.id == DANGER_SIGN_FIELD else "")
         for spec in field_specs(rules)
     )
     return template.replace(_PLACEHOLDER, "\n".join(lines))

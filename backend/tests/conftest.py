@@ -78,6 +78,10 @@ def rules() -> dict:
         "clause_breaks": ["aur", "lekin", "par", "but", "and", "और", "लेकिन", "पर"],
         "clause_fillers": ["haan", "हां", "हाँ"],
         "polarity_fields": ["baby_danger_signs", "mother_bleeding"],
+        "danger_sign_hints": [
+            {"label": "test sign one", "spoken": ["test form ek", "टेस्ट रूप एक"]},
+            {"label": "test sign two", "spoken": ["test form do", "टेस्ट रूप दो"]},
+        ],
     }
 
 
