@@ -169,3 +169,72 @@ Changing it also means changing the canned quotes next to it.
 - Fillers dropped from the start of a part: हां, हाँ
 - Signs of a different unit for baby_temperature: सेल्सियस, डिग्री सेल्सियस
 - Signs of a different unit for baby_weight: ग्राम, ग्रा
+
+## 6. Login and new-baby screens (P8). Every line is TODO(verify).
+
+New or changed screen text. Buttons use the "tum" form. "चाहो तो" means optional.
+
+| Key | English | Hindi | Check |
+|---|---|---|---|
+| login.title | ASHA Voice | आशा वॉइस | TODO(verify) |
+| login.help | Pick your name and enter your PIN | अपना नाम चुनो और PIN डालो | TODO(verify) |
+| login.demo | This is a demo. It holds only made-up data. | यह डेमो है। यहाँ सिर्फ नकली डेटा है। | TODO(verify) |
+| login.demoPins | Demo PINs | डेमो PIN | TODO(verify) |
+| login.erase | Erase | मिटाओ | TODO(verify) |
+| login.entered | {count} of 4 digits entered | 4 में से {count} अंक डले | TODO(verify) |
+| login.checking | Checking… | जाँच हो रही है… | TODO(verify) |
+| login.wrong | Wrong name or PIN. Try again. | नाम या PIN गलत है। फिर डालो। | TODO(verify) |
+| login.locked | Too many wrong PINs. Try again after {minutes} minutes. | बहुत बार गलत PIN डला। {minutes} मिनट बाद फिर करो। | TODO(verify) |
+| login.failed | Could not log in. Try again. | लॉगिन नहीं हुआ। फिर करो। | TODO(verify) |
+| login.noAccounts | No demo names found. | डेमो नाम नहीं मिले। | TODO(verify) |
+| top.logout | Log out | बाहर निकलो | TODO(verify) |
+| top.logoutFailed | Could not log out. Try again. | बाहर नहीं निकल पाए। फिर करो। | TODO(verify) |
+| auth.loadFailed | Could not reach the server. Try again. | सर्वर से जुड़ नहीं पाए। फिर करो। | TODO(verify) |
+| baby.of | {mother}'s baby | {mother} का बच्चा | TODO(verify) |
+| home.addBaby | Add a new baby | नया बच्चा जोड़ो | TODO(verify) |
+| pill.done | Done | हो गई | TODO(verify) |
+| register.title | Add a new baby | नया बच्चा जोड़ो | TODO(verify) |
+| register.mother | Mother's name | माँ का नाम | TODO(verify) |
+| register.babyName | Baby's name (optional) | बच्चे का नाम (चाहो तो) | TODO(verify) |
+| register.sex | Girl or boy | लड़की या लड़का | TODO(verify) |
+| sex.girl | Girl | लड़की | TODO(verify) |
+| sex.boy | Boy | लड़का | TODO(verify) |
+| sex.not_told | Not told | नहीं बताया | TODO(verify) |
+| register.birthDate | Date of birth | जन्म की तारीख | TODO(verify) |
+| register.age | Age: {days} days | उम्र: {days} दिन | TODO(verify) |
+| register.place | Where was the baby born? | जन्म कहाँ हुआ | TODO(verify) |
+| place.home | At home | घर पर | TODO(verify) |
+| place.institution | In hospital | अस्पताल में | TODO(verify) |
+| register.village | Village or ward | गाँव या वार्ड | TODO(verify) |
+| register.note | Note (optional) | कोई बात (चाहो तो) | TODO(verify) |
+| register.noNumbers | Do not write phone or ID numbers. | फ़ोन या पहचान नंबर मत लिखो। | TODO(verify) |
+| register.speak | Fill by speaking | बोलकर भरो | TODO(verify) |
+| register.save | Save | सेव करो | TODO(verify) |
+| register.saving | Saving… | सेव हो रहा है… | TODO(verify) |
+| register.over42 | Over 42 days: no HBNC visits are made now | 42 दिन से ज्यादा: HBNC विज़िट अब नहीं बनती | TODO(verify) |
+| register.needMother | Enter the mother's name. | माँ का नाम डालो। | TODO(verify) |
+| register.needDate | Pick the date of birth. | जन्म की तारीख चुनो। | TODO(verify) |
+| register.needPlace | Pick home or hospital. | घर या अस्पताल चुनो। | TODO(verify) |
+| register.future | This date has not come yet. | यह तारीख आगे की है। | TODO(verify) |
+| register.tooOld | A baby older than 60 days cannot be added. | 60 दिन से बड़ा बच्चा नहीं जुड़ सकता। | TODO(verify) |
+| register.tooLong | Too long. Keep it to {max} letters. | बहुत लंबा है। {max} अक्षर तक रखो। | TODO(verify) |
+| register.longNumber | Remove the long number. Phone and ID numbers are not kept. | लंबा नंबर हटाओ। फ़ोन या पहचान नंबर नहीं रखते। | TODO(verify) |
+| register.duplicate | This baby is already added | यह बच्चा पहले से जुड़ा है | TODO(verify) |
+| register.openIt | Open it | इसे खोलो | TODO(verify) |
+| register.failed | Not saved. Try again. | सेव नहीं हुआ। फिर करो। | TODO(verify) |
+| baby.added | Baby added | बच्चा जुड़ गया | TODO(verify) |
+| baby.born | Born: {date} | जन्म: {date} | TODO(verify) |
+| baby.visits | Visit dates | विज़िट की तारीखें | TODO(verify) |
+| baby.visitLine | Day {day}: {date} | दिन {day}: {date} | TODO(verify) |
+| baby.firstVisit | Speak the first visit | पहली विज़िट बोलो | TODO(verify) |
+| baby.visit | Speak the visit | विज़िट बोलो | TODO(verify) |
+| baby.backToday | Back to Today | वापस आज | TODO(verify) |
+| baby.loadError | Could not find this baby. | बच्चे की जानकारी नहीं मिली। | TODO(verify) |
+| home.empty | No visits are waiting. If there is a new baby, add it. | अभी कोई विज़िट बाकी नहीं है। नया बच्चा हो तो जोड़ो। | TODO(verify) |
+
+Demo data shown on screen (`backend/app/demo.py`), TODO(verify) spellings: आशा देवी, गाँव मानपुरा; सुनीता, गाँव रामगढ़.
+
+Please also check these in particular (all TODO(verify)):
+- "42 दिन से ज्यादा: HBNC विज़िट अब नहीं बनती": does it read as "the app makes no visits", not as an instruction to stop visiting?
+- "मीरा का बच्चा" is used for girls and boys alike.
+- "आशा वॉइस" as the app's name.

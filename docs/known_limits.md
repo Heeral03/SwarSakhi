@@ -4,3 +4,24 @@
   - The ASHA can now add signs the AI missed, by typing or dictating them on the danger-sign card. This works only if the ASHA notices that one is missing. The AI still keeps one quote.
   - Added signs are saved and copied as written, marked as added by the ASHA. The app does not check them against the recap or against any list of signs.
   - Added signs that are not yet confirmed are lost on reload, or if the recap is changed and checked again.
+
+## Login (demo only)
+
+- The login is for the demo. It uses a 4-digit PIN. **It is not a security design for real patient data.** Real use needs real identity (for example phone OTP), encryption at rest, a consent flow and a data protection review. Nothing here is certified or connected to any government system.
+- The two demo PINs are in the code and shown on the login screen. Anyone who can open the app can log in, read the demo babies and use the LLM quota. When using `make tunnel`, the tunnel's own password is what keeps strangers out.
+- Wrong-PIN limit: 5 tries in 10 minutes, then 10 minutes locked. It is kept in memory, so a restart clears it, and it works for one server process only. Anyone can lock a demo account for 10 minutes by typing wrong PINs.
+- A session lasts 12 hours. "Log out" ends it on that phone only. There is no way to change a PIN or end all of a person's sessions.
+- The database is not encrypted. Names, villages, notes and recaps are stored as plain text.
+- Each ASHA sees only their own babies. There is no supervisor view and no way to move a baby to another ASHA.
+
+## Adding a baby
+
+- **Twins cannot both be added.** The same mother name and birth date for one ASHA is treated as a duplicate.
+- Duplicates are found by the spelling of the mother's name. A different spelling or script is added as a new baby.
+- Birth date and delivery place can be corrected once within 24 hours, and not after a visit is saved. Name, note and village can be edited. **The server does both, but there is no screen for either yet.**
+- The mother's name, baby's sex and the record itself cannot be changed or deleted.
+- Text boxes refuse 9 or more digits in a row (spaces and punctuation allowed between). This catches a phone or ID number typed by mistake. It does not catch numbers written in words, or anything else private, such as caste or religion.
+- Dictation can add a full stop to a name. The app keeps names exactly as typed.
+- A baby older than 42 days when added, or with every visit saved, is not listed on Today. Until a records page exists, it can be opened only through its link or the "already added" message.
+- A half-filled form is lost on reload.
+

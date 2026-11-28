@@ -5,7 +5,9 @@ Wispr Flow, and the app turns it into a checked form and copy-paste blocks.
 
 What works now (hackathon prototype, mock data only):
 
-- Pick a mock household, then dictate or type the visit recap. The screens are in Hindi, with an English switch.
+- Demo login with a 4-digit PIN. Each ASHA sees only their own babies.
+- Add a new baby on one page; the app works out the visit dates.
+- Pick a baby, then dictate or type the visit recap. The screens are in Hindi, with an English switch.
 - The AI picks quotes from the recap; code checks them and flags doubts and missing required fields.
 - The ASHA reviews, fixes, can add danger signs, and confirms. Saving keeps an append-only audit log.
 - Copy-paste blocks and the next visit date. No connection to any government system.
@@ -25,6 +27,12 @@ cp frontend/.env.example frontend/.env   # optional, defaults to http://localhos
 make install
 ```
 
+Also set `SESSION_SECRET` in `.env` to at least 32 random characters. The backend will not start without it:
+
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
 ## Run
 
 Two terminals:
@@ -34,11 +42,24 @@ make backend     # API on http://localhost:8000  (GET /api/health)
 make frontend    # UI on http://localhost:5173
 ```
 
-Seed 8 fictional households:
+Seed the demo accounts and 8 fictional babies:
 
 ```bash
 make seed
 ```
+
+On a database made before logins existed, this gives the mock babies an owner and keeps all saved
+visits and the audit log.
+
+## Demo login
+
+**Demo accounts with mock data only.** Not for real patient data; see
+[known limits](docs/known_limits.md). The login screen shows these too.
+
+| ASHA | Village | PIN | Mock babies |
+|---|---|---|---|
+| आशा देवी | मानपुरा | 1111 | 4 |
+| सुनीता | रामगढ़ | 2222 | 4 |
 
 ## Try extraction (real LLM)
 
@@ -77,6 +98,8 @@ Stop the tunnel when you finish.
 make backend                                # in one terminal
 cd frontend && VITE_USE_MOCK=1 npm run dev  # in another
 ```
+
+This mode logs in to the first demo account by itself. It needs `make seed` first.
 
 ## Layout
 

@@ -18,18 +18,18 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 ## Folder map
 
 ```
-backend/app/          main.py config.py db.py models.py schemas.py
-backend/app/routers/ households.py visits.py followups.py form.py numbers.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py
+backend/app/          main.py config.py db.py models.py schemas.py demo.py
+backend/app/routers/ households.py visits.py followups.py form.py numbers.py auth.py deps.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py auth.py registration.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
 backend/data/         eval_recaps.json    (hand-written eval labels, invented text only)
 backend/scripts/      seed.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py rescore.py new_recap.py convert_labels.py
-frontend/src/pages/     Home Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
-frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
+frontend/src/pages/     Login Home Register Baby Recap Review Saved Output Week
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar Choices
+frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx auth.tsx register.ts review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md
 ```
@@ -42,7 +42,7 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - `make test`: run pytest in `backend/`.
 - In `frontend/`: `npm test` (vitest), `npm run typecheck`, `npm run build`. A bare `tsc --noEmit` checks nothing.
 - `VITE_USE_MOCK=1 npm run dev`: canned recap check, no LLM quota. The backend must still run.
-- `make seed`: seed 8 fictional households (skipped if any exist).
+- `make seed`: create the 2 demo ASHAs and 8 fictional babies; on an older database, give them owners.
 
 ## Safety rules (never break these)
 
@@ -61,6 +61,9 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - Keep the audit log: raw text, every edit, every flag. It is append only (database triggers);
   only `services/audit.py` writes it. Add no update or delete route.
 - Confirm never trusts flags or AI values from the browser: it rebuilds them from the recap.
+- Every data route needs a session (`current_asha`) and checks ownership with `routers/deps.py`.
+  Another ASHA's record gets the same 404 as a missing one. Never log a PIN or session token.
+- Collect no ID number, phone number, bank detail, caste or religion.
 - Mock data only. No real patient data in code, tests, seeds or docs.
 - Do not claim integration with any government system. Output is copy-paste blocks.
 - Dates come from plain code (scheduling.py), never from the LLM.

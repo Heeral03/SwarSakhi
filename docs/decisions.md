@@ -757,3 +757,31 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 208. **Cache:** the new output word changed the rules hash. The prompt is unchanged, but earlier
     cached replies no longer match, so a repeated recap calls the model again, and
     `eval/rescore.py` can no longer re-score the saved run from item 199.
+
+## P8: demo login and baby registration (28 Nov 2026)
+
+209. **Not collected, on purpose:** Aadhaar, ABHA or any ID number, phone number, bank details, caste and religion. Less sensitive data means less risk: what is never stored cannot leak or be misused, and the HBNC record and its visit dates need none of it. The register request refuses unknown fields. A mock-up shared with the task showed Aadhaar and ABHA lookup and a green theme; neither was taken.
+210. **PIN hashing:** argon2id (`argon2-cffi`, added to requirements) with the library's defaults. An unknown user is checked against a dummy hash, so timing matches a wrong PIN.
+211. **Tables:** `ashas` (id, name, village_or_ward, pin_hash, created_at, plus `is_demo`) and `revokedsession`. No username: login uses the ASHA id, which the screen gets from the demo list.
+212. **Session:** `asha_id.expiry.random-id` signed with HMAC-SHA256 and `SESSION_SECRET`, 12 hours. Logout stores the random id as revoked, so a copied cookie stops working while the same account on another phone stays signed in.
+213. **Cookie, not bearer token:** httpOnly, SameSite=Strict, Secure when the request arrived over HTTPS (also read from `X-Forwarded-Proto`, which can only make it stricter). SameSite=Strict is the protection against cross-site requests. A bearer token would also clash with the tunnel's password header. The dev UI and API must both use `localhost` (not one on `127.0.0.1`).
+214. **`SESSION_SECRET`:** at least 32 characters, not the example value. The server does not start without it. A random one was added to the local `.env` and never printed.
+215. **Public routes:** health, login, logout and demo-accounts. Every other route needs a session, including form and number reading. A test goes through the API's own route list.
+216. **Demo list:** `GET /api/auth/demo-accounts` returns only seeded accounts marked `is_demo`, with the PINs from `app/demo.py` (**demo PINs, mock data only**: आशा देवी 1111, सुनीता 2222). Other accounts are never listed.
+217. **Ownership:** another ASHA's baby or visit gets the same 404 body as a missing one. A visit must match both its own `asha_id` and its baby's. Rows with no owner are shown to nobody. There are no follow-up routes yet; follow-ups appear only inside an owned visit's output. There is no route that reads the audit log.
+218. **Audit:** `auditlog` gained `asha_id` and `household_id`. Adding columns changes no row, and the append-only triggers are unchanged (tested). Rows written earlier have neither.
+219. **Old databases:** columns are added at startup. `make seed` creates the demo ASHAs and gives unowned "Mock Mother 1-8" rows and their visits to them, odd to the first and even to the second, so each has a mix of due dates. Nothing else changes, so **no need to delete `asha.db` and the audit log is kept.** A fresh seed puts each ASHA's village on their babies; adopted rows keep their old village.
+220. **Lockout:** each try is counted before its PIN is checked, so many sent at once cannot pass the limit. A correct PIN clears the count. A locked account refuses the right PIN too.
+221. **422 replies** no longer include the values that were sent, so a PIN or recap is never echoed back.
+222. **Mock mode** still needs the backend, which now needs a session. With `VITE_USE_MOCK=1` the app logs in to the first demo account by itself on first load (a real session; the backend has no bypass). After logout it shows the login screen.
+223. **Session ends mid-work:** the app returns to login and keeps the draft in memory. The same ASHA returns to the same page. Another ASHA starts at Today and the draft is dropped. Logout drops it at once. A failed logout stays logged in and says so, because the page cannot remove an httpOnly cookie itself.
+224. **Edits use POST** (`/edit`, `/correct`): the app still has no update or delete methods. Only baby_name, family_note and village can be edited; each change is audited with old and new values.
+225. **Correction:** one per baby (birth date, delivery place or both), within 24 hours of registration. Refused once a visit is saved, because that record was made against these dates. A refused request does not use up the one correction. Seeded babies have no registration time and cannot be corrected.
+226. **Age limits:** 60 days is `MAX_AGE_DAYS` in `services/registration.py`, TODO(verify). It is in code and not `hbnc.yaml` because any rules change also invalidates the LLM reply cache. "No visits" starts after the last day in the rules (42). It is fixed at registration (`hbnc_closed`): a baby added at 42 days or younger keeps the schedule. A closed baby has no visit dates, is not on Today and cannot have a visit confirmed.
+227. **A baby added late** (for example at 10 days) shows the earlier visits as late, as the existing scheduling rule does.
+228. **Names:** only outer spaces are removed. For duplicate checking only, names are compared without case, extra spaces or closing punctuation. An empty baby name is stored empty and shown as "<mother> का बच्चा".
+229. **Boy or girl** need not be tapped; nothing is pre-selected, and untouched is saved as "not told".
+230. **Number guard:** 9 or more digits in a text field are refused (a date has 8). Long text is refused with a reason, never cut: the boxes have no `maxLength`.
+231. **Duplicate check and insert** run under a lock, so a double tap cannot create two. One server process is assumed.
+232. **Screens:** `/baby/:id` is both the confirmation page and what "open it" shows. The name list comes first and the PIN pad appears after a name is tapped; the fourth digit logs in. The top bar replaces the lone language button and wraps on narrow phones. "नया बच्चा जोड़ो" is fixed to the bottom of Today. The register page has no automatic keyboard, so the phone does not cover the first field.
+
