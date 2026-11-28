@@ -29,6 +29,7 @@ from app.services.snapping import (
     full_sentences,
     quote_passages,
     snap_text_field,
+    strip_list_marker,
 )
 from app.services.verifier import verify_extraction
 
@@ -99,7 +100,7 @@ def _ask_model(
 def _display_text(field: VerifiedField, kind: str, recap_text: str, rules: Rules) -> str:
     """The clause to show. For a number field the value stays the number."""
     if not can_snap(recap_text):
-        return field.quote
+        return strip_list_marker(field.quote)
     if kind == "text":
         return field.value  # already the clause
     return distinct_text(quote_passages(field.quote, recap_text, rules))

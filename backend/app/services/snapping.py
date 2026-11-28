@@ -6,6 +6,7 @@ facts ("... nahi hai aur haan, maa ka temperature 98.6 hai"), and each value goe
 form box. The quote is kept unchanged for the audit log.
 """
 
+import re
 import unicodedata
 from typing import NamedTuple
 
@@ -30,6 +31,16 @@ from app.services.verifier import (
 MIN_BOUNDARIES = 2
 MAX_UNPUNCTUATED_CHARS = 150
 MIN_CLAUSE_TOKENS = 2
+# A marker needs a space after it, so "-2" and "खाने-पीने" are left alone.
+_LIST_MARKER = re.compile(r"(?m)^[ \t]*(?:[-•*–][ \t]+)+")
+
+
+def strip_list_marker(text: str) -> str:
+    """Remove "- ", "• ", "* " or "– " from the start of each line, for text shown or copied.
+
+    Wispr Flow sometimes types a recap as a list. The recap and the quote are never changed.
+    """
+    return _LIST_MARKER.sub("", text).strip()
 
 
 class Passage(NamedTuple):
@@ -134,13 +145,15 @@ def _passage(
                 if sentence[words[high - 1].end :].lstrip().startswith("?"):
                     text += "?"  # a question mark changes the meaning
                 return Passage(
-                    text, recap.tokens[sentence_start + low : sentence_start + high],
+                    strip_list_marker(text), recap.tokens[sentence_start + low : sentence_start + high],
                     sentence_start + low, sentence_start + high,
                 )
     # The quote crosses sentences, or the clause cannot be used: whole sentence(s).
     sentence_end = len(recap.sentence_of) - recap.sentence_of[::-1].index(last)
     text = recap_text[recap.spans[first][0] : recap.spans[last][1]].strip()
-    return Passage(text, recap.tokens[sentence_start:sentence_end], sentence_start, sentence_end)
+    return Passage(
+        strip_list_marker(text), recap.tokens[sentence_start:sentence_end], sentence_start, sentence_end
+    )
 
 
 def quote_passages(quote: str, recap_text: str, rules: Rules) -> list[Passage]:
@@ -162,7 +175,7 @@ def full_sentences(quote: str, recap_text: str) -> str:
     for start in find_quote(quote_tokens, recap):
         first = recap.sentence_of[start]
         last = recap.sentence_of[start + len(quote_tokens) - 1]
-        text = recap_text[recap.spans[first][0] : recap.spans[last][1]].strip()
+        text = strip_list_marker(recap_text[recap.spans[first][0] : recap.spans[last][1]])
         found.setdefault(normalize(text), text)
     return " ".join(found.values())
 
@@ -191,7 +204,9 @@ def snap_text_field(
     if field.status != "verified_exact":
         return field
     if not can_snap(recap_text):
-        return field.model_copy(update={"warnings": [*field.warnings, "not_snapped"]})
+        return field.model_copy(
+            update={"value": strip_list_marker(field.value), "warnings": [*field.warnings, "not_snapped"]}
+        )
 
     passages = quote_passages(field.quote, recap_text, rules)
     warnings = [w for w in field.warnings if w not in (NEGATION_WARNING, *POLARITY_WARNINGS)]

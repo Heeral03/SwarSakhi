@@ -586,3 +586,9 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 172. **Unlabeled entries** carry `"labeled": false`. `python -m eval.labels` lists them and
     checks only their id, setting, visit day and text; they are never scored. Answers on an
     entry still marked false are pointed out in a note.
+
+## P3 C0: list markers
+
+173. A leading "- ", "• ", "* " or "– " (a space is required after it) is removed, on every line,
+    from `value`, `display_text` and `sentence_text`, including unsplittable recaps. The quote,
+    the recap, verification and sentence splitting are unchanged. "-2" and "खाने-पीने" stay.
