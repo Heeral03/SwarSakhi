@@ -447,3 +447,14 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     follow-up is derived: the referral line shows only what she said.
 135. **Open risk.** A yes/no line shows only "Hai" or "Nahi hai", as specified, so amount words
     are lost: "zyada bleeding nahi hai" (no heavy bleeding) is written as "Nahi hai".
+
+## P6 part C: Output page
+
+136. **Copy.** The clipboard API first, then a hidden read-only textarea with `execCommand`.
+    "Copy ho gaya" shows for 2 seconds only when a copy worked. A failure message stays, and
+    the block text can be selected by hand. "Sab copy karo" copies each title and its lines,
+    with a blank line between blocks.
+137. **Layout.** Blocks, then "Aage ka kaam", then "Sab copy karo" and Home. The page uses the
+    current UI language for `?lang`. "Copy blocks" on Saved is now the main button.
+138. **Text.** "Saari visit ho gayi" was replaced by "Is ke baad koi visit tay nahi hai": with
+    part D, no later visit does not mean every visit was done.

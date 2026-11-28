@@ -1,0 +1,74 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { api } from '../lib/api';
+import * as clipboard from '../lib/clipboard';
+import type { VisitOutput } from '../lib/types';
+import Output from './Output';
+
+const output: VisitOutput = {
+  visit_id: 1, household_id: 1, baby_name: 'Mock Baby', visit_day: 3,
+  blocks: [
+    { title: 'Baby', lines: ['Baby weight: 2.8 kg'], text: 'Baby weight: 2.8 kg' },
+    { title: 'Mother', lines: ["Mother's bleeding: Nahi hai"], text: "Mother's bleeding: Nahi hai" },
+  ],
+  follow_ups: [
+    { kind: 'next_visit', field_id: null, label: null, value: null, visit_day: 7, due_date: '2026-03-24', state: 'upcoming' },
+    { kind: 'not_taken', field_id: 'x', label: 'Baby danger signs', value: 'nahi liya', visit_day: null, due_date: null, state: null },
+    { kind: 'accepted_flag', field_id: 'y', label: 'Baby weight', value: '2.8 kg', visit_day: null, due_date: null, state: null },
+  ],
+};
+
+beforeEach(() => {
+  vi.spyOn(api, 'output').mockResolvedValue(output);
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+async function open() {
+  render(
+    <MemoryRouter initialEntries={['/visit/1/output']}>
+      <Routes>
+        <Route path="/visit/:visitId/output" element={<Output />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  await screen.findByRole('region', { name: 'Baby' });
+}
+
+test('shows the blocks and the follow-ups in plain words', async () => {
+  await open();
+  expect(screen.getByRole('heading', { name: 'Mock Baby' })).toBeTruthy();
+  expect(screen.getByText('24 Mar')).toBeTruthy();
+  expect(screen.getByText('Baby danger signs: nahi liya')).toBeTruthy();
+  expect(screen.getByText("Baby weight: flag ke saath 'Sahi hai' kiya (2.8 kg)")).toBeTruthy();
+});
+
+test('one block and all blocks can be copied, and the message goes after 2 seconds', async () => {
+  const copy = vi.spyOn(clipboard, 'copyText').mockResolvedValue(true);
+  await open();
+  vi.useFakeTimers();
+
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Copy: Mother' })));
+  expect(copy).toHaveBeenLastCalledWith("Mother's bleeding: Nahi hai");
+  expect(screen.getByText('Copy ho gaya')).toBeTruthy();
+  act(() => void vi.advanceTimersByTime(1999));
+  expect(screen.getByText('Copy ho gaya')).toBeTruthy();
+  act(() => void vi.advanceTimersByTime(1));
+  expect(screen.queryByText('Copy ho gaya')).toBeNull();
+
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Sab copy karo' })));
+  expect(copy).toHaveBeenLastCalledWith("Baby\nBaby weight: 2.8 kg\n\nMother\nMother's bleeding: Nahi hai");
+});
+
+test('a failed copy never says it worked', async () => {
+  vi.spyOn(clipboard, 'copyText').mockResolvedValue(false);
+  await open();
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Copy: Baby' })));
+  expect(screen.getByText(/Copy nahi hua/)).toBeTruthy();
+  expect(screen.queryByText('Copy ho gaya')).toBeNull();
+});

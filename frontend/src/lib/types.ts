@@ -132,6 +132,33 @@ export interface SavedVisit {
   fields: SavedField[];
 }
 
+export interface Block {
+  title: string;
+  lines: string[];
+  /** The lines joined, ready to copy. */
+  text: string;
+}
+
+export interface FollowUpItem {
+  kind: 'next_visit' | 'not_taken' | 'accepted_flag';
+  field_id: string | null;
+  label: string | null;
+  value: string | null;
+  visit_day: number | null;
+  due_date: string | null;
+  state: 'done' | 'due_today' | 'overdue' | 'upcoming' | null;
+}
+
+/** GET /api/visits/{id}/output */
+export interface VisitOutput {
+  visit_id: number;
+  household_id: number;
+  baby_name: string;
+  visit_day: number;
+  blocks: Block[];
+  follow_ups: FollowUpItem[];
+}
+
 /** POST /api/visits/extract */
 export interface ExtractionResult {
   visit_day: number;

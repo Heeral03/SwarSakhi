@@ -20,7 +20,7 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 ```
 backend/app/          main.py config.py db.py models.py schemas.py
 backend/app/routers/ households.py visits.py followups.py form.py numbers.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py confirm.py visits.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
 backend/data/         mock_recaps.json    (eval cases, mock only)
@@ -28,8 +28,8 @@ backend/scripts/      seed.py try_extract.py (manual test with the real LLM, inv
 backend/tests/        test_*.py
 backend/eval/         run_eval.py
 frontend/src/pages/     Home Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DemoNotice CopyBlock
-frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts format.ts useLoad.ts
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DemoNotice CopyBlock CopyButton FollowUpList
+frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md
 ```

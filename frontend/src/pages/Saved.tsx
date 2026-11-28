@@ -1,4 +1,4 @@
-import { Home as HomeIcon } from 'lucide-react';
+import { Copy, Home as HomeIcon } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
@@ -55,13 +55,16 @@ export default function Saved() {
               {data.next_visit_state && <StatusPill status={NEXT_PILL[data.next_visit_state]} />}
             </>
           ) : (
-            <p>{t('saved.allDone')}</p>
+            <p>{t('saved.noLaterVisit')}</p>
           )}
         </section>
       )}
       <div className="mt-4 space-y-3">
-        <Button variant="secondary" disabled>{t('saved.copyBlocksLater')}</Button>
-        <Button onClick={() => navigate('/')}>
+        <Button onClick={() => navigate(`/visit/${visitId}/output`)}>
+          <Copy aria-hidden="true" size={18} />
+          {t('saved.copyBlocks')}
+        </Button>
+        <Button variant="secondary" onClick={() => navigate('/')}>
           <HomeIcon aria-hidden="true" size={18} />
           {t('saved.home')}
         </Button>

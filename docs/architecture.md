@@ -30,10 +30,10 @@ flowchart TD
 | Config | `backend/app/config.py` | Reads `.env` |
 | Rules | `backend/app/rules/hbnc.yaml` | Visit days, required fields, copy block order |
 | Prompt | `backend/app/prompts/hbnc_extraction.md` | LLM instructions |
-| Services | `backend/app/services/` | extraction, llm_client, llm_cache, sentences, snapping, numbers, confirm, visits, verifier, gaps, scheduling, output_blocks, audit |
+| Services | `backend/app/services/` | extraction, llm_client, llm_cache, sentences, snapping, numbers, number_checks, confirm, visits, verifier, gaps, scheduling, output_blocks, audit |
 | API | `backend/app/routers/` | households, visits, followups, form, numbers |
 | Data | `backend/app/models.py` | SQLModel tables |
-| UI | `frontend/src/pages/` | Home, Recap, Review, Saved (built); Output, Week (placeholders) |
+| UI | `frontend/src/pages/` | Home, Recap, Review, Saved, Output (built); Week (placeholder) |
 
 ## Open items
 

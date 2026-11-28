@@ -6,7 +6,6 @@ const en = {
   loading: 'Ruko...',
   retry: 'Phir try karo',
   copy: 'Copy',
-  copied: 'Copied',
 
   'pill.ok': 'Theek hai',
   'pill.check': 'Check karo',
@@ -50,8 +49,8 @@ const en = {
   'review.alreadySaved': 'Ye visit pehle se save hai.',
   'saved.title': 'Save ho gaya',
   'saved.nextVisit': 'Agli visit',
-  'saved.allDone': 'Saari visit ho gayi.',
-  'saved.copyBlocksLater': 'Copy blocks (agle step me)',
+  'saved.noLaterVisit': 'Is ke baad koi visit tay nahi hai.',
+  'saved.copyBlocks': 'Copy blocks',
   'saved.home': 'Home',
   'saved.loadError': 'Save ho gaya hai, par details nahi mil payi.',
   'review.formError': 'Form nahi mil paya.',
@@ -98,7 +97,13 @@ const en = {
   'cleared.quote_not_found': 'App ke shabd recap me nahi mile, isliye khali rakha.',
 
   'output.title': 'Copy',
-  'output.placeholder': 'Ye screen agle step me.',
+  'output.copied': 'Copy ho gaya',
+  'output.copyFailed': 'Copy nahi hua. Text ko daba kar copy karo.',
+  'output.copyAll': 'Sab copy karo',
+  'output.todo': 'Aage ka kaam',
+  'output.notTaken': '{label}: nahi liya',
+  'output.accepted': "{label}: flag ke saath 'Sahi hai' kiya ({value})",
+  'output.loadError': 'Copy blocks nahi mil paye.',
   'week.title': 'Is hafte',
   'week.placeholder': 'Ye screen agle step me.',
 };
@@ -112,6 +117,10 @@ export const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, 
 
 // Language is fixed to English for now. Hindi switching is a later task.
 let currentLang: Lang = 'en';
+
+export function getLang(): Lang {
+  return currentLang;
+}
 
 export function setLang(lang: Lang): void {
   currentLang = lang;
