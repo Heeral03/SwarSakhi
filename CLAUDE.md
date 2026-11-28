@@ -23,10 +23,10 @@ backend/app/routers/ households.py visits.py followups.py form.py numbers.py
 backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
-backend/data/         mock_recaps.json    (eval cases, mock only)
+backend/data/         eval_recaps.json    (hand-written eval labels, invented text only)
 backend/scripts/      seed.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
-backend/eval/         run_eval.py
+backend/eval/         labels.py metrics.py new_recap.py convert_labels.py run_eval.py (stub)
 frontend/src/pages/     Home Recap Review Saved Output Week
 frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts

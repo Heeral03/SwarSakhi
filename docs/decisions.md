@@ -556,3 +556,29 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     It leaves sentences and polarities empty and lists them.
 164. **`new_recap`** appends to the label file and never changes existing entries. The setting
     is guessed from the script.
+
+## P3 part B: metrics (`eval/metrics.py`, plain code)
+
+165. **Invented values** (metric 1): a filled text value that is not a run of the recap's words;
+    a filled number not among the recap's numbers; a yes/no answer with no quote. A value the
+    app joined from several places (`quote_in_multiple_sentences`) passes only if it splits into
+    runs that are each in the recap and each hold the quote. Warnings do not excuse invention.
+166. **Correct** (metric 2): the shown words (number fields: the display text) overlap the
+    labeled sentence, the number matches (or both have none), and the yes/no answer matches.
+167. **Metric 4** is two lists. `silent_wrong`: a filled field that is wrong, cuts meaning, or
+    was never said, with no warning, gap or cleared state. `silent_missed`: said, left empty
+    and not flagged (an optional field). Report both, so neither hides in the other.
+168. **Meaning cut:** a text value leaves out a "no" word (rules) or an amount word
+    (`AMOUNT_WORDS`, TODO(verify)) of the labeled sentence, and no other filled field shows it.
+    It does not change "correct" (metric 2) but counts as wrong for metric 4.
+169. **False flags** (metric 5): one per field. A warning or gap on a field that is correct with
+    no meaning cut, or a "missing" gap on a field that was said. The brief's "counted again in
+    metric 4" for correct-but-warned fields was read as metric 5, since metric 4 is only about
+    answers with no warning.
+170. **Known weak spots (confirmed on hand-made cases). `silent_wrong` can be too low:**
+    - two facts in one labeled sentence: the wrong half still overlaps, so it counts correct,
+      and is not listed unless it drops a "no" or amount word;
+    - a cut that changes meaning with no listed word ("..., kal raat ko" left out).
+    Read the correct fields by hand before quoting the number.
+171. **Call numbers** (metric 6): the summary leaves cache hits out of the averages. Collecting
+    tokens, seconds and 429 waits from the client is part of the runner (part C, not built).

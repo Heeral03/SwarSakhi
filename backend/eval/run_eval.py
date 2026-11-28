@@ -1,6 +1,6 @@
-"""Eval runner: scores extraction and gap rules against data/mock_recaps.json. Stub.
+"""Eval runner. Stub: it is built once labeled recaps exist (P3 part C).
 
-Case format is in docs/eval_format.md. Build phase implements this.
+Labels: data/eval_recaps.json (docs/eval_format.md). Scoring: eval/metrics.py.
 """
 
 import sys
