@@ -19,19 +19,19 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 
 ```
 backend/app/          main.py config.py db.py models.py schemas.py demo.py
-backend/app/routers/ households.py visits.py followups.py form.py numbers.py auth.py deps.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py auth.py registration.py
+backend/app/routers/ households.py visits.py followups.py form.py numbers.py auth.py deps.py reports.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py auth.py registration.py records.py monthly_summary.py daily_cap.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
 backend/data/         eval_recaps.json    (hand-written eval labels, invented text only)
-backend/scripts/      seed.py try_extract.py (manual test with the real LLM, invented text only)
+backend/scripts/      seed.py seed_demo.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py rescore.py new_recap.py convert_labels.py
-frontend/src/pages/     Login Home Register Baby Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar Choices
+frontend/src/pages/     Login Home Register Records Baby Report Recap Review Saved Output Week
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar TabBar BabyProfile Choices
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx auth.tsx register.ts review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
-docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md
+docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md roadmap.md
 ```
 
 ## Commands

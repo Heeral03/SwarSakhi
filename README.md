@@ -6,13 +6,16 @@ Wispr Flow, and the app turns it into a checked form and copy-paste blocks.
 What works now (hackathon prototype, mock data only):
 
 - Demo login with a 4-digit PIN. Each ASHA sees only their own babies.
-- Add a new baby on one page; the app works out the visit dates.
+- Add a new baby (or twins) on one page; the app works out the visit dates.
+- Three tabs: Today (visits due), Records (every baby and the saved visits) and Report (five
+  monthly counts to copy; not an official report).
 - Pick a baby, then dictate or type the visit recap. The screens are in Hindi, with an English switch.
 - The AI picks quotes from the recap; code checks them and flags doubts and missing required fields.
 - The ASHA reviews, fixes, can add danger signs, and confirms. Saving keeps an append-only audit log.
 - Copy-paste blocks and the next visit date. No connection to any government system.
 
-Not built yet: the week page. See also `docs/product.md` and the known limits below.
+Not built yet: the week page. See also `docs/product.md`, the known limits below and the
+[roadmap](docs/roadmap.md) (ideas only).
 
 ## Requirements
 
@@ -75,7 +78,8 @@ cd backend
 echo "naal sookhi hai, doodh pee raha hai" | .venv/bin/python -m scripts.try_extract --visit-day 3
 ```
 
-Use invented text only. It is sent to the LLM provider. Replies are cached in `backend/.cache/llm/`
+The app allows `EXTRACT_DAILY_CAP` real LLM calls a day (default 40; cached replies are free). This
+script is not limited by it. Use invented text only. It is sent to the LLM provider. Replies are cached in `backend/.cache/llm/`
 (git-ignored); set `LLM_CACHE=0` to turn that off.
 
 ## Test

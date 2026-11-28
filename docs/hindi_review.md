@@ -238,3 +238,58 @@ Please also check these in particular (all TODO(verify)):
 - "42 दिन से ज्यादा: HBNC विज़िट अब नहीं बनती": does it read as "the app makes no visits", not as an instruction to stop visiting?
 - "मीरा का बच्चा" is used for girls and boys alike.
 - "आशा वॉइस" as the app's name.
+
+## 7. Twins, daily limit, tabs, records and report (P7). Every line is TODO(verify).
+
+| Key | English | Hindi | Check |
+|---|---|---|---|
+| report.thisMonth | This month | इस महीने | TODO(verify) |
+| report.lastMonth | Last month | पिछला महीना | TODO(verify) |
+| report.visitsDone | Visits done | हो चुकी विज़िट | TODO(verify) |
+| report.overdue | Visits late now (as of {date}) | अभी देर वाली विज़िट ({date} तक) | TODO(verify) |
+| report.babies | Babies visited | जिन बच्चों की विज़िट हुई | TODO(verify) |
+| report.danger | Visits with a danger sign recorded as Yes | विज़िट जिनमें खतरे का निशान ‘है’ लिखा | TODO(verify) |
+| report.notTaken | Visits with a needed item “Not taken” | विज़िट जिनमें कोई ज़रूरी बात ‘नहीं लिया’ | TODO(verify) |
+| report.copyTitle | Monthly count: {month} | महीने का हिसाब: {month} | TODO(verify) |
+| report.notOfficial | This is not a government report | यह सरकारी रिपोर्ट नहीं है | TODO(verify) |
+| report.loadError | Could not get the counts. | हिसाब नहीं मिला। | TODO(verify) |
+| pill.pending | Visits left | विज़िट बाकी | TODO(verify) |
+| pill.allDone | All done | सब पूरी | TODO(verify) |
+| pill.over42 | Past 42 days | 42 दिन पूरे | TODO(verify) |
+| records.search | Search by name | नाम से खोजो | TODO(verify) |
+| records.none | No baby has been added yet. | अभी कोई बच्चा नहीं जुड़ा। | TODO(verify) |
+| records.noMatch | No baby with this name. | इस नाम का कोई बच्चा नहीं मिला। | TODO(verify) |
+| records.next | Next visit: day {day} · {date} | अगली विज़िट: दिन {day} · {date} | TODO(verify) |
+| records.loadError | Could not get the records. | रिकॉर्ड नहीं मिले। | TODO(verify) |
+| profile.speak | Speak today’s visit | आज की विज़िट बोलो | TODO(verify) |
+| profile.notYet | The day of the next visit has not come yet. | अगली विज़िट का दिन अभी नहीं आया। | TODO(verify) |
+| profile.visits | Saved visits | सेव हुई विज़िट | TODO(verify) |
+| profile.visitRow | Day {day}, {date} | दिन {day}, {date} | TODO(verify) |
+| profile.view | See / copy | देखो / कॉपी करो | TODO(verify) |
+| profile.noVisits | No visit is saved for this baby yet. | इस बच्चे की अभी कोई विज़िट सेव नहीं हुई। | TODO(verify) |
+| profile.visitsError | Could not get the saved visits. | पुरानी विज़िट नहीं मिलीं। | TODO(verify) |
+| tabs.label | Main pages | मुख्य पन्ने | TODO(verify) |
+| tabs.today | Today | आज | TODO(verify) |
+| tabs.records | Records | रिकॉर्ड | TODO(verify) |
+| tabs.report | Report | रिपोर्ट | TODO(verify) |
+| records.title | All babies | सब बच्चे | TODO(verify) |
+| report.title | Monthly count | महीने का हिसाब | TODO(verify) |
+| baby.twin | {name} (twin {order}) | {name} (जुड़वाँ {order}) | TODO(verify) |
+| register.twin | Twin | जुड़वाँ बच्चा | TODO(verify) |
+| register.whichTwin | Which twin is this? | यह कौन सा जुड़वाँ है? | TODO(verify) |
+| twin.first | First | पहला | TODO(verify) |
+| twin.second | Second | दूसरा | TODO(verify) |
+| register.needTwinOrder | Pick first or second. | पहला या दूसरा चुनो। | TODO(verify) |
+| register.twinTaken | The other twin has this number. Pick the other one. | यह नंबर दूसरे जुड़वाँ का है। दूसरा नंबर चुनो। | TODO(verify) |
+| register.twinSameName | Give the twins different names. | जुड़वाँ बच्चों के नाम अलग रखो। | TODO(verify) |
+| register.twinHint | If these are twins, tick “Twin” above. | जुड़वाँ हैं तो ऊपर ‘जुड़वाँ बच्चा’ पर निशान लगाओ। | TODO(verify) |
+| recap.dailyCap | Today’s demo limit is used up. Try the sample recap. | आज का डेमो लिमिट पूरा हो गया। नमूना रिकैप आज़माओ। | TODO(verify) |
+| recap.openSample | Open the sample recap | नमूना रिकैप खोलो | TODO(verify) |
+
+Demo data shown on screen (`scripts/seed_demo.py`), TODO(verify): the mother names "नमूना माँ 1" and
+"नमूना माँ 2", the note "डेमो के लिए नकली डेटा", and the invented recap sentences.
+
+Please also check these in particular (all TODO(verify)):
+- "आज का डेमो लिमिट पूरा हो गया": the wording came with the task; should it be "की" before "डेमो लिमिट"?
+- "विज़िट जिनमें खतरे का निशान ‘है’ लिखा": it must read as a plain count, with no suggestion of risk.
+- "सब पूरी", "42 दिन पूरे", "विज़िट बाकी": are these clear as a baby's status?
