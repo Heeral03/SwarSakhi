@@ -83,3 +83,16 @@ test('an accepted empty field reads as a plain sentence', async () => {
   expect(screen.getByText(t('output.acceptedEmpty', { label: 'Eyes' }))).toBeTruthy();
   expect(screen.queryByText(/\(-\)/)).toBeNull();
 });
+
+test('a sign she added is shown and copied with its mark', async () => {
+  const text = 'Baby danger signs: Hai (doodh nahi pee raha); saans tez (ASHA ne joda)';
+  vi.mocked(api.output).mockResolvedValue({
+    ...output, blocks: [{ title: 'Baby', lines: [text], text }],
+  });
+  const copy = vi.spyOn(clipboard, 'copyText').mockResolvedValue(true);
+  await open();
+
+  expect(screen.getByText(text)).toBeTruthy();
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: `${t('copy')}: Baby` })));
+  expect(copy).toHaveBeenLastCalledWith(text);
+});

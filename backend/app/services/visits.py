@@ -21,7 +21,7 @@ from app.schemas import (
 )
 from app.services import audit
 from app.services.confirm import accepted_while_flagged, added_signs, ai_answer, clean_sign, fix_warnings
-from app.services.extraction import build_system_prompt
+from app.services.extraction import DANGER_SIGN_FIELD, build_system_prompt
 from app.services.llm_cache import rules_hash
 from app.services.output_blocks import Lang, build_blocks, build_follow_ups
 from app.services.rules import Rules, field_specs
@@ -139,6 +139,12 @@ def save_visit(
     session.flush()  # gives visit.id, and fails here if this visit is already saved
 
     specs = {spec.id: spec for spec in field_specs(rules)}
+    # From the server's rebuilt result, not from what the browser says the AI answered.
+    sign_words = {
+        checked.id: checked.value
+        for checked in rebuilt.fields
+        if checked.id == DANGER_SIGN_FIELD and checked.polarity == "present"
+    }
     for field in request.fields:
         session.add(
             VisitField(
@@ -147,6 +153,7 @@ def save_visit(
                 polarity=field.polarity, source=field.source,
                 accepted_flag=accepted_while_flagged(field, rebuilt, specs[field.id]),
                 added_signs=json.dumps(signs, ensure_ascii=False) if (signs := added_signs(field)) else None,
+                ai_sign_words=sign_words.get(field.id),
             )
         )
 

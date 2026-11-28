@@ -3,6 +3,7 @@
 Every line is a label from the rules and what was saved. Nothing is added, advised or judged.
 """
 
+import json
 from collections.abc import Mapping
 from typing import Literal
 
@@ -19,16 +20,29 @@ def _label(spec: FieldSpec, lang: Lang) -> str:
     return spec.label_hi if lang == "hi" else spec.label
 
 
+def _tidy(words: str | None) -> str:
+    """One line, without closing punctuation."""
+    return " ".join((words or "").split()).rstrip(" .।!,")
+
+
 def _yes_no_line(row: VisitField, rules: Rules, words: dict) -> str:
     """The yes/no word, with her own words in brackets so amounts like "zyada" are not lost.
 
     If her words say the opposite of the answer (or there are none), the answer is one she
     chose herself, and the line says so instead of printing words that contradict it.
+
+    A danger sign is often said with a "no" word ("doodh nahi pee raha"). So when the AI also
+    answered "present" from these words, they are kept. After the line come the signs the
+    ASHA added herself, each marked.
     """
-    said = " ".join((row.value or "").split()).rstrip(" .।!,")
+    said = _tidy(row.value)
+    found_by_ai = row.polarity == "present" and row.value == row.ai_sign_words
     negated = bool(negation_words(rules).intersection(normalize(said).split()))
-    agrees = bool(said) and negated == (row.polarity == "absent")
-    return f"{words[row.polarity]} ({said if agrees else words['chosen']})"
+    agrees = bool(said) and (found_by_ai or negated == (row.polarity == "absent"))
+    line = f"{words[row.polarity]} ({said if agrees else words['chosen']})"
+    for sign in json.loads(row.added_signs or "[]"):
+        line += f"; {_tidy(sign)} ({words['added']})"
+    return line
 
 
 def line_value(row: VisitField | None, spec: FieldSpec, rules: Rules, lang: Lang) -> str:

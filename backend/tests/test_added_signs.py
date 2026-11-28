@@ -1,5 +1,6 @@
 """P3F part B: danger signs added by the ASHA are rechecked, saved and audited."""
 
+import copy
 import json
 
 import pytest
@@ -9,7 +10,12 @@ from sqlmodel.pool import StaticPool
 
 from app.db import create_db_and_tables
 from app.models import AuditLog, Visit, VisitField
-from tests.test_confirm import ai, body, change, client, engine, home, post, problems, session  # noqa: F401
+from app.services.extraction import extract
+from app.services.output_blocks import line_value
+from app.services.rules import field_specs, load_rules
+from tests.test_confirm import (  # noqa: F401
+    QUOTES, RECAP, ai, body, change, client, engine, field_body, home, post, problems, session,
+)
 
 DANGER = "baby_danger_signs"
 ONE, TWO = "Saans tez chal rahi hai", "sust sa hai"
@@ -190,4 +196,80 @@ def test_an_old_database_gains_the_new_columns() -> None:
     create_db_and_tables(db)
     with Session(db) as session:
         row = session.exec(select(VisitField)).one()
-    assert (row.value, row.added_signs) == ("v", None)
+    assert (row.value, row.added_signs, row.ai_sign_words) == ("v", None, None)
+
+
+# --- part C: the copy block ---
+
+AI_NOT_FEEDING = "Baccha doodh nahi pee raha hai."
+MARK = {"en": "ASHA ne joda", "hi": "आशा ने जोड़ा"}
+
+
+def danger_line(client, lang="en") -> str:
+    blocks = client.get("/api/visits/1/output", params={"lang": lang}).json()["blocks"]
+    label = next(s for s in field_specs(load_rules()) if s.id == DANGER)
+    label = label.label_hi if lang == "hi" else label.label
+    (line,) = [x for b in blocks for x in b["lines"] if x.startswith(f"{label}: ")]
+    return line.removeprefix(f"{label}: ")
+
+
+def confirm_with_ai(client, fake_client, home, body, said, quote, polarity, **values):
+    """Confirm a visit whose AI result holds this danger-sign answer."""
+    recap = f"{RECAP} {said}"
+    result = extract(recap, 3, fake_client(QUOTES | {DANGER: (quote, polarity)}), load_rules())
+    found = next(f for f in result.fields if f.id == DANGER)
+    request = copy.deepcopy(body) | {"recap_text": recap, "skipped": []}
+    answer = field_body(found, "text") | {"source": "typed_edit", "polarity": "present"} | values
+    request["fields"] = [answer if f["id"] == DANGER else f for f in request["fields"]]
+    response = post(client, request)
+    assert response.status_code == 200, response.text
+    return found
+
+
+@pytest.mark.parametrize("lang", ["en", "hi"])
+def test_the_line_lists_the_ai_quote_then_each_added_sign_in_order(client, fake_client, home, body, lang) -> None:
+    found = confirm_with_ai(client, fake_client, home, body, AI_NOT_FEEDING, AI_NOT_FEEDING.rstrip("."),
+                            "present", added_signs=[ONE, f"{TWO}."])
+    assert "polarity_present_with_negation" in found.warnings  # the r07 case
+    words = load_rules()["output_words"][lang]
+    assert danger_line(client, lang) == (
+        f"{words['present']} (Baccha doodh nahi pee raha hai); "
+        f"{ONE} ({MARK[lang]}); {TWO} ({MARK[lang]})"
+    )
+
+
+def test_an_ai_sign_with_a_no_word_is_listed_with_no_added_sign_too(client, fake_client, home, body) -> None:
+    confirm_with_ai(client, fake_client, home, body, AI_NOT_FEEDING, AI_NOT_FEEDING.rstrip("."), "present")
+    assert danger_line(client) == "Hai (Baccha doodh nahi pee raha hai)"
+
+
+def test_a_no_danger_sentence_is_not_listed_once_she_answers_yes(client, fake_client, home, body) -> None:
+    said = "Koi khatre ka nishan nahi hai."
+    confirm_with_ai(client, fake_client, home, body, said, said.rstrip("."), "absent", added_signs=[ONE])
+    assert danger_line(client) == f"Hai (aapne chuna); {ONE} (ASHA ne joda)"
+
+
+def test_with_nothing_from_the_ai_only_her_signs_are_listed(client, body) -> None:
+    assert post(client, with_signs(body, [ONE, TWO])).status_code == 200
+    assert danger_line(client) == f"Hai (aapne chuna); {ONE} (ASHA ne joda); {TWO} (ASHA ne joda)"
+    line_count = sum(len(b["lines"]) for b in client.get("/api/visits/1/output").json()["blocks"])
+    assert line_count == len(load_rules()["fields"])  # still one line per field
+
+
+def test_the_copy_text_holds_the_marked_line(client, body) -> None:
+    assert post(client, with_signs(body, [ONE])).status_code == 200
+    blocks = client.get("/api/visits/1/output").json()["blocks"]
+    assert any(f"{ONE} (ASHA ne joda)" in b["text"] for b in blocks)
+
+
+def test_ai_words_are_kept_only_for_an_ai_yes_on_the_danger_field(client, session, fake_client, home, body) -> None:
+    confirm_with_ai(client, fake_client, home, body, AI_NOT_FEEDING, AI_NOT_FEEDING.rstrip("."), "present")
+    rows = list(session.exec(select(VisitField)))
+    assert {r.field_key: r.ai_sign_words for r in rows if r.ai_sign_words} == {DANGER: AI_NOT_FEEDING}
+
+
+def test_other_yes_no_lines_keep_the_old_rule(client, fake_client, home, body) -> None:
+    # Words with "no" under a "yes" answer are still replaced on every other field.
+    row = VisitField(visit_id=1, field_key="mother_bleeding", value="bleeding nahi ruk rahi", polarity="present")
+    spec = next(s for s in field_specs(load_rules()) if s.id == "mother_bleeding")
+    assert line_value(row, spec, load_rules(), "en") == "Hai (aapne chuna)"

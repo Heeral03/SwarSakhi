@@ -154,6 +154,7 @@ and does it mean the same as the English? Words in {braces} are filled in by the
 | unknown | Pata nahi | पता नहीं |
 | not_taken | nahi liya | नहीं लिया |
 | chosen | aapne chuna | आपने चुना |
+| added | ASHA ne joda | आशा ने जोड़ा |
 
 ## 4. Demo sample recap (`frontend/src/lib/mock.ts`)
 

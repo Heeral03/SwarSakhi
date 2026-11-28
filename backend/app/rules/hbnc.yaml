@@ -184,5 +184,6 @@ copy_blocks:
 output_words:
   # TODO(verify) whether the government form accepts the extra words in brackets on yes/no lines.
   # "chosen" replaces her words when she picked an answer they do not match.
-  en: {present: "Hai", absent: "Nahi hai", unknown: "Pata nahi", not_taken: "nahi liya", chosen: "aapne chuna"}
-  hi: {present: "है", absent: "नहीं है", unknown: "पता नहीं", not_taken: "नहीं लिया", chosen: "आपने चुना"}
+# "added" marks each danger sign the ASHA typed or dictated herself on the Review screen.
+  en: {present: "Hai", absent: "Nahi hai", unknown: "Pata nahi", not_taken: "nahi liya", chosen: "aapne chuna", added: "ASHA ne joda"}
+  hi: {present: "है", absent: "नहीं है", unknown: "पता नहीं", not_taken: "नहीं लिया", chosen: "आपने चुना", added: "आशा ने जोड़ा"}

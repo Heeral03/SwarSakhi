@@ -50,6 +50,8 @@ class VisitField(SQLModel, table=True):
     accepted_flag: Optional[bool] = None
     # Added in P3F, danger-sign field only: a JSON list of signs in the ASHA's own words.
     added_signs: Optional[str] = None
+    # Danger-sign field only: the recap words shown when the AI's own answer was "present".
+    ai_sign_words: Optional[str] = None
 
 
 class FollowUp(SQLModel, table=True):
