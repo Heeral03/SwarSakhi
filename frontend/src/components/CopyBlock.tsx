@@ -22,7 +22,7 @@ export default function CopyBlock({ label, text }: CopyBlockProps) {
       <pre className="mt-2 whitespace-pre-wrap font-sans text-ink">{text}</pre>
       <div className="mt-3">
         <Button variant="secondary" onClick={handleCopy}>
-          {copied ? 'Copied' : t('copy')}
+          {copied ? t('copied') : t('copy')}
         </Button>
       </div>
     </section>

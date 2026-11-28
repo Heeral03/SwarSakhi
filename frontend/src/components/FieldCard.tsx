@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import StatusPill, { type FieldStatus } from './StatusPill';
+import StatusPill, { type PillStatus } from './StatusPill';
 
 interface FieldCardProps {
   label: string;
   value?: string | null;
-  status: FieldStatus;
+  status: PillStatus;
   children?: ReactNode;
 }
 

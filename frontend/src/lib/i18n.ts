@@ -1,35 +1,56 @@
 export type Lang = 'en' | 'hi';
 
-export const dictionaries = {
-  en: {
-    today_visits: "Today's visits",
-    speak_recap: 'Speak your recap',
-    review: 'Review',
-    copy: 'Copy',
-    save: 'Save',
-    next_visit: 'Next visit',
-    missing_info: 'Missing information',
-  },
-  hi: {
-    today_visits: 'आज की विज़िट',
-    speak_recap: 'बोलकर लिखें',
-    review: 'जाँचें',
-    copy: 'कॉपी करें',
-    save: 'सहेजें',
-    next_visit: 'अगली विज़िट',
-    missing_info: 'छूटी हुई जानकारी',
-  },
-} as const;
+// `en` holds short, simple words (Hinglish where an ASHA would say it that way).
+const en = {
+  'app.name': 'ASHA Voice',
+  loading: 'Ruko...',
+  retry: 'Phir try karo',
+  copy: 'Copy',
+  copied: 'Copied',
 
-export type TranslationKey = keyof (typeof dictionaries)['en'];
+  'pill.ok': 'Theek hai',
+  'pill.check': 'Check karo',
+  'pill.notFound': 'Nahi mila',
+  'pill.required': 'Zaroori hai, nahi bola',
+  'pill.edited': 'Aapne badla',
+  'pill.due': 'Due today',
+  'pill.overdue': 'Overdue',
+  'pill.later': 'Later',
 
-// Language is fixed to English for now. Hindi switching is a build-phase task.
+  'home.visitDay': 'Visit day {day}',
+  'home.mother': 'Maa: {name}',
+  'home.dueDate': 'Tareekh: {date}',
+  'home.start': 'Visit shuru karo',
+  'home.error': 'List nahi mil payi.',
+  'home.empty': 'Abhi koi visit nahi hai.',
+
+  'output.title': 'Copy',
+  'output.placeholder': 'Ye screen agle step me.',
+  'week.title': 'Is hafte',
+  'week.placeholder': 'Ye screen agle step me.',
+};
+
+export type TranslationKey = keyof typeof en;
+
+// TODO(verify): Hindi text. These keys show the English text until a Hindi speaker writes them.
+const hi: Record<TranslationKey, string> = { ...en };
+
+export const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, hi };
+
+// Language is fixed to English for now. Hindi switching is a later task.
 let currentLang: Lang = 'en';
 
 export function setLang(lang: Lang): void {
   currentLang = lang;
 }
 
-export function t(key: TranslationKey, lang: Lang = currentLang): string {
-  return dictionaries[lang][key];
+/** Look up a string. `{name}` placeholders are filled from `params`. */
+export function t(
+  key: TranslationKey,
+  params: Record<string, string | number> = {},
+  lang: Lang = currentLang,
+): string {
+  return dictionaries[lang][key].replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match,
+  );
 }

@@ -141,6 +141,23 @@ class VisitStatus(BaseModel):
     state: VisitState
 
 
+DueState = Literal["overdue", "due", "later"]
+
+
+class HouseholdSummary(BaseModel):
+    """One row of GET /api/households."""
+
+    id: int
+    mother_name: str
+    baby_name: str
+    village: str
+    delivery_type: str
+    age_days: int
+    next_visit_day: int
+    next_visit_due: date
+    due_state: DueState
+
+
 class HealthResponse(BaseModel):
     status: str
 

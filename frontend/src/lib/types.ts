@@ -1,34 +1,65 @@
-// Mirrors backend/app/schemas.py and backend/app/models.py. Keep in sync by hand for now.
+// Mirrors backend/app/schemas.py. Keep in sync by hand.
 
 export type DeliveryType = 'institutional' | 'home';
-export type VisitStatus = 'draft' | 'saved';
-export type FieldStatus = 'confirmed' | 'flagged' | 'missing' | 'edited';
+export type DueState = 'overdue' | 'due' | 'later';
 
-export interface ExtractedField {
-  value: string | null;
-  quote: string | null;
-}
-
-export interface VerifiedField extends ExtractedField {
-  verified: boolean;
-}
-
-export interface Gap {
-  field_key: string;
-  reason: string;
-}
-
-export interface Block {
-  label: string;
-  field_keys: string[];
-  lines: string[];
-}
-
-export interface Household {
+/** One row of GET /api/households. */
+export interface HouseholdSummary {
   id: number;
   mother_name: string;
   baby_name: string;
   village: string;
   delivery_type: DeliveryType;
-  birth_date: string; // ISO date, YYYY-MM-DD
+  age_days: number;
+  next_visit_day: number;
+  next_visit_due: string; // YYYY-MM-DD
+  due_state: DueState;
+}
+
+export type VerifyStatus = 'empty' | 'verified_exact' | 'cleared';
+export type ClearReason = 'no_quote' | 'quote_too_short' | 'quote_not_found';
+export type Polarity = 'present' | 'absent';
+
+/** Warning codes the backend can send (verifier.py, snapping.py, extraction.py). */
+export const WARNING_CODES = [
+  'number_not_in_quote',
+  'multiple_numbers',
+  'number_not_found',
+  'negation_next_to_quote',
+  'negation_in_next_sentence',
+  'negation_in_other_clause',
+  'polarity_missing',
+  'polarity_absent_without_negation',
+  'polarity_present_with_negation',
+  'quote_in_multiple_sentences',
+  'not_snapped',
+] as const;
+export type WarningCode = (typeof WARNING_CODES)[number];
+
+export interface ExtractedField {
+  id: string;
+  value: string | null;
+  quote: string | null;
+  /** The recap sentence to show. The quote when the recap could not be split. */
+  display_text: string | null;
+  polarity: Polarity | null;
+  status: VerifyStatus;
+  reason: ClearReason | null;
+  /** Usually WarningCode. A string, so an unknown new code is still shown as a flag. */
+  warnings: string[];
+}
+
+export type GapKind = 'missing' | 'needs_check';
+
+export interface Gap {
+  field_key: string;
+  kind: GapKind;
+  message_key: string;
+}
+
+/** POST /api/visits/extract */
+export interface ExtractionResult {
+  visit_day: number;
+  fields: ExtractedField[];
+  gaps: Gap[];
 }

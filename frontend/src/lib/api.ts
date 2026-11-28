@@ -1,3 +1,5 @@
+import type { HouseholdSummary } from './types';
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
 /** Thin fetch wrapper. Throws on non-2xx responses. */
@@ -13,5 +15,5 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 }
 
 export const api = {
-  health: () => apiFetch<{ status: string }>('/api/health'),
+  households: () => apiFetch<HouseholdSummary[]>('/api/households'),
 };

@@ -1,27 +1,28 @@
-export type FieldStatus = 'confirmed' | 'flagged' | 'missing';
+import { t, type TranslationKey } from '../lib/i18n';
 
-const styles: Record<FieldStatus, string> = {
-  // Blue is used for "confirmed". Orange is reserved for things that need attention.
-  confirmed: 'bg-surface text-primary border-primary',
-  flagged: 'bg-attention-bg text-attention-text border-attention',
-  missing: 'bg-attention-bg text-attention-text border-attention',
+export type PillStatus = 'ok' | 'check' | 'notFound' | 'required' | 'edited' | 'due' | 'overdue' | 'later';
+
+// Orange only for things that need attention. Blue for fine or done. Grey for neutral.
+const attention = 'bg-attention-bg text-attention-text border-attention';
+const fine = 'bg-bg text-primary border-primary';
+
+const styles: Record<PillStatus, string> = {
+  ok: fine,
+  edited: fine,
+  due: fine,
+  check: attention,
+  notFound: attention,
+  required: attention,
+  overdue: attention,
+  later: 'bg-bg text-muted border-border',
 };
-
-const labels: Record<FieldStatus, string> = {
-  confirmed: 'Confirmed',
-  flagged: 'Flagged',
-  missing: 'Missing',
-};
-
-interface StatusPillProps {
-  status: FieldStatus;
-}
 
 /** Text-labelled status badge. Colour is never the only signal. */
-export default function StatusPill({ status }: StatusPillProps) {
+export default function StatusPill({ status }: { status: PillStatus }) {
+  const label: TranslationKey = `pill.${status}`;
   return (
-    <span className={`inline-block rounded-full border px-3 py-1 text-sm font-medium ${styles[status]}`}>
-      {labels[status]}
+    <span className={`inline-block rounded-full border px-3 py-1 text-[16px] font-medium ${styles[status]}`}>
+      {t(label)}
     </span>
   );
 }

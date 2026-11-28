@@ -8,7 +8,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  'flex min-h-tap w-full items-center justify-center rounded-card px-4 py-3 text-base font-semibold transition-colors duration-150 disabled:opacity-50';
+  'flex min-h-tap w-full items-center justify-center gap-2 rounded-card px-4 py-3 text-base font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:border disabled:border-border disabled:bg-surface disabled:text-muted';
 
 const variants: Record<Variant, string> = {
   primary: 'bg-primary text-white hover:bg-primary-hover',

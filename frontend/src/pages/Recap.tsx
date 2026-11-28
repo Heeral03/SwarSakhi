@@ -6,7 +6,7 @@ export default function Recap() {
   const { householdId } = useParams();
   return (
     <main>
-      <PageHeader title={t('speak_recap')} />
+      <PageHeader title={t('app.name')} />
       <p className="text-muted">Household {householdId}. Recap screen placeholder.</p>
     </main>
   );

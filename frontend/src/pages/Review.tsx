@@ -6,7 +6,7 @@ export default function Review() {
   const { visitId } = useParams();
   return (
     <main>
-      <PageHeader title={t('review')} />
+      <PageHeader title={t('app.name')} />
       <p className="text-muted">Visit {visitId}. Review screen placeholder.</p>
     </main>
   );
