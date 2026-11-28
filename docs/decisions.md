@@ -624,3 +624,25 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     lower than metric 2. Fields filled but never said have their own lines.
 182. **quote_not_found diagnosis** (`eval/quote_diff.py`): "chandrabindu or nukta", "script"
     (another-script word left out or rewritten), or "other". It only describes; no folding.
+
+## P3 C3: first run (28 Nov 2026, 8 draft-labeled recaps, one run per setting)
+
+183. **Results** are in `docs/eval_results.md`. Read the lines with these points in mind. Nothing
+    was changed because of them.
+    - **r07 danger signs missed at both settings.** The recap says "Saans tez chal rahi hai" (and
+      "doodh nahi pee raha hai"); the field came back empty. It was flagged only as a missing
+      required field. The prompt does not say what counts as a danger sign. TODO(verify) the
+      official list before changing the prompt.
+    - **Scorer false alarm, r09 mother_bleeding (low).** The value holds exactly the labeled span.
+      The cut check still compares with the whole two-fact sentence and counted the "नहीं" about
+      fever as lost. At medium the temperature box held that clause, so the same bleeding value
+      counted as correct (and its warning as a false flag).
+    - **Label-dependent cases:** r07 advice_given (low), r07 mother_general and r09
+      mother_temperature (medium) are "not said" in the draft labels, but the app took them from
+      real sentences. The author should decide. r08 activity (medium) did drop "और जोर से रोता है".
+    - **Cleared quotes (6 across both runs):** none was a ँ/ं or nukta difference, so that folding
+      would have changed nothing. In 2 the model rewrote Roman "hain" as Devanagari "हैं". In 4
+      (all medium) it skipped words ("bhi", or a whole phrase), so the quote was not one run.
+      `quote_diff` labels those 4 only "other".
+    - Medium used more tokens and time and scored lower on this one run. One run per setting
+      does not show that low is better in general.
