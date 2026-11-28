@@ -129,6 +129,11 @@ def _print_lists(run: dict) -> None:
             if x["quote"]:
                 print(f"    quote:     {x['quote']}")
             print(f"    why:       {'; '.join(x['reasons'])}")
+    partial = [x for x in reporting.sorted_lines(run["lines"]) if x["verdict"] == "partial"]
+    print(f"\nPARTIAL ({len(partial)})")
+    for x in partial:
+        print(f"  {x['recap_id']} {x['field']}\n    extracted: {reporting.extracted(x)}")
+        print(f"    why:       {'; '.join(x['reasons'])}")
     print(f"\nCLEARED quote_not_found ({len(run['cleared'])})")
     for c in run["cleared"]:
         print(f"  {c['recap_id']} {c['field']}: quote {c['quote']!r}\n    {c['category']}: {c['detail']}")

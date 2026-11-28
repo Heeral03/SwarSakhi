@@ -1,6 +1,6 @@
 """Turns eval results into a Markdown report and a side-by-side totals table. Plain text work."""
 
-VERDICT_ORDER = ["silent wrong", "wrong", "silent missed", "missed", "correct"]
+VERDICT_ORDER = ["silent wrong", "wrong", "partial", "silent missed", "missed", "correct"]
 
 
 def _cell(text: object) -> str:
@@ -21,6 +21,7 @@ def total_rows(run: dict) -> list[tuple[str, str]]:
     totals, calls, lines = run["totals"], run["calls"], run["lines"]
     verdicts = {v: sum(line["verdict"] == v for line in lines) for v in VERDICT_ORDER}
     cut = sum(any(r.startswith("cut words") for r in line["reasons"]) for line in lines)
+    unflagged = sum(x["verdict"] == "partial" and not (x["warnings"] or x["gaps"]) for x in lines)
     show = lambda value: "-" if value is None else str(value)  # noqa: E731
     return [
         ("Recaps scored / failed", f"{totals['recaps']} / {len(run['failed'])}"),
@@ -28,6 +29,8 @@ def total_rows(run: dict) -> list[tuple[str, str]]:
         ("Fields correct (metric 2)", _ratio(totals["fields"])),
         ("... of those, text cut that changes meaning", str(cut)),
         ("Lines with verdict 'correct'", str(verdicts["correct"])),
+        ("Partial (some labeled danger signs left out)", str(verdicts["partial"])),
+        ("... of those, with no flag", str(unflagged)),
         ("Gaps caught", _ratio(totals["gaps"], "caught")),
         ("SILENT WRONG", str(totals["silent_wrong"])),
         ("SILENT MISSED", str(totals["silent_missed"])),
@@ -110,6 +113,16 @@ def _run_section(run: dict) -> list[str]:
     return out
 
 
+def _rescored_note(meta: dict) -> list[str]:
+    if not meta.get("rescored_from"):
+        return []
+    return [
+        f"- **Re-scored** on {meta['rescored_at']} from `{meta['rescored_from']}` with the current scorer.",
+        "  No API calls: the saved run's replies were read from the local cache and checked against",
+        "  the saved answers. Calls, tokens, seconds and 429 waits are from the original run.", "",
+    ]
+
+
 def render(meta: dict, runs: list[dict]) -> str:
     out = [
         "# Eval results", "",
@@ -119,10 +132,14 @@ def render(meta: dict, runs: list[dict]) -> str:
         "- Small sample of invented recaps from one speaker, one run per setting. The model's answers can vary",
         "  between runs. These numbers say nothing about clinical safety.",
         "- Scored by plain code (`backend/eval/metrics.py`). No AI judges anything.", "",
+        *_rescored_note(meta),
         "## Totals", "",
         *totals_table(runs), "",
         "Metric 2 can count a field correct that is also listed as silent wrong, when its text cut words",
         "that change the meaning. The verdict column in each table is the stricter reading.", "",
+        "`partial`: the danger-sign box holds only some of the signs in the label. It is not in",
+        "'Fields correct', SILENT WRONG or 'Wrong, but flagged'. A flag on such a field does not",
+        "say that a sign is left out.", "",
     ]
     keys = sorted({k for run in runs for k in run["totals"]["per_field"]})
     out += ["## Fields correct, by field", ""]

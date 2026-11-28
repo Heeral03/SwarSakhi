@@ -8,21 +8,27 @@
   between runs. These numbers say nothing about clinical safety.
 - Scored by plain code (`backend/eval/metrics.py`). No AI judges anything.
 
+- **Re-scored** on 2026-11-28 17:16 from `20261128-170934.json` with the current scorer.
+  No API calls: the saved run's replies were read from the local cache and checked against
+  the saved answers. Calls, tokens, seconds and 429 waits are from the original run.
+
 ## Totals
 
 | Metric | low |
 |---|---|
 | Recaps scored / failed | 8 / 0 |
 | Invented values (must be 0) | 0 |
-| Fields correct (metric 2) | 76/78 (97.4%) |
+| Fields correct (metric 2) | 75/78 (96.2%) |
 | ... of those, text cut that changes meaning | 0 |
-| Lines with verdict 'correct' | 76 |
+| Lines with verdict 'correct' | 75 |
+| Partial (some labeled danger signs left out) | 1 |
+| ... of those, with no flag | 0 |
 | Gaps caught | 6/6 (100.0%) |
 | SILENT WRONG | 1 |
 | SILENT MISSED | 0 |
 | Wrong, but flagged | 1 |
 | Missed, but flagged | 1 |
-| False flags | 3 |
+| False flags | 2 |
 | API calls / cache hits | 8 / 0 |
 | Mean tokens per call | 3059 |
 | Seconds per call, mean / max | 1.98 / 2.22 |
@@ -31,13 +37,17 @@
 Metric 2 can count a field correct that is also listed as silent wrong, when its text cut words
 that change the meaning. The verdict column in each table is the stricter reading.
 
+`partial`: the danger-sign box holds only some of the signs in the label. It is not in
+'Fields correct', SILENT WRONG or 'Wrong, but flagged'. A flag on such a field does not
+say that a sign is left out.
+
 ## Fields correct, by field
 
 | Field | low |
 |---|---|
 | activity | 6/7 (85.7%) |
 | advice_given | 7/7 (100.0%) |
-| baby_danger_signs | 5/5 (100.0%) |
+| baby_danger_signs | 4/5 (80.0%) |
 | baby_temperature | 7/7 (100.0%) |
 | baby_weight | 5/6 (83.3%) |
 | cord | 7/7 (100.0%) |
@@ -53,7 +63,7 @@ that change the meaning. The verdict column in each table is the stricter readin
 | Setting | low |
 |---|---|
 | hindi | 14/16 (87.5%) |
-| hinglish | 62/62 (100.0%) |
+| hinglish | 61/62 (98.4%) |
 
 ## Effort: low
 
@@ -71,6 +81,7 @@ Worst first. Read every `correct` line against the recap.
 |---|---|---|---|---|---|
 | r08 | activity | span: बच्चा सक्रिय है और जोर से रोता है | बच्चा सक्रिय है | - | silent wrong (does not hold the labeled span) |
 | r09 | mother_temperature | not said | no number (shown: माँ को बुखार नहीं है) | negation_next_to_quote, number_not_found, gap:needs_check | wrong (filled, but the label says it was not said) |
+| r07 | baby_danger_signs | span: Saans tez chal rahi hai OR doodh nahi pee raha hai OR sust sa hai [present] | Baccha doodh nahi pee raha hai. [present] | polarity_present_with_negation, gap:needs_check | partial (only part of the signs: holds 1 of 3 labeled signs; left out: Saans tez chal rahi hai / sust sa hai) |
 | r08 | baby_weight | span: बच्चे का वजन 3 kg है [number 3] | (cleared) | gap:missing | missed (not filled (cleared)) |
 | r01 | activity | sentence: Baccha active hai aur zor se rota hai. | Baccha active hai | - | correct |
 | r01 | advice_given | span: bachche ko garam rakhe | Maine maa ko bol diya hai ki bachche ko garam rakhe | - | correct |
@@ -125,7 +136,6 @@ Worst first. Read every `correct` line against the recap.
 | r06 | mother_bleeding | sentence: maa ko bleeding bilkul nahi hai [absent] | maa ko bleeding bilkul nahi hai [absent] | - | correct |
 | r06 | mother_general | sentence: maa thodi thaki hui lag rahi hai par theek hai | maa thodi thaki hui lag rahi hai par theek hai | - | correct |
 | r07 | activity | span: Baccha sust sa hai | Baccha sust sa hai | - | correct |
-| r07 | baby_danger_signs | span: Saans tez chal rahi hai OR doodh nahi pee raha hai OR sust sa hai [present] | Baccha doodh nahi pee raha hai. [present] | polarity_present_with_negation, gap:needs_check | correct |
 | r07 | baby_temperature | sentence: Temperature 99.8 hai. [number 99.8] | 99.8 (shown: Temperature 99.8 hai.) | - | correct |
 | r07 | baby_weight | span: bachche ka 2.5 وزن kg hai [number 2.5] | 2.5 (shown: bachche ka 2.5 وزن kg hai) | - | correct |
 | r07 | cord | sentence: Naal sookhi hai. | Naal sookhi hai. | - | correct |
@@ -164,7 +174,6 @@ Worst first. Read every `correct` line against the recap.
 
 | Recap | Field | Flags |
 |---|---|---|
-| r07 | baby_danger_signs | polarity_present_with_negation; gap needs_check |
 | r08 | baby_weight | said, but flagged as missing |
 | r09 | mother_bleeding | negation_in_other_clause; gap needs_check |
 

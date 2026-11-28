@@ -1,10 +1,13 @@
 """P3 part B: the scoring, on results made by hand. No network, no AI."""
 
+from dataclasses import asdict
+
 import pytest
 
 from app.schemas import ExtractedField, ExtractionResult, Gap
 from eval.labels import Label
 from eval.metrics import CallRecord, evaluate, score_case, summarize_calls, totals
+from eval.report import sorted_lines, total_rows
 
 # Uses the test rules from conftest. baby_weight and baby_temperature are number fields;
 # mother_bleeding and baby_danger_signs are yes/no fields.
@@ -372,8 +375,9 @@ def test_without_a_span_the_old_overlap_rule_still_applies(score) -> None:
 
 def test_a_yes_no_field_with_a_span_list_still_needs_the_right_answer(score) -> None:
     lab = spans_label(baby_danger_signs={"sentence": TWO, "span": ["Naal sookhi", "pilati hai"], "polarity": "present"})
-    good = score(lab, result(filled("baby_danger_signs", "Raat ko bhi pilati hai.", polarity="present")))
-    bad = score(lab, result(filled("baby_danger_signs", "Raat ko bhi pilati hai.", polarity="absent")))
+    both = "Naal sookhi hai, aankhen saaf hain. Raat ko bhi pilati hai."  # every listed span
+    good = score(lab, result(filled("baby_danger_signs", both, polarity="present")))
+    bad = score(lab, result(filled("baby_danger_signs", both, polarity="absent")))
     assert good.fields[0].correct and not bad.fields[0].correct
 
 
@@ -454,3 +458,77 @@ def test_with_a_list_of_spans_only_the_one_the_value_holds_counts(score) -> None
 def test_the_comma_rule_does_not_apply_without_a_span(score) -> None:
     got = score(label({"feeding": {"sentence": FEEDING}}), result(filled("feeding", "Doodh pee raha hai")))
     assert cuts(got) == ["cut words change the meaning: nahi"]
+
+
+# --- P3E: several danger signs must all be in the box, or the verdict is "partial" ---
+
+SIGNS = ["Saans tez chal rahi hai", "doodh nahi pee raha hai", "sust sa hai"]
+SIGN_TEXT = "Baccha doodh nahi pee raha hai. Saans tez chal rahi hai. Baccha sust sa hai."
+
+
+def signs_label(span=SIGNS) -> Label:
+    expected = {"sentence": "Saans tez chal rahi hai.", "span": span, "polarity": "present"}
+    return one_label(SIGN_TEXT, baby_danger_signs=expected)
+
+
+def danger(value, *, polarity="present", **extra):
+    return result(filled("baby_danger_signs", value, polarity=polarity, **extra))
+
+
+def test_all_the_signs_make_it_correct(score) -> None:
+    got = score(signs_label(), danger(SIGN_TEXT))
+    assert (got.lines[0].verdict, got.fields[0].correct) == ("correct", True)
+
+
+@pytest.mark.parametrize("warnings", [[], ["polarity_present_with_negation"]])
+@pytest.mark.parametrize(
+    ("value", "held"),
+    [("Baccha doodh nahi pee raha hai.", 1), ("Baccha doodh nahi pee raha hai. Saans tez chal rahi hai.", 2)],
+)
+def test_some_of_the_signs_are_partial_and_never_correct(score, value, held, warnings) -> None:
+    got = score(signs_label(), danger(value, warnings=warnings))
+    (only,) = got.lines
+    assert only.verdict == "partial" and not got.fields[0].correct
+    (reason,) = only.reasons
+    assert f"holds {held} of 3 labeled signs" in reason and "sust sa hai" in reason
+    assert totals([got])["fields"]["correct"] == 0
+    # Its own row: not counted as silent wrong, and a warning on it is not a false flag.
+    assert got.silent_wrong == got.silent_missed == got.false_flags == []
+
+
+def test_none_of_the_signs_is_wrong_not_partial(score) -> None:
+    got = score(signs_label(["Saans tez chal rahi hai", "sust sa hai"]), danger("Baccha doodh nahi pee raha hai."))
+    assert got.lines[0].verdict == "silent wrong" and names(got.silent_wrong) == ["baby_danger_signs"]
+
+
+def test_a_partial_answer_with_another_error_is_wrong(score) -> None:
+    got = score(signs_label(), danger("Saans tez chal rahi hai.", polarity="absent"))
+    assert got.lines[0].verdict == "silent wrong"
+    assert any("answer absent" in r for r in got.lines[0].reasons)
+    assert names(got.silent_wrong) == ["baby_danger_signs"]
+
+
+def test_one_sign_in_a_list_cannot_be_partial(score) -> None:
+    got = score(signs_label(["sust sa hai"]), danger("Baccha sust sa hai."))
+    assert got.lines[0].verdict == "correct"
+
+
+def test_only_the_danger_sign_field_needs_every_span(score) -> None:
+    lab = one_label(SIGN_TEXT, feeding={"sentence": "Saans tez chal rahi hai.", "span": SIGNS})
+    got = score(lab, result(filled("feeding", "Baccha sust sa hai.")))
+    assert got.lines[0].verdict == "correct"
+
+
+def test_the_totals_table_counts_partial_in_its_own_rows(score) -> None:
+    flagged = score(signs_label(), danger("Saans tez chal rahi hai.", warnings=["not_snapped"]))
+    silent = score(signs_label(), danger("Saans tez chal rahi hai."))
+    run = {
+        "totals": totals([flagged, silent]), "failed": [], "calls": summarize_calls([]),
+        "lines": [asdict(x) for s in (flagged, silent) for x in s.lines],
+    }
+    rows = dict(total_rows(run))
+    assert rows["Partial (some labeled danger signs left out)"] == "2"
+    assert rows["... of those, with no flag"] == "1"
+    assert rows["Fields correct (metric 2)"] == "0/2 (0.0%)"
+    assert rows["Lines with verdict 'correct'"] == "0"
+    assert [x["verdict"] for x in sorted_lines(run["lines"])] == ["partial", "partial"]

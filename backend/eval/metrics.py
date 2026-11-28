@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field as dc_field
 
 from app.schemas import ExtractedField, ExtractionResult
-from app.services.extraction import extract
+from app.services.extraction import DANGER_SIGN_FIELD, extract
 from app.services.llm_client import ExtractionClient
 from app.services.numbers import read_numbers
 from app.services.rules import Rules, field_specs
@@ -30,6 +30,8 @@ AMOUNT_WORDS = (
 )
 
 Span = tuple[int, int]
+
+PARTIAL_REASON = "only part of the signs:"
 
 
 @dataclass
@@ -65,7 +67,7 @@ class FieldLine:
     status: str
     warnings: list[str]
     gaps: list[str]
-    verdict: str  # "correct", "wrong", "silent wrong", "missed", "silent missed"
+    verdict: str  # "correct", "wrong", "silent wrong", "partial", "missed", "silent missed"
     reasons: list[str]
     note: str = ""
     is_number: bool = False
@@ -187,8 +189,10 @@ def _wrong_reasons(
 ) -> list[str]:
     """Metric 2: the right words, the same number, the same yes/no answer.
 
-    A text field with a span must hold the whole span. Without one, its words must overlap
-    the labeled sentence. A number field's words must overlap the sentence (or a span).
+    A text field with a span must hold the whole span (any one of a list). The danger-sign
+    field must hold every span of a list; holding only some gets a PARTIAL_REASON.
+    Without a span, its words must overlap the labeled sentence. A number field's words
+    must overlap the sentence (or a span).
     """
     expected = label.expected[key]
     if not _filled(item):
@@ -198,6 +202,13 @@ def _wrong_reasons(
         if not any(_holds(item.value, span) for span in expected.spans):
             reasons.append("does not hold the labeled span")
             reasons += [f"holds the part labeled for {other}" for other in _parts_of_others(item.value, key, label)]
+        elif key == DANGER_SIGN_FIELD:
+            if left := [span for span in expected.spans if not _holds(item.value, span)]:
+                total = len(expected.spans)
+                reasons.append(
+                    f"{PARTIAL_REASON} holds {total - len(left)} of {total} labeled signs; "
+                    f"left out: {' / '.join(left)}"
+                )
     else:
         places = recap.spans(expected.sentence)
         for span in expected.spans:
@@ -267,6 +278,10 @@ def _verdict(filled: bool, wrong: list[str], flagged: bool) -> str:
         return "missed" if flagged else "silent missed"
     if not wrong:
         return "correct"
+    # Partial only when leaving signs out is the one thing that is wrong. It has its own
+    # verdict whether or not the field is flagged; the report counts the unflagged ones.
+    if len(wrong) == 1 and wrong[0].startswith(PARTIAL_REASON):
+        return "partial"
     return "wrong" if flagged else "silent wrong"
 
 
@@ -316,6 +331,7 @@ def score_case(label: Label, result: ExtractionResult, rules: Rules) -> CaseScor
                 if cut:
                     wrong.append(f"cut words change the meaning: {', '.join(cut)}")
 
+        verdict = _verdict(_filled(item), wrong, flagged)
         if expected is not None or _filled(item):
             also = _parts_of_others(item.value, key, label) if correct and kind == "text" else []
             score.lines.append(
@@ -325,13 +341,13 @@ def score_case(label: Label, result: ExtractionResult, rules: Rules) -> CaseScor
                     number=item.value if kind == "number" else None,
                     polarity=item.polarity, quote=item.quote, status=item.status,
                     warnings=list(item.warnings), gaps=list(gaps.get(key, [])),
-                    verdict=_verdict(_filled(item), wrong, flagged), reasons=list(wrong),
+                    verdict=verdict, reasons=list(wrong),
                     note=f"also holds the part of: {', '.join(also)}" if also else "",
                     is_number=kind == "number",
                 )
             )
 
-        if wrong and not flagged:
+        if wrong and not flagged and verdict != "partial":
             target = score.silent_wrong if _filled(item) else score.silent_missed
             target.append(finding("; ".join(wrong)))
 

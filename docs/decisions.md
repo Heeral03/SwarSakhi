@@ -702,3 +702,22 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 194. **Open gap:** yes/no cards have only the yes and no buttons (plus "not taken" when a required
     one is missing). If the reminder shows her a sign is missing, she has no way on this card to
     type or dictate it. Not changed in P3E.
+
+## P3E B: "partial" for danger signs (28 Nov 2026)
+
+195. **Rule:** when a `baby_danger_signs` label lists more than one span, "correct" needs the value
+    to hold every span. Holding some, with nothing else wrong, is **partial**. Holding none is
+    wrong, as before. Partial plus another error (answer, cut words) is wrong or silent wrong.
+    Other fields with a span list still accept any one span.
+196. Partial is not in "Fields correct", SILENT WRONG or "Wrong, but flagged", and its warnings are
+    not false flags. So that it cannot hide an unflagged omission, the totals table also shows
+    "... of those, with no flag", and the console lists every partial line.
+197. A span list for this field now means "all of these were said". Do not use it for two
+    wordings of one sign.
+198. **Re-score without the API** (`eval/rescore.py`): results files do not hold the model's raw
+    replies, so they are read from the local cache and run through the app again. It stops,
+    writing nothing, if a reply is missing, the prompt or rules changed, or any answer or label
+    differs from the saved run. Call counts and timings stay from the original run. The cache is
+    git-ignored, so this works only on a machine that has it.
+199. **Result:** r07 baby_danger_signs went from correct to partial (1 of 3 signs). Fields correct
+    76/78 → 75/78; correct lines 76 → 75; false flags 3 → 2. Nothing else changed.
