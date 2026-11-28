@@ -1,4 +1,4 @@
-import type { Fix, CardInput } from './review';
+import { DANGER_SIGN_FIELD, NO_SIGNS, type Fix, type CardInput, type Signs } from './review';
 import { fieldLabel } from './i18n';
 import type { ExtractedField, ExtractionResult, FormField } from './types';
 
@@ -15,7 +15,9 @@ const blank = (id: string): ExtractedField => ({
 });
 
 /** Cards in form order. A result field the form does not list is kept at the end, never dropped. */
-export function buildCards(form: FormField[], result: ExtractionResult, fixes: Record<string, Fix>): Card[] {
+export function buildCards(
+  form: FormField[], result: ExtractionResult, fixes: Record<string, Fix>, signs: Signs = NO_SIGNS,
+): Card[] {
   const byId = new Map(result.fields.map((field) => [field.id, field]));
   const listed = new Set(form.map((f) => f.id));
   const extra: FormField[] = result.fields
@@ -35,6 +37,7 @@ export function buildCards(form: FormField[], result: ExtractionResult, fixes: R
         kind: row.kind,
         yesNo: row.yes_no,
         fix: fixes[row.id],
+        signs: row.id === DANGER_SIGN_FIELD ? signs : undefined,
       },
     };
   });

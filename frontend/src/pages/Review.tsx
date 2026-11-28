@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import AddedSigns from '../components/AddedSigns';
 import Button from '../components/Button';
 import Collapsible from '../components/Collapsible';
 import DangerSignNote from '../components/DangerSignNote';
@@ -11,22 +12,20 @@ import { buildCards, type Card } from '../lib/cards';
 import { buildConfirmRequest } from '../lib/confirm';
 import { useDraft, type Draft } from '../lib/draft';
 import { t } from '../lib/i18n';
-import { groupOf, isBlocking, type CardGroup } from '../lib/review';
+import { DANGER_SIGN_FIELD, groupOf, isBlocking, type CardGroup } from '../lib/review';
 import type { ExtractionResult } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
-
-const DANGER_SIGN_FIELD = 'baby_danger_signs';
 
 /** The danger-sign card is never folded away: she must see its note and the recap. */
 const placeOf = (card: Card): CardGroup => (card.id === DANGER_SIGN_FIELD ? 'attention' : groupOf(card.input));
 
 function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResult }) {
-  const { setFix } = useDraft();
+  const { setFix, setSigns } = useDraft();
   const loadForm = useCallback(() => api.form(result.visit_day), [result.visit_day]);
   const form = useLoad(loadForm);
   useEffect(() => window.scrollTo(0, 0), []);
 
-  const cards = form.data ? buildCards(form.data, result, draft.fixes) : null;
+  const cards = form.data ? buildCards(form.data, result, draft.fixes, draft.signs) : null;
   const left = cards?.filter((card) => isBlocking(card.input)).length ?? 0;
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
@@ -61,7 +60,14 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
           unit={card.unit}
           {...card.input}
           onFix={(fix) => setFix(card.id, fix)}
-          note={card.id === DANGER_SIGN_FIELD ? <DangerSignNote recap={draft.recapText} /> : undefined}
+          note={
+            card.id === DANGER_SIGN_FIELD ? (
+              <>
+                <DangerSignNote recap={draft.recapText} />
+                <AddedSigns input={card.input} onChange={setSigns} />
+              </>
+            ) : undefined
+          }
         />
       ))}
     </div>

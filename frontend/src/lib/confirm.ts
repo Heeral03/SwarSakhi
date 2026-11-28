@@ -21,6 +21,10 @@ export function buildConfirmRequest(
       source: input.fix?.source ?? ('ai_verified' as const),
       acknowledged: input.fix?.acknowledged ?? false,
       ai: { value, quote, polarity, status, reason, warnings },
+      // Only the danger-sign card has signs, and only once she has added one.
+      ...(input.signs?.events.length
+        ? { added_signs: input.signs.list, sign_events: input.signs.events }
+        : {}),
     };
   });
   return {

@@ -76,6 +76,16 @@ export interface FormField {
 
 export type VisitState = 'done' | 'due_today' | 'overdue' | 'upcoming';
 
+/** One add or remove of a danger sign she typed or dictated. */
+export interface SignEvent {
+  action: 'added' | 'removed';
+  text: string;
+  /** Its place in the list when it was added or removed. */
+  index: number;
+  /** The phone's clock, ISO 8601. */
+  time: string;
+}
+
 export interface ConfirmField {
   id: string;
   value: string | null;
@@ -85,6 +95,9 @@ export interface ConfirmField {
   /** "Sahi hai" on warnings raised by her own fix. */
   acknowledged: boolean;
   ai: Pick<ExtractedField, 'value' | 'quote' | 'polarity' | 'status' | 'reason' | 'warnings'>;
+  /** Danger-sign field only. */
+  added_signs?: string[];
+  sign_events?: SignEvent[];
 }
 
 /** POST /api/visits/confirm */
@@ -116,6 +129,7 @@ export interface SavedField {
   quote: string | null;
   source: ConfirmField['source'] | null;
   status: string;
+  added_signs?: string[];
 }
 
 /** GET /api/visits/{id} */

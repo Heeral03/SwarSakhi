@@ -1,6 +1,25 @@
 /* Review screen rules. The backend repeats these checks at confirm time; it has the final say. */
 import type { PillStatus } from '../components/StatusPill';
-import { WARNING_CODES, type ExtractedField, type Gap, type Polarity, type WarningCode } from './types';
+import {
+  WARNING_CODES, type ExtractedField, type Gap, type Polarity, type SignEvent, type WarningCode,
+} from './types';
+
+export const DANGER_SIGN_FIELD = 'baby_danger_signs';
+export const MAX_SIGN_CHARS = 120; // same limit as the API
+
+/** Danger signs she added in her own words. On the danger-sign card only. */
+export interface Signs {
+  list: string[];
+  /** Every add and remove, in order, for the audit log. */
+  events: SignEvent[];
+  /** In the box and not added yet. */
+  text: string;
+}
+
+export const NO_SIGNS: Signs = { list: [], events: [], text: '' };
+
+/** One line, no outer spaces. The server does the same. */
+export const cleanSign = (text: string) => text.trim().replace(/\s+/g, ' ');
 
 export type FixSource = 'accepted_flagged' | 'typed_edit' | 'dictated_fix' | 'skipped';
 
@@ -29,6 +48,25 @@ export interface CardInput {
   kind: 'text' | 'number';
   yesNo: boolean;
   fix?: Fix;
+  signs?: Signs;
+}
+
+const hasAddedSigns = ({ signs }: CardInput) => Boolean(signs?.list.length);
+
+/** Words left in the box would be lost on save, so they hold Confirm back. */
+export function hasPendingSign({ signs }: CardInput): boolean {
+  return Boolean(signs && cleanSign(signs.text));
+}
+
+/** She added a sign and answered "no". Both cannot be saved. */
+export function signConflict(input: CardInput): boolean {
+  return hasAddedSigns(input) && input.fix?.polarity === 'absent';
+}
+
+/** Adding or removing a sign takes the yes/no answer back, so she has to tap it again. */
+export function unanswered(input: CardInput): Fix {
+  const { value } = input.fix ?? aiAnswer(input);
+  return { source: sourceFor(input), value, number: null, polarity: null };
 }
 
 export function aiAnswer({ field, kind, yesNo }: CardInput): Answer {
@@ -51,6 +89,8 @@ export function isFlagged({ field, gap }: CardInput): boolean {
 }
 
 export function isComplete(input: CardInput, fix: Fix): boolean {
+  // With an added sign only "yes" can be saved: not "no", not "not taken", not unanswered.
+  if (hasAddedSigns(input) && fix.polarity !== 'present') return false;
   if (fix.source === 'skipped') return true;
   if (fix.warnings?.length && !fix.acknowledged) return false;
   if (input.required && !hasAnswer(input, fix)) return false;
@@ -60,11 +100,13 @@ export function isComplete(input: CardInput, fix: Fix): boolean {
 
 /** True while this card stops Confirm. */
 export function isBlocking(input: CardInput): boolean {
+  if (hasPendingSign(input)) return true;
   return input.fix ? !isComplete(input, input.fix) : isFlagged(input);
 }
 
 export function cardStatus(input: CardInput): PillStatus {
   const { field, gap, fix } = input;
+  if (hasPendingSign(input)) return 'check';
   if (fix) {
     if (!isComplete(input, fix)) return input.required && !hasAnswer(input, fix) ? 'required' : 'check';
     if (fix.source === 'accepted_flagged') return 'accepted';
@@ -90,6 +132,7 @@ export const isOrange = (status: PillStatus) =>
 
 /** A required field the recap gave nothing for: it is filled right on the card. */
 export function needsFilling(input: CardInput): boolean {
+  if (hasAddedSigns(input)) return false; // "not taken" would contradict an added sign
   if (!input.required || hasAnswer(input, aiAnswer(input))) return false;
   const { fix } = input;
   if (!fix) return true;

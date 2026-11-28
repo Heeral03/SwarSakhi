@@ -65,6 +65,13 @@ and does it mean the same as the English? Words in {braces} are filled in by the
 | review.groupFine | All fine ({count}) | सब ठीक है ({count}) |
 | review.groupUnsaid | Not said, optional ({count}) | नहीं बोला, ज़रूरी नहीं ({count}) |
 | review.dangerNote | Check that every danger sign you said is here. | जो भी खतरे के निशान आपने बोले, देखिए कि सब यहाँ हैं। |
+| sign.label | Add another danger sign | और खतरे का निशान जोड़ो |
+| sign.add | Add | जोड़ो |
+| sign.addedByYou | Added by you | आपने खुद जोड़ा |
+| sign.remove | Remove | हटाओ |
+| sign.tooLong | Too long. Keep it to {max} letters. | बहुत लंबा है। {max} अक्षर तक रखो। |
+| sign.pending | Press Add to keep what you wrote, or empty the box. | लिखी बात रखने के लिए ‘जोड़ो’ दबाओ, या डिब्बा खाली करो। |
+| sign.conflict | You added a danger sign, so the answer cannot be No. Tap Yes, or remove your sign. | आपने खतरे का निशान जोड़ा है, इसलिए ‘नहीं है’ नहीं हो सकता। ‘है’ दबाओ, या जोड़ा हुआ निशान हटाओ। |
 | saved.title | Saved | हो गया |
 | saved.nextVisit | Next visit | अगली विज़िट |
 | saved.noLaterVisit | No visit is planned after this one. | इसके बाद कोई विज़िट तय नहीं है। |

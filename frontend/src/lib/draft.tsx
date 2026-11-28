@@ -1,6 +1,6 @@
 /* The recap being worked on. Kept in memory only: it is lost on reload. */
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import type { Fix } from './review';
+import { DANGER_SIGN_FIELD, type Fix, type Signs } from './review';
 import type { ExtractionResult } from './types';
 
 export interface Draft {
@@ -13,6 +13,8 @@ export interface Draft {
   result: ExtractionResult | null;
   /** What the ASHA did on the review screen, by field id. */
   fixes: Record<string, Fix>;
+  /** Danger signs she added herself. Like fixes, they start empty after every new check. */
+  signs?: Signs;
 }
 
 interface DraftStore {
@@ -20,6 +22,8 @@ interface DraftStore {
   setRecapText: (householdId: number, text: string) => void;
   setResult: (checked: Omit<Draft, 'fixes'>) => void;
   setFix: (fieldId: string, fix: Fix) => void;
+  /** With `fix`, the danger-sign answer changes in the same step as the signs. */
+  setSigns: (signs: Signs, fix?: Fix) => void;
   clear: () => void;
 }
 
@@ -41,11 +45,19 @@ export function DraftProvider({ children, initial = null }: { children: ReactNod
     setDraft((current) => current && { ...current, fixes: { ...current.fixes, [fieldId]: fix } });
   }, []);
 
+  const setSigns = useCallback((signs: Signs, fix?: Fix) => {
+    setDraft((current) => current && {
+      ...current,
+      signs,
+      fixes: fix ? { ...current.fixes, [DANGER_SIGN_FIELD]: fix } : current.fixes,
+    });
+  }, []);
+
   const clear = useCallback(() => setDraft(null), []);
 
   const store = useMemo(
-    () => ({ draft, setRecapText, setResult, setFix, clear }),
-    [draft, setRecapText, setResult, setFix, clear],
+    () => ({ draft, setRecapText, setResult, setFix, setSigns, clear }),
+    [draft, setRecapText, setResult, setFix, setSigns, clear],
   );
   return <DraftContext.Provider value={store}>{children}</DraftContext.Provider>;
 }
