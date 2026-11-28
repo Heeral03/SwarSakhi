@@ -808,3 +808,11 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 242. `/baby/:id` is the P8 confirmation page right after adding a baby, and the profile at any other time (including "already added"). The profile lists saved visits, not the whole future schedule; its date is the day the visit was saved. "आज की विज़िट बोलो" shows only when the next visit is due or late. "पीछे" goes to Records.
 243. The copy page opened from a profile goes back to that profile. Search runs on the phone over the shown name, given name and mother's name.
 
+## P7 step 3: monthly counts
+
+244. **TODO(verify): real monthly reporting formats have not been checked. These five counts are an example only**, and the screen and the copied text say "यह सरकारी रिपोर्ट नहीं है".
+245. A visit belongs to the month it was **saved**, by the server's local date (there is no separate visit date). Only visits and babies both owned by the ASHA count.
+246. **"Overdue now"** counts scheduled visits (not babies) that are late today, from `scheduling.py`, whichever month is shown; the label gives the date. It includes missed visits of babies who have since passed 42 days, and leaves out babies registered too old. So a month with no data has zeros in the other four counts, but this one still shows today's number (zero for an ASHA with nothing late).
+247. "Danger sign recorded as है" counts saved visits where the danger-sign answer is `present`. "नहीं लिया" counts visits with at least one skipped field; only required fields can be skipped. Each visit counts once.
+248. The screen works out "this month" and "last month" from the phone's date; without `month` the API uses the server's.
+

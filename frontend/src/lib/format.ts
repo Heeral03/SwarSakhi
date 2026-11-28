@@ -10,6 +10,19 @@ export function formatDate(iso: string): string {
   return format(iso, 'long');
 }
 
+/** The month `back` months before the phone's month, as "YYYY-MM". */
+export function monthsBack(back: number, now = new Date()): string {
+  const first = new Date(now.getFullYear(), now.getMonth() - back, 1); // day 1: no overflow
+  return `${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** "2026-11" as "नवंबर 2026" or "November 2026". */
+export function formatMonth(month: string): string {
+  const [year, number] = month.split('-').map(Number);
+  const locale = getLang() === 'hi' ? 'hi-IN' : 'en-IN';
+  return new Date(year, number - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+}
+
 function format(iso: string, monthStyle: 'long' | 'short'): string {
   const [year, month, day] = iso.split('-').map(Number);
   const locale = getLang() === 'hi' ? 'hi-IN' : 'en-IN';

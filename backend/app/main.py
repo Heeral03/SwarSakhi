@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import create_db_and_tables
-from app.routers import auth, followups, form, households, numbers, visits
+from app.routers import auth, followups, form, households, numbers, reports, visits
 from app.schemas import HealthResponse
 from app.services.auth import check_secret
 
@@ -58,3 +58,4 @@ app.include_router(visits.router)
 app.include_router(followups.router)
 app.include_router(form.router)
 app.include_router(numbers.router)
+app.include_router(reports.router)

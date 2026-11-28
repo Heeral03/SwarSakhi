@@ -26,3 +26,10 @@
 - A baby older than 42 days when added, or with every visit saved, is not listed on Today. Until a records page exists, it can be opened only through its link or the "already added" message.
 - A half-filled form is lost on reload.
 
+## Monthly counts
+
+- **TODO(verify):** the real monthly reporting formats have not been checked. The counts are an example only, not a government report.
+- A visit is counted in the month it was saved, even if the home was visited earlier.
+- "Late now" keeps counting missed visits after a baby passes 42 days.
+- Counts include saved sample recaps and demo data. The screen does not separate them.
+

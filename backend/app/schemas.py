@@ -242,6 +242,18 @@ class SavedVisitRow(BaseModel):
     reviews_resolved: Optional[int]  # None for visits saved before this was kept
 
 
+class MonthlySummary(BaseModel):
+    """GET /api/reports/monthly"""
+
+    month: str  # YYYY-MM
+    as_of: date  # the day overdue_now was counted
+    visits_done: int
+    overdue_now: int
+    babies_visited: int
+    danger_sign_present: int
+    with_not_taken: int
+
+
 class FormField(BaseModel):
     """One row of GET /api/form."""
 
