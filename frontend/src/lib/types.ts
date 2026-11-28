@@ -42,6 +42,8 @@ export interface ExtractedField {
   quote: string | null;
   /** The recap sentence to show. The quote when the recap could not be split. */
   display_text: string | null;
+  /** The full sentence(s) holding the quote, so words cut from the value can be seen. */
+  sentence_text: string | null;
   polarity: Polarity | null;
   status: VerifyStatus;
   reason: ClearReason | null;

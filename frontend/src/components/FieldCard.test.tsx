@@ -11,6 +11,7 @@ const weight: ExtractedField = {
   value: '3.2',
   quote: 'vajan 2.8 nahi 3.2 kilo',
   display_text: 'Bachche ka vajan 2.8 nahi 3.2 kilo hai.',
+  sentence_text: 'Bachche ka vajan 2.8 nahi 3.2 kilo hai.',
   polarity: null,
   status: 'verified_exact',
   reason: null,

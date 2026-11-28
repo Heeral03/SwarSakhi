@@ -24,6 +24,8 @@ class ExtractedField(BaseModel):
     quote: Optional[str] = None
     # API result only: the recap clause or sentence to show. The quote when not snapped.
     display_text: Optional[str] = None
+    # API result only: the full sentence(s) holding the quote, so cut words can be seen.
+    sentence_text: Optional[str] = None
     # Set only for the polarity fields in the rules file: is the thing there or not?
     polarity: Optional[Polarity] = None
     status: Optional[VerifyStatus] = None

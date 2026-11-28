@@ -154,6 +154,19 @@ def quote_passages(quote: str, recap_text: str, rules: Rules) -> list[Passage]:
     ]
 
 
+def full_sentences(quote: str, recap_text: str) -> str:
+    """The whole sentence(s) around every place the quote occurs. Repeats count once."""
+    recap = tokenize_recap(recap_text)
+    quote_tokens = normalize(quote).split()
+    found: dict[str, str] = {}
+    for start in find_quote(quote_tokens, recap):
+        first = recap.sentence_of[start]
+        last = recap.sentence_of[start + len(quote_tokens) - 1]
+        text = recap_text[recap.spans[first][0] : recap.spans[last][1]].strip()
+        found.setdefault(normalize(text), text)
+    return " ".join(found.values())
+
+
 def distinct_text(passages: list[Passage]) -> str:
     """The passages' text. Repeats of the same words count once."""
     unique: dict[tuple[str, ...], str] = {}

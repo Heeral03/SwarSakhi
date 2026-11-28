@@ -90,13 +90,13 @@ negation_window: 3
 clause_breaks:
   - "aur"
   - "lekin"
-  - "par"
   - "but"
   - "and"
-  # TODO(verify) added in P2d. "पर" and "par" can also mean "on" ("naal par laali").
+  # TODO(verify) added in P2d.
   - "और"
   - "लेकिन"
-  - "पर"
+  # TODO(verify) "par" / "पर" are left out because they often mean "on" ("naal par laali").
+  # They can also mean "but", and then the two parts are not split.
 
 # Filler words dropped from the start of a clause when it is shown. One word per entry.
 # Never dropped if the model's quote includes them.

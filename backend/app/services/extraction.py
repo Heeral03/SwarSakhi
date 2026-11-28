@@ -23,7 +23,13 @@ from app.services import llm_cache
 from app.services.gaps import find_gaps
 from app.services.llm_client import ExtractionClient
 from app.services.rules import Rules, field_specs, load_rules
-from app.services.snapping import can_snap, distinct_text, quote_passages, snap_text_field
+from app.services.snapping import (
+    can_snap,
+    distinct_text,
+    full_sentences,
+    quote_passages,
+    snap_text_field,
+)
 from app.services.verifier import normalize, verify_extraction
 
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "hbnc_extraction.md"
@@ -111,6 +117,13 @@ def _display_text(field: VerifiedField, kind: str, recap_text: str, rules: Rules
     return distinct_text(quote_passages(field.quote, recap_text, rules))
 
 
+def _sentence_text(field: VerifiedField, shown: str, recap_text: str) -> str:
+    """The full sentence(s), or the shown clause when sentences cannot be told apart."""
+    if not can_snap(recap_text):
+        return shown
+    return full_sentences(field.quote, recap_text) or shown
+
+
 def extract(
     recap_text: str, visit_day: int, client: ExtractionClient, rules: Rules | None = None
 ) -> ExtractionResult:
@@ -169,12 +182,14 @@ def extract(
     for spec in specs:
         checked = getattr(verified, spec.id)
         survived = checked.status == "verified_exact"
+        shown = _display_text(checked, spec.kind, recap_text, rules) if survived else None
         fields.append(
             ExtractedField(
                 id=spec.id,
                 # A cleared or empty field carries nothing the model claimed.
                 polarity=candidates[spec.id].polarity if survived else None,
-                display_text=_display_text(checked, spec.kind, recap_text, rules) if survived else None,
+                display_text=shown,
+                sentence_text=_sentence_text(checked, shown, recap_text) if survived else None,
                 **checked.model_dump(),
             )
         )

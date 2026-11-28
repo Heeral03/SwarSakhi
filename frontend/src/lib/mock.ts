@@ -6,13 +6,13 @@ export const MOCK_DELAY_MS = 1500;
 
 function empty(id: string): ExtractedField {
   return {
-    id, value: null, quote: null, display_text: null, polarity: null,
+    id, value: null, quote: null, display_text: null, sentence_text: null, polarity: null,
     status: 'empty', reason: null, warnings: [],
   };
 }
 
 function good(id: string, quote: string, sentence: string, value = sentence): ExtractedField {
-  return { ...empty(id), value, quote, display_text: sentence, status: 'verified_exact' };
+  return { ...empty(id), value, quote, display_text: sentence, sentence_text: sentence, status: 'verified_exact' };
 }
 
 const fields: ExtractedField[] = [

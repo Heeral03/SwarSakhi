@@ -25,7 +25,7 @@ def test_200(api, fake_client) -> None:
     body = response.json()
     cord = next(f for f in body["fields"] if f["id"] == "cord")
     assert (cord["status"], cord["value"], cord["quote"]) == ("verified_exact", "naal sookhi hai", "naal sookhi hai")
-    assert set(cord) == {"id", "value", "quote", "display_text", "polarity", "status", "reason", "warnings"}
+    assert set(cord) == {"id", "value", "quote", "display_text", "sentence_text", "polarity", "status", "reason", "warnings"}
     assert body["visit_day"] == 3
     assert body["gaps"]
 

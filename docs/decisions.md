@@ -332,3 +332,11 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     The review screen now shows the clause, not the full sentence, so the ASHA cannot see the cut
     words there. Possible fix, not applied: send the full sentence as a separate field and show it
     on the card; drop "par" and "पर" from `clause_breaks`.
+
+## P5 part 0
+
+106. **"par" and "पर"** are no longer in `clause_breaks` (they often mean "on"). This closes that gap
+    in item 105. TODO(verify): when they mean "but", the parts are no longer split.
+107. **`sentence_text`** on every field that passed: the full sentence(s) holding the quote, for the
+    review screen. `value` and `display_text` stay the clause. It is the clause when sentences
+    cannot be told apart, and null for empty or cleared fields.

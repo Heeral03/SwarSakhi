@@ -12,7 +12,7 @@ import type { ExtractedField, ExtractionResult, FormField } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
 const blank = (id: string): ExtractedField => ({
-  id, value: null, quote: null, display_text: null, polarity: null,
+  id, value: null, quote: null, display_text: null, sentence_text: null, polarity: null,
   status: 'empty', reason: null, warnings: [],
 });
 
