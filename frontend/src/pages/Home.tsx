@@ -55,7 +55,7 @@ export default function Home() {
         ))}
       </ul>
       {/* Stays at the bottom of the screen, so it is always in reach. */}
-      <div className="sticky bottom-0 -mx-4 mt-4 border-t border-border bg-bg px-4 py-3">
+      <div className="sticky bottom-[var(--tabbar,0px)] -mx-4 mt-4 border-t border-border bg-bg px-4 py-3">
         <Button onClick={() => navigate('/register')}>
           <Plus aria-hidden="true" size={22} />
           {t('home.addBaby')}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Button from './components/Button';
+import TabBar, { tabFor } from './components/TabBar';
 import TopBar from './components/TopBar';
 import { useAuth } from './lib/auth';
 import { getLang, setLang, t, type Lang } from './lib/i18n';
@@ -8,7 +9,9 @@ import Baby from './pages/Baby';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Recap from './pages/Recap';
+import Records from './pages/Records';
 import Register from './pages/Register';
+import Report from './pages/Report';
 import Review from './pages/Review';
 import Output from './pages/Output';
 import Week from './pages/Week';
@@ -61,12 +64,17 @@ function Screens() {
       <Route path="/week" element={<Week />} />
       <Route path="/register" element={<Register />} />
       <Route path="/baby/:householdId" element={<Baby />} />
+      <Route path="/records" element={<Records />} />
+      <Route path="/report" element={<Report />} />
     </Routes>
   );
 }
 
 export default function App() {
   const [lang, setShownLang] = useState<Lang>(getLang);
+  const { state } = useAuth();
+  const { pathname } = useLocation();
+  const tab = state.status === 'in' ? tabFor(pathname) : null;
 
   useEffect(() => {
     document.documentElement.lang = lang; // also sets the Hindi font size (index.css)
@@ -79,12 +87,14 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-content px-4 pt-2">
+    // --tabbar is how far a page's own bottom bar must sit above the tabs.
+    <div className={`mx-auto min-h-screen max-w-content px-4 pt-2 ${tab ? '[--tabbar:73px]' : ''}`}>
       <TopBar onToggle={toggle} />
       {/* The key redraws the screen in the new language. The draft lives above and is kept. */}
-      <div key={lang} className="pb-6">
+      <div key={lang} className={tab ? 'pb-[calc(var(--tabbar)+24px)]' : 'pb-6'}>
         <Screens />
       </div>
+      {tab && <TabBar active={tab} />}
     </div>
   );
 }

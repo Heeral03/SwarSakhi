@@ -15,6 +15,41 @@ export interface DemoAccount extends Me {
 export type DeliveryType = 'institutional' | 'home';
 export type DueState = 'overdue' | 'due' | 'later';
 
+export type RecordStatus = 'pending' | 'all_done' | 'over_42';
+
+/** One row of GET /api/households/records: every one of her babies. */
+export interface RecordRow {
+  id: number;
+  mother_name: string;
+  baby_name: string;
+  twin_order: number | null;
+  age_days: number;
+  status: RecordStatus;
+  next_visit_day: number | null;
+  next_visit_due: string | null;
+}
+
+/** One row of GET /api/households/{id}/visits, newest first. */
+export interface SavedVisitRow {
+  visit_id: number;
+  visit_day: number;
+  /** YYYY-MM-DD, the server's date. */
+  saved_on: string;
+  /** Fields that needed a look and were dealt with. null for visits saved before this was kept. */
+  reviews_resolved: number | null;
+}
+
+/** GET /api/reports/monthly. Plain counts. */
+export interface MonthlySummary {
+  month: string; // YYYY-MM
+  as_of: string; // the day "overdue now" was counted
+  visits_done: number;
+  overdue_now: number;
+  babies_visited: number;
+  danger_sign_present: number;
+  with_not_taken: number;
+}
+
 /** One row of GET /api/households. */
 export interface HouseholdSummary {
   id: number;

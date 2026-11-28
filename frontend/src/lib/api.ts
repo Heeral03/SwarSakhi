@@ -1,7 +1,7 @@
 import { mockExtract } from './mock';
 import type {
   BabyDetail, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
-  HouseholdSummary, Me, RegisterBaby, SavedVisit, VisitOutput,
+  HouseholdSummary, Me, MonthlySummary, RecordRow, RegisterBaby, SavedVisit, SavedVisitRow, VisitOutput,
 } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
@@ -74,6 +74,12 @@ export const api = {
     apiFetch<BabyDetail>('/api/households', { method: 'POST', body: JSON.stringify(baby) }),
 
   baby: (householdId: number) => apiFetch<BabyDetail>(`/api/households/${householdId}`),
+
+  records: () => apiFetch<RecordRow[]>('/api/households/records'),
+
+  babyVisits: (householdId: number) => apiFetch<SavedVisitRow[]>(`/api/households/${householdId}/visits`),
+
+  monthly: (month: string) => apiFetch<MonthlySummary>(`/api/reports/monthly?month=${month}`),
 
   form: (visitDay: number) => apiFetch<FormField[]>(`/api/form?visit_day=${visitDay}`),
 
