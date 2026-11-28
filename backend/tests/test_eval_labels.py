@@ -222,3 +222,23 @@ def test_an_unlabeled_entry_still_needs_a_valid_header(rules, change, message) -
 
 def test_ids_must_be_unique_across_labeled_and_unlabeled(rules) -> None:
     assert "u1: id is used more than once" in errors(rules, unlabeled(), unlabeled())
+
+
+# --- spans ---
+
+
+def test_a_span_may_be_a_string_or_a_list(rules) -> None:
+    entry = label()
+    entry["expected"]["cord"]["span"] = "naal, SOOKHI"  # same word matching as the verifier
+    entry["expected"]["mother_bleeding"]["span"] = ["zyada bleeding", "Vajan 2.8"]  # any sentence
+    loaded = parse_labels([entry], rules)[0]
+    assert loaded.expected["cord"].spans == ["naal, SOOKHI"]
+    assert loaded.expected["mother_bleeding"].spans == ["zyada bleeding", "Vajan 2.8"]
+    assert loaded.expected["baby_weight"].spans == []
+
+
+@pytest.mark.parametrize("span", ["naal geeli", "Naal sookh", "", ["Naal sookhi", "never said"], []])
+def test_a_span_that_is_not_in_the_text_is_an_error(rules, span) -> None:
+    entry = label()
+    entry["expected"]["cord"]["span"] = span
+    assert "r01: cord: span" in errors(rules, entry)

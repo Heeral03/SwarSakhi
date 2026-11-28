@@ -45,6 +45,25 @@ class FieldOutcome:
 
 
 @dataclass
+class FieldLine:
+    """One report line. Every labeled field has one, and so does any field never said."""
+
+    recap_id: str
+    field: str
+    label: str
+    value: str | None
+    number: str | None  # number fields
+    polarity: str | None
+    quote: str | None
+    status: str
+    warnings: list[str]
+    gaps: list[str]
+    verdict: str  # "correct", "wrong", "silent wrong", "missed", "silent missed"
+    reasons: list[str]
+    note: str = ""
+
+
+@dataclass
 class CaseScore:
     recap_id: str
     setting: str
@@ -55,6 +74,28 @@ class CaseScore:
     silent_wrong: list[Finding] = dc_field(default_factory=list)
     silent_missed: list[Finding] = dc_field(default_factory=list)  # said, left empty, not flagged
     false_flags: list[Finding] = dc_field(default_factory=list)
+    lines: list[FieldLine] = dc_field(default_factory=list)
+
+
+def _holds(text: str | None, span: str) -> bool:
+    """Does `text` contain the whole span as a run of whole words?"""
+    words, part = normalize(text or "").split(), normalize(span).split()
+    return bool(part) and any(words[i : i + len(part)] == part for i in range(len(words) - len(part) + 1))
+
+
+def _parts_of_others(value: str | None, key: str, label: Label) -> list[str]:
+    """Other fields labeled in the same sentence whose span the value holds."""
+    own = label.expected.get(key)
+    if own is None:
+        return []
+    sentence = normalize(own.sentence)
+    return [
+        other
+        for other, expected in label.expected.items()
+        if other != key
+        and normalize(expected.sentence) == sentence
+        and any(_holds(value, span) for span in expected.spans)
+    ]
 
 
 class _Recap:
@@ -125,14 +166,27 @@ def _invented(item: ExtractedField, kind: str, recap: _Recap) -> list[str]:
 
 
 def _wrong_reasons(
-    item: ExtractedField, expected: Expected, kind: str, yes_no: bool, recap: _Recap
+    item: ExtractedField, key: str, label: Label, kind: str, yes_no: bool, recap: _Recap
 ) -> list[str]:
-    """Metric 2: overlap with the labeled sentence, same number, same yes/no answer."""
+    """Metric 2: the right words, the same number, the same yes/no answer.
+
+    A text field with a span must hold the whole span. Without one, its words must overlap
+    the labeled sentence. A number field's words must overlap the sentence (or a span).
+    """
+    expected = label.expected[key]
     if not _filled(item):
         return [f"not filled ({item.status})"]
     reasons = []
-    if not _overlaps(_positions(recap, item, kind), recap.spans(expected.sentence)):
-        reasons.append("a different part of the recap")
+    if kind == "text" and expected.spans:
+        if not any(_holds(item.value, span) for span in expected.spans):
+            reasons.append("does not hold the labeled span")
+            reasons += [f"holds the part labeled for {other}" for other in _parts_of_others(item.value, key, label)]
+    else:
+        places = recap.spans(expected.sentence)
+        for span in expected.spans:
+            places += recap.spans(span)
+        if not _overlaps(_positions(recap, item, kind), places):
+            reasons.append("a different part of the recap")
     if kind == "number":
         matches = (
             item.value is None
@@ -170,8 +224,18 @@ def _cut_words(
 def _label_text(expected: Expected | None) -> str:
     if expected is None:
         return "not said"
+    words = "span: " + " OR ".join(expected.spans) if expected.spans else f"sentence: {expected.sentence}"
     extra = [f"number {expected.number}" if expected.number else "", expected.polarity or ""]
-    return " | ".join([expected.sentence, *(x for x in extra if x)])
+    kept = ", ".join(x for x in extra if x)
+    return f"{words} [{kept}]" if kept else words
+
+
+def _verdict(filled: bool, wrong: list[str], flagged: bool) -> str:
+    if not filled:
+        return "missed" if flagged else "silent missed"
+    if not wrong:
+        return "correct"
+    return "wrong" if flagged else "silent wrong"
 
 
 def score_case(label: Label, result: ExtractionResult, rules: Rules) -> CaseScore:
@@ -207,7 +271,7 @@ def score_case(label: Label, result: ExtractionResult, rules: Rules) -> CaseScor
             if _filled(item):
                 wrong = ["filled, but the label says it was not said"]
         else:
-            reasons = _wrong_reasons(item, expected, kind, key in yes_no, recap)
+            reasons = _wrong_reasons(item, key, label, kind, key in yes_no, recap)
             correct = not reasons
             score.fields.append(FieldOutcome(key, correct, reasons))
             wrong = list(reasons)
@@ -219,6 +283,20 @@ def score_case(label: Label, result: ExtractionResult, rules: Rules) -> CaseScor
                 cut = _cut_words(item, expected, others, recap, risky)
                 if cut:
                     wrong.append(f"cut words change the meaning: {', '.join(cut)}")
+
+        if expected is not None or _filled(item):
+            also = _parts_of_others(item.value, key, label) if correct and kind == "text" else []
+            score.lines.append(
+                FieldLine(
+                    recap_id=label.id, field=key, label=_label_text(expected),
+                    value=item.display_text if kind == "number" else item.value,
+                    number=item.value if kind == "number" else None,
+                    polarity=item.polarity, quote=item.quote, status=item.status,
+                    warnings=list(item.warnings), gaps=list(gaps.get(key, [])),
+                    verdict=_verdict(_filled(item), wrong, flagged), reasons=list(wrong),
+                    note=f"also holds the part of: {', '.join(also)}" if also else "",
+                )
+            )
 
         if wrong and not flagged:
             target = score.silent_wrong if _filled(item) else score.silent_missed

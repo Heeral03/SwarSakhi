@@ -592,3 +592,20 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 173. A leading "- ", "• ", "* " or "– " (a space is required after it) is removed, on every line,
     from `value`, `display_text` and `sentence_text`, including unsplittable recaps. The quote,
     the recap, verification and sentence splitting are unchanged. "-2" and "खाने-पीने" stay.
+
+## P3 C1: span labels
+
+174. **Text field with a span:** correct only if the value holds one whole span (verifier word
+    matching), in whichever sentence. Without a span the overlap rule stays. If the value misses
+    its own span but holds another field's span from the same sentence, that is named.
+175. **Number fields with a span** (reading of "use the number rule as before"): their value is
+    only the number, so containment cannot apply. Correct means the shown words overlap the
+    labeled sentence or a span, and the number matches. No current number span lies outside its
+    sentence, so spans change no number result; two equal numbers in one sentence stay
+    indistinguishable.
+176. **Both facts in one box** (own span plus another's) stays "correct", as specified; the
+    report notes it on the line.
+177. **Unchanged:** the meaning-cut check still compares against the whole labeled sentence.
+    This updates item 170: a wrong half is now caught for text fields that have a span.
+178. **37 spans** were added to 7 draft labels (r03 has none). They are part of the draft to be
+    reviewed.

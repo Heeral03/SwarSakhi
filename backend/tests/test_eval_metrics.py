@@ -46,6 +46,10 @@ def names(findings) -> list[str]:
 
 @pytest.fixture
 def score(rules):
+    rules["fields"] += [
+        {"id": "eyes", "label": "Test eyes", "kind": "text"},
+        {"id": "activity", "label": "Test activity", "kind": "text"},
+    ]
     return lambda lab, res: score_case(lab, res, rules)
 
 
@@ -302,3 +306,96 @@ def test_evaluate_runs_the_same_extract_as_the_endpoint(rules, fake_client) -> N
     got = evaluate(label(CORD, gaps=["feeding"]), client, rules)
     assert len(client.calls) == 1
     assert got.fields[0].correct and got.gaps_caught == ["feeding"] and got.invented == []
+
+
+# --- span labels ---
+
+TWO = "Naal sookhi hai, aankhen saaf hain."
+
+
+def spans_label(**fields) -> Label:
+    text = f"{TWO} Doodh pee raha hai. Raat ko bhi pilati hai. Vajan 3.2 kilo hai. Temperature 98.6 hai."
+    return Label(id="s1", setting="hinglish", visit_day=14, text=text, expected=fields, expected_gaps=[])
+
+
+TWO_FACTS = dict(
+    cord={"sentence": TWO, "span": "Naal sookhi hai"},
+    eyes={"sentence": TWO, "span": "aankhen saaf hain"},
+)
+
+
+def line(got, key):
+    return next(x for x in got.lines if x.field == key)
+
+
+def test_a_value_that_holds_the_span_is_correct(score) -> None:
+    got = score(spans_label(**TWO_FACTS), result(filled("cord", "Naal sookhi hai"), filled("eyes", "aankhen saaf hain")))
+    assert [(f.field, f.correct) for f in got.fields] == [("cord", True), ("eyes", True)]
+    assert got.silent_wrong == []
+
+
+def test_part_of_a_span_is_not_enough(score) -> None:
+    got = score(spans_label(cord=TWO_FACTS["cord"]), result(filled("cord", "Naal sookhi")))
+    assert not got.fields[0].correct
+
+
+def test_the_wrong_part_of_a_shared_sentence_is_silent_wrong(score) -> None:
+    got = score(spans_label(**TWO_FACTS), result(filled("cord", "aankhen saaf hain"), filled("eyes", "aankhen saaf hain")))
+    cord = next(f for f in got.fields if f.field == "cord")
+    assert not cord.correct and "holds the part labeled for eyes" in cord.reasons
+    assert names(got.silent_wrong) == ["cord"]
+    assert line(got, "cord").verdict == "silent wrong"
+
+
+def test_the_wrong_part_with_a_warning_is_wrong_but_not_silent(score) -> None:
+    got = score(spans_label(**TWO_FACTS), result(
+        filled("cord", "aankhen saaf hain", warnings=["negation_next_to_quote"]), filled("eyes", "aankhen saaf hain")))
+    assert got.silent_wrong == [] and line(got, "cord").verdict == "wrong"
+
+
+def test_both_facts_in_one_box_stay_correct_but_are_noted(score) -> None:
+    got = score(spans_label(**TWO_FACTS), result(filled("cord", TWO), filled("eyes", "aankhen saaf hain")))
+    assert next(f for f in got.fields if f.field == "cord").correct
+    assert line(got, "cord").note == "also holds the part of: eyes"
+
+
+@pytest.mark.parametrize("value", ["Doodh pee raha hai.", "Raat ko bhi pilati hai."])
+def test_any_span_in_a_list_counts_even_in_another_sentence(score, value) -> None:
+    lab = spans_label(feeding={"sentence": "Doodh pee raha hai.", "span": ["Doodh pee raha hai", "raat ko bhi pilati hai"]})
+    assert score(lab, result(filled("feeding", value))).fields[0].correct
+
+
+def test_without_a_span_the_old_overlap_rule_still_applies(score) -> None:
+    got = score(spans_label(cord={"sentence": TWO}), result(filled("cord", "aankhen saaf hain")))
+    assert got.fields[0].correct
+
+
+def test_a_yes_no_field_with_a_span_list_still_needs_the_right_answer(score) -> None:
+    lab = spans_label(baby_danger_signs={"sentence": TWO, "span": ["Naal sookhi", "pilati hai"], "polarity": "present"})
+    good = score(lab, result(filled("baby_danger_signs", "Raat ko bhi pilati hai.", polarity="present")))
+    bad = score(lab, result(filled("baby_danger_signs", "Raat ko bhi pilati hai.", polarity="absent")))
+    assert good.fields[0].correct and not bad.fields[0].correct
+
+
+@pytest.mark.parametrize(
+    ("number", "display", "correct"),
+    [("3.2", "Vajan 3.2 kilo hai.", True), ("9.9", "Vajan 3.2 kilo hai.", False), ("3.2", "Doodh pee raha hai.", False)],
+)
+def test_number_fields_with_a_span_keep_the_number_rule(score, number, display, correct) -> None:
+    lab = spans_label(baby_weight={"sentence": "Vajan 3.2 kilo hai.", "span": "Vajan 3.2 kilo", "number": "3.2"})
+    got = score(lab, result(filled("baby_weight", number, "3.2 kilo", display=display)))
+    assert got.fields[0].correct is correct
+
+
+def test_every_labeled_field_gets_one_line_with_a_verdict(score) -> None:
+    lab = spans_label(**TWO_FACTS, feeding={"sentence": "Doodh pee raha hai."},
+                      baby_weight={"sentence": "Vajan 3.2 kilo hai.", "number": "3.2"})
+    got = score(lab, result(
+        filled("cord", "Naal sookhi hai"), blank("eyes"), blank("feeding", "cleared", reason="quote_not_found"),
+        filled("baby_weight", "3.2", display="Vajan 3.2 kilo hai."), filled("activity", "Doodh pee raha hai.")))
+    assert {(x.field, x.verdict) for x in got.lines} == {
+        ("cord", "correct"), ("eyes", "silent missed"), ("feeding", "missed"),
+        ("baby_weight", "correct"), ("activity", "silent wrong")}
+    assert line(got, "cord").label == "span: Naal sookhi hai"
+    assert line(got, "activity").label == "not said"
+    assert line(got, "baby_weight").label == "sentence: Vajan 3.2 kilo hai. [number 3.2]"

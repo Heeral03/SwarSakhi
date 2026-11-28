@@ -37,6 +37,7 @@ A person writes them by hand. Use invented content only: the file is committed t
 | `text` | The recap exactly as Wispr Flow typed it. Do not correct it |
 | `expected` | Only the fields that **were said**. A field that was not said must not appear |
 | `expected.<field>.sentence` | The exact sentence from `text` that holds the fact |
+| `expected.<field>.span` | Optional. The exact words for this one fact: a string, or a list where any one counts. Must be in `text` (any sentence). Text field: the app's value must hold the whole span; this replaces the sentence-overlap rule. Number field: the number rule is unchanged, and a span only adds an allowed place |
 | `expected.<field>.number` | Number fields. The number that counts (after a correction, the corrected one). Leave it out if no number can be read, for example if she said only "bukhar nahi" |
 | `expected.<field>.polarity` | `present` or `absent`. **Required** for yes/no fields, not allowed elsewhere |
 | `expected_gaps` | Required fields for this day that were **not** said |

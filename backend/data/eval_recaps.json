@@ -6,11 +6,13 @@
     "text": "Aaj Sunita ke ghar gayi thi. Baccha doodh acche se pee raha hai aur bachche ka vajan 2.9 kg hai. Temperature 98.4 hai. Naal sookhi hai aur saaf hai. Aankhen bhi saaf hain. Koi paani nahi hai. Baccha active hai aur zor se rota hai. Koi khatre ka nishan nahi hai.\n\nMaa ko zyada bleeding nahi hai aur yeh maa ka temperature bhi 98.6 hai. Maa bhi theek lag rahi hai. Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai.",
     "expected": {
       "feeding": {
-        "sentence": "Baccha doodh acche se pee raha hai aur bachche ka vajan 2.9 kg hai."
+        "sentence": "Baccha doodh acche se pee raha hai aur bachche ka vajan 2.9 kg hai.",
+        "span": "Baccha doodh acche se pee raha hai"
       },
       "baby_weight": {
         "sentence": "Baccha doodh acche se pee raha hai aur bachche ka vajan 2.9 kg hai.",
-        "number": "2.9"
+        "number": "2.9",
+        "span": "bachche ka vajan 2.9 kg hai"
       },
       "baby_temperature": {
         "sentence": "Temperature 98.4 hai.",
@@ -20,7 +22,11 @@
         "sentence": "Naal sookhi hai aur saaf hai."
       },
       "eyes": {
-        "sentence": "Aankhen bhi saaf hain."
+        "sentence": "Aankhen bhi saaf hain.",
+        "span": [
+          "Aankhen bhi saaf hain",
+          "Koi paani nahi hai"
+        ]
       },
       "activity": {
         "sentence": "Baccha active hai aur zor se rota hai."
@@ -31,20 +37,24 @@
       },
       "mother_bleeding": {
         "sentence": "Maa ko zyada bleeding nahi hai aur yeh maa ka temperature bhi 98.6 hai.",
-        "polarity": "absent"
+        "polarity": "absent",
+        "span": "Maa ko zyada bleeding nahi hai"
       },
       "mother_temperature": {
         "sentence": "Maa ko zyada bleeding nahi hai aur yeh maa ka temperature bhi 98.6 hai.",
-        "number": "98.6"
+        "number": "98.6",
+        "span": "maa ka temperature bhi 98.6 hai"
       },
       "mother_general": {
         "sentence": "Maa bhi theek lag rahi hai."
       },
       "advice_given": {
-        "sentence": "Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai."
+        "sentence": "Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai.",
+        "span": "bachche ko garam rakhe"
       },
       "referral_noted": {
-        "sentence": "Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai."
+        "sentence": "Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai.",
+        "span": "abhi refer karne ki koi zarurat nahi hai"
       }
     },
     "expected_gaps": [],
@@ -57,21 +67,26 @@
     "text": "Aaj subah Geeta ke ghar gayi thi aur unka bachcha acche se doodh pee raha hai. Vajan 3.1 kg hai, temperature 99.2 hai. Naal sookh kar gir gayi hai aur aankhen to saaf hain. Bachcha active hai. Maa ko bleeding nahi hai. Maa ka temperature 99.6 hai. Maa theek hai. Maine maa ko sirf maa ka doodh pilane ko abhi bola hai.",
     "expected": {
       "feeding": {
-        "sentence": "Aaj subah Geeta ke ghar gayi thi aur unka bachcha acche se doodh pee raha hai."
+        "sentence": "Aaj subah Geeta ke ghar gayi thi aur unka bachcha acche se doodh pee raha hai.",
+        "span": "unka bachcha acche se doodh pee raha hai"
       },
       "baby_weight": {
         "sentence": "Vajan 3.1 kg hai, temperature 99.2 hai.",
-        "number": "3.1"
+        "number": "3.1",
+        "span": "Vajan 3.1 kg hai"
       },
       "baby_temperature": {
         "sentence": "Vajan 3.1 kg hai, temperature 99.2 hai.",
-        "number": "99.2"
+        "number": "99.2",
+        "span": "temperature 99.2 hai"
       },
       "cord": {
-        "sentence": "Naal sookh kar gir gayi hai aur aankhen to saaf hain."
+        "sentence": "Naal sookh kar gir gayi hai aur aankhen to saaf hain.",
+        "span": "Naal sookh kar gir gayi hai"
       },
       "eyes": {
-        "sentence": "Naal sookh kar gir gayi hai aur aankhen to saaf hain."
+        "sentence": "Naal sookh kar gir gayi hai aur aankhen to saaf hain.",
+        "span": "aankhen to saaf hain"
       },
       "activity": {
         "sentence": "Bachcha active hai."
@@ -150,23 +165,28 @@
     "expected": {
       "baby_weight": {
         "sentence": "Bachche ka 3.2 وزن kg hai aur temperature 98.6 hai.",
-        "number": "3.2"
+        "number": "3.2",
+        "span": "Bachche ka 3.2 وزن kg hai"
       },
       "baby_temperature": {
         "sentence": "Bachche ka 3.2 وزن kg hai aur temperature 98.6 hai.",
-        "number": "98.6"
+        "number": "98.6",
+        "span": "temperature 98.6 hai"
       },
       "feeding": {
         "sentence": "Bachcha doodh bhi acche se pee raha hai."
       },
       "cord": {
-        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai."
+        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai.",
+        "span": "Naal sookhi hai"
       },
       "eyes": {
-        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai."
+        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai.",
+        "span": "aankhen saaf hain"
       },
       "activity": {
-        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai."
+        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai.",
+        "span": "bachcha active hai"
       },
       "baby_danger_signs": {
         "sentence": "Koi khatre ka nishan nahi hai.",
@@ -178,10 +198,12 @@
       },
       "mother_temperature": {
         "sentence": "Maa ka temperature 98.4 hai aur maa theek hai.",
-        "number": "98.4"
+        "number": "98.4",
+        "span": "Maa ka temperature 98.4 hai"
       },
       "mother_general": {
-        "sentence": "Maa ka temperature 98.4 hai aur maa theek hai."
+        "sentence": "Maa ka temperature 98.4 hai aur maa theek hai.",
+        "span": "maa theek hai"
       },
       "advice_given": {
         "sentence": "Maine garam rakhne ko bola hai."
@@ -205,13 +227,18 @@
         "number": "98.6"
       },
       "feeding": {
-        "sentence": "doodh pee raha hai"
+        "sentence": "doodh pee raha hai",
+        "span": [
+          "doodh pee raha hai",
+          "raat ko bhi pilati hai"
+        ]
       },
       "cord": {
         "sentence": "naal pehle hi gir gayi hai"
       },
       "eyes": {
-        "sentence": "saaf hai aur aankhen saaf hain"
+        "sentence": "saaf hai aur aankhen saaf hain",
+        "span": "aankhen saaf hain"
       },
       "activity": {
         "sentence": "bachcha active bhi hai aur rota bhi hai"
@@ -243,7 +270,8 @@
       },
       "baby_weight": {
         "sentence": "Saans tez chal rahi hai aur bachche ka 2.5 وزن kg hai.",
-        "number": "2.5"
+        "number": "2.5",
+        "span": "bachche ka 2.5 وزن kg hai"
       },
       "baby_temperature": {
         "sentence": "Temperature 99.8 hai.",
@@ -256,22 +284,31 @@
         "sentence": "Aankhen saaf hain."
       },
       "activity": {
-        "sentence": "Baccha sust sa hai aur maa ko zyada bleeding nahi hai."
+        "sentence": "Baccha sust sa hai aur maa ko zyada bleeding nahi hai.",
+        "span": "Baccha sust sa hai"
       },
       "baby_danger_signs": {
         "sentence": "Saans tez chal rahi hai aur bachche ka 2.5 وزن kg hai.",
-        "polarity": "present"
+        "polarity": "present",
+        "span": [
+          "Saans tez chal rahi hai",
+          "doodh nahi pee raha hai",
+          "sust sa hai"
+        ]
       },
       "mother_bleeding": {
         "sentence": "Baccha sust sa hai aur maa ko zyada bleeding nahi hai.",
-        "polarity": "absent"
+        "polarity": "absent",
+        "span": "maa ko zyada bleeding nahi hai"
       },
       "mother_temperature": {
         "sentence": "Maa ka temperature normal hai, 98.6, aur maine turant refer kiya hai.",
-        "number": "98.6"
+        "number": "98.6",
+        "span": "Maa ka temperature normal hai, 98.6"
       },
       "referral_noted": {
-        "sentence": "Maa ka temperature normal hai, 98.6, aur maine turant refer kiya hai."
+        "sentence": "Maa ka temperature normal hai, 98.6, aur maine turant refer kiya hai.",
+        "span": "maine turant refer kiya hai"
       }
     },
     "expected_gaps": [],
@@ -288,20 +325,25 @@
       },
       "baby_weight": {
         "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।",
-        "number": "3"
+        "number": "3",
+        "span": "बच्चे का वजन 3 kg है"
       },
       "baby_temperature": {
         "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।",
-        "number": "98.4"
+        "number": "98.4",
+        "span": "तापमान 98.4 है"
       },
       "cord": {
-        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।"
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।",
+        "span": "नाल सूखी है"
       },
       "eyes": {
-        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।"
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।",
+        "span": "आंखें साफ हैं"
       },
       "activity": {
-        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।"
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।",
+        "span": "बच्चा सक्रिय है और जोर से रोता है"
       },
       "baby_danger_signs": {
         "sentence": "कोई खतरे का निशान नहीं है।",
@@ -319,10 +361,12 @@
         "sentence": "मां ठीक है।"
       },
       "advice_given": {
-        "sentence": "मैंने मां को बच्चे को गरम रखने को कहा और अभी refer करने की कोई ज़रूरत नहीं है।"
+        "sentence": "मैंने मां को बच्चे को गरम रखने को कहा और अभी refer करने की कोई ज़रूरत नहीं है।",
+        "span": "बच्चे को गरम रखने को कहा"
       },
       "referral_noted": {
-        "sentence": "मैंने मां को बच्चे को गरम रखने को कहा और अभी refer करने की कोई ज़रूरत नहीं है।"
+        "sentence": "मैंने मां को बच्चे को गरम रखने को कहा और अभी refer करने की कोई ज़रूरत नहीं है।",
+        "span": "refer करने की कोई ज़रूरत नहीं है"
       }
     },
     "expected_gaps": [],
@@ -336,16 +380,19 @@
     "expected": {
       "mother_bleeding": {
         "sentence": "माँ को bleeding नहीं है, माँ को बुखार नहीं है।",
-        "polarity": "absent"
+        "polarity": "absent",
+        "span": "माँ को bleeding नहीं है"
       },
       "mother_general": {
         "sentence": "माँ ठीक लग रही हैं लेकिन थोड़ा कमजोर लग रही हैं।"
       },
       "advice_given": {
-        "sentence": "मैंने माँ को खाने-पीने का ध्यान रखने को कहा है और बच्चा दूध पी रहा है।"
+        "sentence": "मैंने माँ को खाने-पीने का ध्यान रखने को कहा है और बच्चा दूध पी रहा है।",
+        "span": "खाने-पीने का ध्यान रखने को कहा है"
       },
       "feeding": {
-        "sentence": "मैंने माँ को खाने-पीने का ध्यान रखने को कहा है और बच्चा दूध पी रहा है।"
+        "sentence": "मैंने माँ को खाने-पीने का ध्यान रखने को कहा है और बच्चा दूध पी रहा है।",
+        "span": "बच्चा दूध पी रहा है"
       }
     },
     "expected_gaps": [

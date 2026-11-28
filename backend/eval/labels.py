@@ -34,6 +34,14 @@ class Expected(BaseModel):
     sentence: str  # the exact sentence from the text that holds the fact
     number: Optional[str] = None  # number fields; leave out when no digits mean a value
     polarity: Optional[Literal["present", "absent"]] = None  # yes/no fields
+    # The exact words for this one fact. With several, any one counts.
+    span: Optional[str | list[str]] = None
+
+    @property
+    def spans(self) -> list[str]:
+        if self.span is None:
+            return []
+        return [self.span] if isinstance(self.span, str) else list(self.span)
 
     @field_validator("number", mode="before")
     @classmethod
@@ -83,6 +91,12 @@ def _check(label: Label, rules: Rules) -> list[str]:
         words = normalize(expected.sentence).split()
         if not words or not find_quote(words, recap):
             problems.append(f"{key}: sentence not found in the text: {expected.sentence!r}")
+        if expected.span is not None and not expected.spans:
+            problems.append(f"{key}: span is an empty list")
+        for span in expected.spans:
+            parts = normalize(span).split()
+            if not parts or not find_quote(parts, recap):
+                problems.append(f"{key}: span not found in the text: {span!r}")
         if expected.number is not None:
             said = read_numbers(expected.sentence)
             if specs[key].kind != "number":
