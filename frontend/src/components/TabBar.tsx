@@ -1,9 +1,9 @@
-import { BarChart3, CalendarDays, FolderOpen } from 'lucide-react';
+import { BarChart3, FolderOpen, House } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { t } from '../lib/i18n';
 
 const TABS = [
-  { id: 'today', to: '/', icon: CalendarDays, label: 'tabs.today' },
+  { id: 'today', to: '/', icon: House, label: 'tabs.today' },
   { id: 'records', to: '/records', icon: FolderOpen, label: 'tabs.records' },
   { id: 'report', to: '/report', icon: BarChart3, label: 'tabs.report' },
 ] as const;
@@ -15,7 +15,7 @@ export type Tab = (typeof TABS)[number]['id'];
  * one task with one way out, and so is adding a baby.
  */
 export function tabFor(pathname: string): Tab | null {
-  if (/^\/(baby|mother)\/\d+\/?$/.test(pathname)) return 'records';
+  if (/^\/(baby|mother|record\/visit)\/\d+\/?$/.test(pathname)) return 'records';
   return TABS.find((tab) => tab.to === pathname)?.id ?? null;
 }
 

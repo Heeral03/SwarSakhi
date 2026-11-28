@@ -33,7 +33,7 @@ test('Home is a Hindi question and one big button per baby, in the order given',
   expect(rows[0].textContent).toContain(`${t('home.visitDay', { day: 3 })} · 24 मार्च`);
 });
 
-test('Saved says done, shows the next date, and has two buttons', async () => {
+test('Saved says done, shows the next date, and has three buttons', async () => {
   vi.spyOn(api, 'visit').mockResolvedValue({
     id: 1, household_id: 1, mother_name: 'M', baby_name: 'Baby 1', visit_day: 3, recap_text: 'x',
     saved_at: null, next_visit_day: 7, next_visit_date: '2026-03-28', next_visit_state: 'upcoming', fields: [],
@@ -47,5 +47,7 @@ test('Saved says done, shows the next date, and has two buttons', async () => {
   );
   await screen.findByText('28 मार्च');
   expect(screen.getByRole('heading', { name: t('saved.title') })).toBeTruthy();
-  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([t('saved.copyBlocks'), t('saved.home')]);
+  expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+    t('saved.copyBlocks'), t('saved.seeDetails'), t('saved.home'),
+  ]);
 });

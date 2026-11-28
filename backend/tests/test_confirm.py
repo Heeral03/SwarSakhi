@@ -479,3 +479,10 @@ def test_after_the_last_visit_day_there_is_no_next_visit(client, session, body) 
 def test_a_visit_from_a_canned_result_is_marked_mock(client, session, body, source, mock) -> None:
     assert post(client, body | {"ai_source": source}).status_code == 200
     assert session.exec(select(Visit)).one().is_mock is mock
+
+
+def test_a_saved_visit_carries_the_hindi_field_names(client, body) -> None:
+    post(client, body)
+    fields = {f["id"]: f for f in client.get("/api/visits/1").json()["fields"]}
+    labels = {f["id"]: f["label_hi"] for f in load_rules()["fields"]}
+    assert {key: f["label_hi"] for key, f in fields.items()} == labels

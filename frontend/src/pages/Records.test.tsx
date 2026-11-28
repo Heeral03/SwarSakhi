@@ -9,6 +9,7 @@ import type { BabyDetail, RecordRow, SavedVisitRow, VisitOutput } from '../lib/t
 import Baby from './Baby';
 import Output from './Output';
 import Records from './Records';
+import VisitRecord from './VisitRecord';
 
 const row = (id: number, over: Partial<RecordRow> = {}): RecordRow => ({
   id, mother_name: `माँ ${id}`, baby_name: '', twin_order: null, birth_date: '2026-11-25', age_days: 3, status: 'pending',
@@ -62,6 +63,7 @@ function open(path: string) {
           <Route path="/records" element={<Records />} />
           <Route path="/baby/:householdId" element={<Baby />} />
           <Route path="/visit/:visitId/output" element={<Output />} />
+          <Route path="/record/visit/:visitId" element={<VisitRecord />} />
           <Route path="*" element={<p>other page</p>} />
         </Routes>
         <Spy />
@@ -77,7 +79,7 @@ const tap = (name: string) => fireEvent.click(screen.getByRole('button', { name 
 test('records lists every baby with age, next visit and a status in words', async () => {
   open('/records?show=babies');
   await screen.findByText('मीरा');
-  const [one, two, three] = cards();
+  const [three, two, one] = cards(); // newest saved first
   expect(one).toContain('मीरा'); // the mother leads the card
   expect(one).toContain('3 दिन');
   expect(one).toContain('जन्म 25 नव');
@@ -140,8 +142,9 @@ test('the add button goes to the register page', async () => {
 test('the profile shows the baby, the next date big, and each saved visit', async () => {
   open('/baby/4');
   await screen.findByRole('heading', { name: 'गुड़िया' });
-  expect(screen.getByText(/माँ: मीरा/)).toBeTruthy();
-  expect(screen.getByText(/जन्म: 18 नवंबर/)).toBeTruthy();
+  const saved_ = screen.getByRole('region', { name: t('saved.details') });
+  expect(saved_.textContent).toContain(`${t('saved.motherName')}मीरा`);
+  expect(saved_.textContent).toContain(`${t('register.birthDate')}18 नवंबर`);
   const next = screen.getByTestId('next-date');
   expect(next.textContent).toBe('25 नवंबर');
   expect(next.className).toContain('text-[32px]');
@@ -195,15 +198,24 @@ test('if the visits cannot load, the profile says so and can retry', async () =>
   await screen.findByRole('list', { name: t('profile.visits') });
 });
 
-test('a visit opens its copy page, and back returns to this baby', async () => {
+test('a visit opens what was saved, then its copy page, and back leads home to this baby', async () => {
+  vi.spyOn(api, 'visit').mockResolvedValue({
+    id: 12, household_id: 4, mother_name: 'मीरा', baby_name: 'गुड़िया', visit_day: 3, recap_text: 'x', saved_at: null,
+    next_visit_day: null, next_visit_date: null, next_visit_state: null, fields: [],
+  });
   vi.spyOn(api, 'output').mockResolvedValue({
     visit_id: 12, household_id: 4, mother_name: 'मीरा', baby_name: 'गुड़िया', visit_day: 3, blocks: [], follow_ups: [],
   } satisfies VisitOutput);
   open('/baby/4?tab=visits');
   await screen.findByRole('list', { name: t('profile.visits') });
   fireEvent.click(screen.getAllByRole('button', { name: new RegExp(t('profile.view')) })[0]);
+  expect(at).toBe('/record/visit/12');
+  fireEvent.click(await screen.findByRole('button', { name: t('visit.openCopy') }));
   expect(at).toBe('/visit/12/output');
   fireEvent.click(await screen.findByRole('link', { name: t('back') }));
+  await waitFor(() => expect(at).toBe('/record/visit/12'));
+  await screen.findByRole('button', { name: t('visit.openCopy') });
+  tap(t('back'));
   await waitFor(() => expect(at).toBe('/baby/4'));
 });
 

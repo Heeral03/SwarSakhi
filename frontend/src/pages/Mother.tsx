@@ -1,8 +1,10 @@
 import { Baby, ChevronRight, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Avatar from '../components/Avatar';
 import BackPill from '../components/BackPill';
+import DetailList from '../components/DetailList';
+import SavedBanner from '../components/SavedBanner';
 import Button from '../components/Button';
 import Choices from '../components/Choices';
 import EntryForm from '../components/EntryForm';
@@ -72,13 +74,19 @@ function DeliveryForm({ motherId, onDone, onCancel }: { motherId: number; onDone
 function Overview({ mother, reload }: { mother: MotherDetail; reload: () => void }) {
   const navigate = useNavigate();
   const [writing, setWriting] = useState<Writing>(null);
+  const [justWrote, setJustWrote] = useState(false);
   const open = mother.pregnancies.find((p) => !p.delivery_date);
   const last = mother.pregnancies.find((p) => p.delivery_date);
   const canPnc = Boolean(last) || mother.babies.length > 0;
   const who = { id: mother.id, name: mother.name, village: mother.village };
   const done = () => {
     setWriting(null);
+    setJustWrote(true);
     reload();
+  };
+  const start = (what: Writing) => {
+    setJustWrote(false);
+    setWriting(what);
   };
 
   return (
@@ -93,12 +101,7 @@ function Overview({ mother, reload }: { mother: MotherDetail; reload: () => void
           )}
         </div>
       )}
-      {last?.delivery_date && (
-        <p className={`mt-3 ${card}`}>
-          {t('mother.delivered', { date: formatDate(last.delivery_date), place: t(`place.${last.delivery_place!}`) })}
-        </p>
-      )}
-      {mother.note && <p className="mt-2 whitespace-pre-wrap break-words px-1 text-small text-muted">{mother.note}</p>}
+      {justWrote && <SavedBanner />}
 
       {writing === 'delivery' && <DeliveryForm motherId={mother.id} onDone={done} onCancel={() => setWriting(null)} />}
       {(writing === 'anc' || writing === 'pnc') && (
@@ -114,21 +117,49 @@ function Overview({ mother, reload }: { mother: MotherDetail; reload: () => void
         <div className="mt-3 space-y-2">
           {open ? (
             <>
-              <Button className="min-h-[56px]" onClick={() => setWriting('anc')}>
+              <Button className="min-h-[56px]" onClick={() => start('anc')}>
                 <Plus aria-hidden="true" size={20} />
                 {t('mother.addAnc')}
               </Button>
-              <Button variant="secondary" onClick={() => setWriting('delivery')}>{t('mother.delivery')}</Button>
+              <Button variant="secondary" onClick={() => start('delivery')}>{t('mother.delivery')}</Button>
             </>
           ) : (
             canPnc && (
-              <Button className="min-h-[56px]" onClick={() => setWriting('pnc')}>
+              <Button className="min-h-[56px]" onClick={() => start('pnc')}>
                 <Plus aria-hidden="true" size={20} />
                 {t('mother.addPnc')}
               </Button>
             )
           )}
         </div>
+      )}
+
+      {/* Everything saved about her, on the first screen of her profile. */}
+      <DetailList
+        title={t('saved.details')}
+        rows={[
+          [t('mother.name'), mother.name],
+          [t('register.village'), mother.village],
+          [t('register.note'), mother.note],
+          [t('mother.eddLabel'), (open ?? mother.pregnancies[0])?.edd ? formatDate((open ?? mother.pregnancies[0]).edd!) : ''],
+          ...(last?.delivery_date
+            ? [[t('saved.delivery'), `${formatDate(last.delivery_date)} · ${t(`place.${last.delivery_place!}`)}`] as [string, string]]
+            : []),
+        ]}
+      />
+
+      <h2 className="mt-5">{t('mother.notes')}</h2>
+      {mother.entries.length === 0 && <p className="mt-1 text-muted">{t('mother.noNotes')}</p>}
+      {mother.entries.length > 0 && (
+        <ul aria-label={t('mother.notes')} className="mt-2 space-y-2">
+          {mother.entries.map((entry) => (
+            <li key={entry.id} className={`break-words ${card}`}>
+              <p className="font-bold">{entryTitle(entry)}</p>
+              <p className="text-small text-muted">{formatDate(entry.entry_date)}</p>
+              {entry.note && <p className="whitespace-pre-wrap">{entry.note}</p>}
+            </li>
+          ))}
+        </ul>
       )}
 
       <h2 className="mt-5">{t('mother.babies')}</h2>
@@ -196,7 +227,7 @@ function History({ mother }: { mother: MotherDetail }) {
               variant="secondary"
               className="mt-2"
               aria-label={`${t('profile.view')}: ${moment.title} ${formatShortDate(moment.date)}`}
-              onClick={() => navigate(`/visit/${moment.visit!.visit_id}/output`, { state: { backTo: `/mother/${mother.id}?tab=history` } })}
+              onClick={() => navigate(`/record/visit/${moment.visit!.visit_id}`, { state: { backTo: `/mother/${mother.id}?tab=history` } })}
             >
               {t('profile.view')}
             </Button>
@@ -277,6 +308,7 @@ export default function Mother() {
   const motherId = Number(useParams().motherId);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const justSaved = Boolean((useLocation().state as { justSaved?: boolean } | null)?.justSaved);
   const asked = params.get('tab');
   const part: Part = asked === 'history' || asked === 'timeline' ? asked : 'overview';
   const load = useCallback(() => api.mother(motherId), [motherId]);
@@ -286,6 +318,7 @@ export default function Mother() {
   return (
     <main>
       <BackPill onClick={() => navigate('/records?show=mothers')} />
+      {justSaved && <SavedBanner place={t('cat.mothers')} />}
       {data && (
         <div className="flex items-center gap-3">
           <Avatar name={data.name} large />

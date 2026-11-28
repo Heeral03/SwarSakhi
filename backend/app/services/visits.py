@@ -240,7 +240,7 @@ def read_visit(
     rows = _saved_rows(session, visit.id)
     fields = [
         SavedField(
-            id=form.id, label=form.label, kind=form.kind, unit=form.unit, yes_no=form.yes_no,
+            id=form.id, label=form.label, label_hi=form.label_hi, kind=form.kind, unit=form.unit, yes_no=form.yes_no,
             value=row.value, number=row.number, polarity=row.polarity, quote=row.quote,
             source=row.source, status=row.status, added_signs=json.loads(row.added_signs or "[]"),
         )

@@ -18,6 +18,7 @@ import Review from './pages/Review';
 import Output from './pages/Output';
 import Week from './pages/Week';
 import Saved from './pages/Saved';
+import VisitRecord from './pages/VisitRecord';
 
 /** Where a logged-out visitor was heading. */
 interface Wanted {
@@ -67,6 +68,7 @@ function Screens() {
       <Route path="/register" element={<Register />} />
       <Route path="/baby/:householdId" element={<Baby />} />
       <Route path="/records" element={<Records />} />
+      <Route path="/record/visit/:visitId" element={<VisitRecord />} />
       <Route path="/mother/new" element={<MotherNew />} />
       <Route path="/mother/:motherId" element={<Mother />} />
       <Route path="/report" element={<Report />} />

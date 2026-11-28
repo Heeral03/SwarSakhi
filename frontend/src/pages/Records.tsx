@@ -32,10 +32,12 @@ export default function Records() {
 
   const wanted = plain(query);
   const source = showing === 'mothers' ? mothers : babies;
-  const shownMothers = mothers.data?.filter((m) => contains([m.name], wanted)) ?? [];
+  // Newest saved first (ids only grow), so what she just added is at the top.
+  const newest = (a: { id: number }, b: { id: number }) => b.id - a.id;
+  const shownMothers = mothers.data?.filter((m) => contains([m.name], wanted)).sort(newest) ?? [];
   // The shown name (with a twin number), the given name and the mother's name.
   const shownBabies =
-    babies.data?.filter((b) => contains([motherTitle(b), babyName(b), b.baby_name, b.mother_name], wanted)) ?? [];
+    babies.data?.filter((b) => contains([motherTitle(b), babyName(b), b.baby_name, b.mother_name], wanted)).sort(newest) ?? [];
   const nothingFound = (showing === 'mothers' ? shownMothers : shownBabies).length === 0;
 
   const motherCard = (mother: MotherRow) => (
@@ -82,7 +84,7 @@ export default function Records() {
 
   return (
     <main>
-      <PageHeader title={t('tabs.records')} />
+      <PageHeader title={t('home.savedTitle')} subtitle={t('records.newestFirst')} />
       <div className="grid grid-cols-2 gap-2">
         <CategoryCard
           icon={HeartHandshake}

@@ -197,7 +197,7 @@ test('her visit history joins ANC, PNC and her baby’s home visits, newest firs
     expect.stringContaining('HBNC विज़िट, दिन 3'), expect.stringContaining('PNC विज़िट'), expect.stringContaining('ANC विज़िट'),
   ]);
   tap(new RegExp(t('profile.view')));
-  expect(at).toBe('/visit/12/output');
+  expect(at).toBe('/record/visit/12');
 });
 
 test('the pregnancy timeline runs from registration to after delivery', async () => {
@@ -228,7 +228,7 @@ test('a note starts with no date filled in, saves what was written, once', async
 
   await waitFor(() => expect(screen.queryByRole('button', { name: t('register.save') })).toBeNull());
   expect(send).toHaveBeenCalledExactlyOnceWith(8, { kind: 'anc', entry_date: todayIso(), value: '', note: 'कार्ड देखा' });
-  expect(api.mother).toHaveBeenCalledTimes(2); // the record is read again
+  await waitFor(() => expect(api.mother).toHaveBeenCalledTimes(2)); // the record is read again
 });
 
 test('recording a delivery needs the date and the place', async () => {

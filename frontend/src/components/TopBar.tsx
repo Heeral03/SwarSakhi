@@ -1,4 +1,4 @@
-import { HeartPulse, LogOut } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { t } from '../lib/i18n';
@@ -27,9 +27,12 @@ export default function TopBar({ onToggle }: { onToggle: () => void }) {
 
   return (
     <header data-testid="top-bar" className="-mx-4 mb-4 flex flex-wrap items-center gap-2 rounded-b-3xl bg-primary px-4 py-3 text-white shadow-card">
-      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-soft text-primary max-[359px]:hidden">
-        <HeartPulse size={22} />
-      </span>
+      {/* The logo's own cream behind it, so the dark artwork shows on the green bar. */}
+      <img
+        src="/logo-mark.png"
+        alt={t('login.title')}
+        className="h-12 w-12 shrink-0 rounded-2xl bg-[#FEFAEF] max-[359px]:hidden"
+      />
       <p className="min-w-0 flex-1 break-words leading-normal">
         <span className="block font-bold">{asha ? asha.name : t('login.title')}</span>
         {asha && <span className="block text-small text-soft">{asha.village_or_ward}</span>}

@@ -57,7 +57,7 @@ export default function MotherNew() {
         name, village: shownVillage, note, edd: edd || null,
         ...(known ? { mother_id: known.id } : {}), ...choice,
       });
-      navigate(`/mother/${mother.id}`, { replace: true });
+      navigate(`/mother/${mother.id}`, { replace: true, state: { justSaved: true } });
     } catch (error) {
       const detail = error instanceof ApiError ? error.detail : null;
       const women = askedAbout(detail);

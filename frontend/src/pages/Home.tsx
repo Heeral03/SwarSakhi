@@ -1,4 +1,5 @@
 import { Baby, HeartHandshake, UserPlus, type LucideIcon } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import CategoryCard from '../components/CategoryCard';
@@ -12,12 +13,14 @@ import { babyWord, motherTitle, todayIso } from '../lib/register';
 import type { HouseholdSummary } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
+const SHOWN_AT_FIRST = 3;
+
 function AddButton({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[56px] min-w-0 items-center justify-center gap-2 rounded-card border border-primary/30 bg-surface px-2 py-1 text-center text-[16px] font-bold leading-normal text-primary shadow-card hover:border-primary"
+      className="flex min-h-[64px] min-w-0 items-center justify-center gap-2 rounded-card bg-primary px-2 py-1 text-center text-[16px] font-bold leading-normal text-white shadow-card hover:bg-primary-hover"
     >
       <Icon aria-hidden="true" size={22} className="shrink-0 max-[359px]:hidden" />
       {label}
@@ -25,14 +28,28 @@ function AddButton({ icon: Icon, label, onClick }: { icon: LucideIcon; label: st
   );
 }
 
+/** One part of the home page, with its own plain heading. */
+function Part({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="mt-3">
+      <h2>{title}</h2>
+      {hint && <p className="text-small text-muted">{hint}</p>}
+      <div className="mt-2">{children}</div>
+    </section>
+  );
+}
+
+/** Three parts, always in this order: saved records, add new, and the visits to make. */
 export default function Home() {
   const navigate = useNavigate();
   // The API already sends overdue first, then due today, then later.
   const { data, failed, reload } = useLoad(api.households);
   const mothers = useLoad(api.mothers);
   const records = useLoad(api.records);
+  const [all, setAll] = useState(false);
   const now = data?.filter((visit) => visit.due_state !== 'later') ?? [];
   const later = data?.filter((visit) => visit.due_state === 'later') ?? [];
+  const shown = all ? now : now.slice(0, SHOWN_AT_FIRST);
 
   const list = (label: string, visits: HouseholdSummary[]) => (
     <ul aria-label={label} className="space-y-2">
@@ -58,32 +75,41 @@ export default function Home() {
 
   return (
     <main>
-      <p className="text-small text-muted">{formatDate(todayIso())}</p>
-      <h1 className="break-words">{t('home.title')}</h1>
-
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <CategoryCard
-          icon={HeartHandshake}
-          title={t('cat.mothers')}
-          hint={t('cat.mothersHint')}
-          count={mothers.data?.length ?? null}
-          onClick={() => navigate('/records?show=mothers')}
-        />
-        <CategoryCard
-          icon={Baby}
-          title={t('cat.babies')}
-          hint={t('cat.babiesHint')}
-          count={records.data?.length ?? null}
-          onClick={() => navigate('/records?show=babies')}
-        />
-      </div>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <AddButton icon={UserPlus} label={t('home.addPregnant')} onClick={() => navigate('/mother/new')} />
-        <AddButton icon={Baby} label={t('home.addBaby')} onClick={() => navigate('/register')} />
+      <div className="flex items-center gap-3 rounded-card bg-[#FEFAEF] px-3 py-1 shadow-card">
+        <img src="/logo-mark.png" alt="" className="h-12 w-12 shrink-0" />
+        <div className="min-w-0">
+          <h1 className="!text-[22px] !leading-normal">{t('login.title')}</h1>
+          <p className="text-[13px] italic leading-normal text-primary">{t('brand.tagline')}</p>
+        </div>
       </div>
 
-      <section className="mt-5">
-        <h2 className="mb-2">{t('home.dueNow')}</h2>
+      <Part title={t('home.savedTitle')} hint={t('home.savedHint')}>
+        <div className="grid grid-cols-2 gap-2">
+          <CategoryCard
+            icon={HeartHandshake}
+            title={t('cat.mothers')}
+            hint={t('cat.mothersHint')}
+            count={mothers.data?.length ?? null}
+            onClick={() => navigate('/records?show=mothers')}
+          />
+          <CategoryCard
+            icon={Baby}
+            title={t('cat.babies')}
+            hint={t('cat.babiesHint')}
+            count={records.data?.length ?? null}
+            onClick={() => navigate('/records?show=babies')}
+          />
+        </div>
+      </Part>
+
+      <Part title={t('home.addTitle')}>
+        <div className="grid grid-cols-2 gap-2">
+          <AddButton icon={UserPlus} label={t('home.addPregnant')} onClick={() => navigate('/mother/new')} />
+          <AddButton icon={Baby} label={t('home.addBaby')} onClick={() => navigate('/register')} />
+        </div>
+      </Part>
+
+      <Part title={t('home.title')} hint={`${t('home.dueNow')} · ${formatDate(todayIso())}`}>
         {!data && !failed && <p className="text-muted">{t('loading')}</p>}
         {failed && (
           <div className="space-y-3">
@@ -93,7 +119,12 @@ export default function Home() {
         )}
         {data?.length === 0 && <p className="text-muted">{t('home.empty')}</p>}
         {Boolean(data?.length) && now.length === 0 && <p className="text-muted">{t('home.nothingNow')}</p>}
-        {now.length > 0 && list(t('home.dueNow'), now)}
+        {now.length > 0 && list(t('home.dueNow'), shown)}
+        {now.length > shown.length && (
+          <Button variant="secondary" className="mt-2" onClick={() => setAll(true)}>
+            {t('home.showAll', { count: now.length - shown.length })}
+          </Button>
+        )}
         {later.length > 0 && (
           <div className="mt-3">
             <Collapsible title={t('home.dueLater', { count: later.length })}>
@@ -101,7 +132,7 @@ export default function Home() {
             </Collapsible>
           </div>
         )}
-      </section>
+      </Part>
     </main>
   );
 }

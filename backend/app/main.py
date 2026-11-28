@@ -32,7 +32,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="ASHA Voice API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="SwarSakhi API", version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

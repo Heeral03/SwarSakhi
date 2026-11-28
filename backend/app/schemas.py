@@ -452,6 +452,7 @@ class ConfirmResponse(BaseModel):
 class SavedField(BaseModel):
     id: str
     label: str
+    label_hi: str = ""
     kind: str
     unit: str
     yes_no: bool

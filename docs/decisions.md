@@ -851,3 +851,11 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 270. Screen tests now block the network. Some had been reaching a running backend.
 271. On phones narrower than 360px, decorative icons are hidden.
 
+## SwarSakhi: logo, home page and saved records (28 Nov 2026)
+
+272. **Name and logo:** the app is **SwarSakhi**, with the logo and tagline the author supplied. `frontend/public/logo.png` is that image with its outer cream made transparent; `logo-mark.png` and the icons are its artwork without the words. The repo folder keeps its old name. Older text in these docs says "ASHA Voice".
+273. **Home** has three headed parts in a fixed order: saved records, add new, today's visits (three shown, then "see more"; later ones folded). The first tab is now "होम".
+274. **Saved means findable.** Every profile has a "सेव की गई जानकारी" list with each saved value, empty ones marked "नहीं लिखा". A mother's ANC and PNC notes are on her first screen. Records lists newest first. After each save a "सेव हो गया" box appears, naming where to find it.
+275. **A saved visit has its own page** (`/record/visit/:id`): every recorded answer, which ones the ASHA wrote or changed, the signs added, and the whole recap. The copy page opens from there. `SavedField` gained `label_hi`.
+276. Reloading a page's data keeps it on screen, so the "saved" box and the open part do not flash away. Loading a different record still clears the old one.
+

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import BabyProfile from '../components/BabyProfile';
 import Button from '../components/Button';
 import PageHeader from '../components/PageHeader';
+import SavedBanner from '../components/SavedBanner';
 import StatusPill, { type PillStatus } from '../components/StatusPill';
 import { api } from '../lib/api';
 import { formatDate, formatShortDate } from '../lib/format';
@@ -63,6 +64,11 @@ export default function Baby() {
       )}
       {data && (
         <>
+          <SavedBanner place={t('cat.babies')}>
+            <Button variant="secondary" onClick={() => navigate(`/baby/${householdId}`, { replace: true })}>
+              {t('saved.seeDetails')}
+            </Button>
+          </SavedBanner>
           <About baby={data} />
           {data.hbnc_closed ? (
             <p className="mt-3 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">

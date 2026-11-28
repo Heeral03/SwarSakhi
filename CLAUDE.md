@@ -1,4 +1,4 @@
-# CLAUDE.md: ASHA Voice
+# CLAUDE.md: SwarSakhi (repo folder `asha-voice`)
 
 ## Product summary
 
@@ -27,8 +27,8 @@ backend/data/         eval_recaps.json    (hand-written eval labels, invented te
 backend/scripts/      seed.py seed_demo.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py rescore.py new_recap.py convert_labels.py
-frontend/src/pages/     Login Home Register Records Baby Mother MotherNew Report Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar TabBar BabyProfile Choices Avatar PersonCard CategoryCard SectionTabs BackPill EntryForm EntryList NoteSection MotherChooser
+frontend/src/pages/     Login Home Register Records Baby Mother MotherNew VisitRecord Report Recap Review Saved Output Week
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar TabBar BabyProfile Choices Avatar PersonCard CategoryCard SectionTabs BackPill EntryForm EntryList NoteSection MotherChooser BackPill DetailList SavedBanner
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx auth.tsx register.ts review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md roadmap.md

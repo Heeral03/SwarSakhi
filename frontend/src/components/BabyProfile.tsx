@@ -9,6 +9,7 @@ import type { BabyDetail, BabyEntryKind, CareEntry } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import Avatar from './Avatar';
 import BackPill from './BackPill';
+import DetailList from './DetailList';
 import Button from './Button';
 import NoteSection from './NoteSection';
 import SectionTabs from './SectionTabs';
@@ -44,7 +45,7 @@ function SavedVisits({ babyId }: { babyId: number }) {
                   variant="secondary"
                   className="mt-2"
                   aria-label={`${t('profile.view')}: ${label}`}
-                  onClick={() => navigate(`/visit/${visit.visit_id}/output`, { state: { backTo: `/baby/${babyId}?tab=visits` } })}
+                  onClick={() => navigate(`/record/visit/${visit.visit_id}`, { state: { backTo: `/baby/${babyId}?tab=visits` } })}
                 >
                   {t('profile.view')}
                 </Button>
@@ -178,12 +179,18 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
       {part === 'overview' && (
         <>
           <NextVisit baby={baby} />
-          <div className="mt-3 break-words rounded-card border border-border bg-surface p-3 shadow-card">
-            <p>{t('home.mother', { name: baby.mother_name })}</p>
-            <p>{t('baby.born', { date: formatDate(baby.birth_date) })}</p>
-            <p>{t(`sex.${baby.baby_sex}`)} · {t(`place.${baby.delivery_place}`)} · {baby.village}</p>
-            {baby.family_note && <p className="mt-1 whitespace-pre-wrap text-small text-muted">{baby.family_note}</p>}
-          </div>
+          <DetailList
+            title={t('saved.details')}
+            rows={[
+              [t('saved.motherName'), baby.mother_name],
+              [t('saved.babyName'), baby.baby_name && (baby.twin_order ? babyName(baby) : baby.baby_name)],
+              [t('saved.sex'), t(`sex.${baby.baby_sex}`)],
+              [t('register.birthDate'), formatDate(baby.birth_date)],
+              [t('register.place'), t(`place.${baby.delivery_place}`)],
+              [t('register.village'), baby.village],
+              [t('register.note'), baby.family_note],
+            ]}
+          />
           {baby.mother_id && (
             <Button variant="secondary" className="mt-3" onClick={() => navigate(`/mother/${baby.mother_id}`)}>
               {t('baby.openMother')}

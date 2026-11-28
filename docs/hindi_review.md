@@ -383,3 +383,37 @@ spellings. No surnames are used.
 Please also check (all TODO(verify)):
 - Whether ASHAs know and use "ANC", "PNC", "HBNC" and "HBYC" in these letters.
 - "प्रसव के बाद" as a woman's status, and "बच्चा" for a baby whose sex was not told.
+
+## 9. SwarSakhi, home page and saved records. Every line is TODO(verify).
+
+The name "SwarSakhi" and the line "Aap boliye, documentation hum sambhal lenge." are shown exactly as
+in the logo, in both languages.
+
+| Key | English | Hindi | Check |
+|---|---|---|---|
+| saved.banner | Saved | सेव हो गया | TODO(verify) |
+| home.savedTitle | Saved records | सेव रिकॉर्ड | TODO(verify) |
+| home.savedHint | Everything you saved is here. | आपने जो भी सेव किया, वह यहाँ है। | TODO(verify) |
+| home.addTitle | Add new | नया जोड़ो | TODO(verify) |
+| home.showAll | See {count} more visits | बाकी {count} विज़िट देखो | TODO(verify) |
+| records.newestFirst | The newest saved is at the top. | सबसे नया सेव सबसे ऊपर है। | TODO(verify) |
+| saved.details | Saved details | सेव की गई जानकारी | TODO(verify) |
+| saved.notWritten | Not written | नहीं लिखा | TODO(verify) |
+| saved.motherName | Mother’s name | माँ का नाम | TODO(verify) |
+| saved.babyName | Baby’s name | बच्चे का नाम | TODO(verify) |
+| saved.sex | Girl or boy | लड़की या लड़का | TODO(verify) |
+| saved.delivery | Delivery | प्रसव | TODO(verify) |
+| saved.findIt | You will always find it in Records, under “{place}”. | यह हमेशा ‘रिकॉर्ड’ में ‘{place}’ के नीचे मिलेगा। | TODO(verify) |
+| saved.seeDetails | See the saved details | सेव की गई जानकारी देखो | TODO(verify) |
+| mother.notes | ANC and PNC notes | ANC और PNC की लिखी बातें | TODO(verify) |
+| mother.noNotes | No ANC or PNC note is saved yet. | अभी कोई ANC या PNC बात सेव नहीं हुई। | TODO(verify) |
+| visit.savedOn | Day {day} visit · saved {date} | विज़िट दिन {day} · {date} को सेव | TODO(verify) |
+| visit.recorded | What was written in this visit | इस विज़िट में क्या लिखा गया | TODO(verify) |
+| visit.unsaid | Not said ({count}) | जो नहीं बोला ({count}) | TODO(verify) |
+| visit.youChanged | You wrote or changed this | आपने लिखा या बदला | TODO(verify) |
+| visit.fullRecap | Everything you said | आपकी पूरी बात | TODO(verify) |
+| visit.openCopy | Open the copy page | कॉपी वाला पन्ना खोलो | TODO(verify) |
+| visit.loadError | Could not find this visit. | यह विज़िट नहीं मिली। | TODO(verify) |
+| profile.view | See all details | पूरी जानकारी देखो | TODO(verify) |
+| tabs.today | Home | होम | TODO(verify) |
+| baby.backToday | Back to Home | होम पर वापस | TODO(verify) |

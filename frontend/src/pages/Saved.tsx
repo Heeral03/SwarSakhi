@@ -1,4 +1,4 @@
-import { CircleCheck, Copy, Home as HomeIcon } from 'lucide-react';
+import { CircleCheck, Copy, FileText, Home as HomeIcon } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
@@ -63,10 +63,17 @@ export default function Saved() {
           )}
         </section>
       )}
+      <p className="mt-3 rounded-card bg-soft px-3 py-2 text-center text-small text-primary">
+        {t('saved.findIt', { place: t('cat.babies') })}
+      </p>
       <div className="mt-4 space-y-3">
         <Button onClick={() => navigate(`/visit/${visitId}/output`)}>
           <Copy aria-hidden="true" size={18} />
           {t('saved.copyBlocks')}
+        </Button>
+        <Button variant="secondary" onClick={() => navigate(`/record/visit/${visitId}`)}>
+          <FileText aria-hidden="true" size={18} />
+          {t('saved.seeDetails')}
         </Button>
         <Button variant="secondary" onClick={() => navigate('/')}>
           <HomeIcon aria-hidden="true" size={18} />

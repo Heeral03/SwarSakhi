@@ -41,7 +41,7 @@ test.each([
   ['/', 'tabs.today'], ['/records', 'tabs.records'], ['/baby/4', 'tabs.records'], ['/report', 'tabs.report'],
 ] as const)('on %s the tabs show, and %s is marked', async (path, key) => {
   await open(path);
-  expect(tabs().map((link) => link.textContent)).toEqual(['आज', 'रिकॉर्ड', 'रिपोर्ट']);
+  expect(tabs().map((link) => link.textContent)).toEqual(['होम', 'रिकॉर्ड', 'रिपोर्ट']);
   expect(active().map((link) => link.textContent)).toEqual([t(key)]); // the word is there
   for (const link of tabs()) {
     expect(link.className).toContain('min-h-[56px]');

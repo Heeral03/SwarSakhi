@@ -62,6 +62,7 @@ export default function Login() {
 
   return (
     <main>
+      <img src="/logo.png" alt={t('brand.logo')} width={720} height={536} className="mx-auto mb-2 h-auto w-full max-w-[260px]" />
       <h1 className="text-center">{t('login.help')}</h1>
       <p className="my-3 rounded-card bg-soft px-3 py-2 text-center text-small text-primary">
         {t('login.demo')}

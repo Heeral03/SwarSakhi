@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface LoadState<T> {
   data: T | null;
@@ -12,9 +12,13 @@ export function useLoad<T>(load: () => Promise<T>): LoadState<T> {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
+  const loaded = useRef(load);
+
   useEffect(() => {
     let current = true;
-    setData(null);
+    // Something else to load: never show the old one. Reloading the same thing keeps it.
+    if (loaded.current !== load) setData(null);
+    loaded.current = load;
     setFailed(false);
     load().then(
       (result) => current && setData(result),

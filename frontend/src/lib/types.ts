@@ -206,6 +206,7 @@ export interface ConfirmResponse {
 export interface SavedField {
   id: string;
   label: string;
+  label_hi?: string;
   kind: 'text' | 'number';
   unit: string;
   yes_no: boolean;
