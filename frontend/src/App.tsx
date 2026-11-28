@@ -1,13 +1,65 @@
 import { useEffect, useState } from 'react';
-import { Route, Routes } from 'react-router-dom';
-import LanguageBar from './components/LanguageBar';
-import { getLang, setLang, type Lang } from './lib/i18n';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Button from './components/Button';
+import TopBar from './components/TopBar';
+import { useAuth } from './lib/auth';
+import { getLang, setLang, t, type Lang } from './lib/i18n';
 import Home from './pages/Home';
+import Login from './pages/Login';
 import Recap from './pages/Recap';
 import Review from './pages/Review';
 import Output from './pages/Output';
 import Week from './pages/Week';
 import Saved from './pages/Saved';
+
+/** Where a logged-out visitor was heading. */
+interface Wanted {
+  from: string;
+  /** Set when a session ended by itself: only the same ASHA goes back there. */
+  ashaId: number | null;
+}
+
+function AfterLogin({ ashaId }: { ashaId: number }) {
+  const wanted = useLocation().state as Wanted | null;
+  const back = wanted && (wanted.ashaId === null || wanted.ashaId === ashaId);
+  return <Navigate to={back ? wanted.from : '/'} replace />;
+}
+
+function Screens() {
+  const { state, retry } = useAuth();
+  const { pathname } = useLocation();
+
+  if (state.status === 'loading') return <p className="text-muted">{t('loading')}</p>;
+  if (state.status === 'unreachable') {
+    return (
+      <div className="space-y-3">
+        <p role="alert">{t('auth.loadFailed')}</p>
+        <Button onClick={retry}>{t('retry')}</Button>
+      </div>
+    );
+  }
+  if (state.status === 'out') {
+    // After logging out, the next person starts at home, not on her last page.
+    const wanted: Wanted | null = state.reason === 'logout' ? null : { from: pathname, ashaId: state.lastAshaId };
+    return (
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="*" element={<Navigate to="/login" replace state={wanted} />} />
+      </Routes>
+    );
+  }
+  return (
+    <Routes>
+      <Route path="/login" element={<AfterLogin ashaId={state.asha.asha_id} />} />
+      <Route path="/" element={<Home />} />
+      <Route path="/visit/:householdId" element={<Recap />} />
+      <Route path="/visit/:householdId/review" element={<Review />} />
+      <Route path="/visit/:visitId/output" element={<Output />} />
+      <Route path="/saved/:visitId" element={<Saved />} />
+      <Route path="/week" element={<Week />} />
+    </Routes>
+  );
+}
 
 export default function App() {
   const [lang, setShownLang] = useState<Lang>(getLang);
@@ -23,18 +75,11 @@ export default function App() {
   }
 
   return (
-    <div className="relative mx-auto min-h-screen max-w-content px-4 pt-2">
-      <LanguageBar onToggle={toggle} />
+    <div className="mx-auto min-h-screen max-w-content px-4 pt-2">
+      <TopBar onToggle={toggle} />
       {/* The key redraws the screen in the new language. The draft lives above and is kept. */}
       <div key={lang} className="pb-6">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/visit/:householdId" element={<Recap />} />
-          <Route path="/visit/:householdId/review" element={<Review />} />
-          <Route path="/visit/:visitId/output" element={<Output />} />
-          <Route path="/saved/:visitId" element={<Saved />} />
-          <Route path="/week" element={<Week />} />
-        </Routes>
+        <Screens />
       </div>
     </div>
   );

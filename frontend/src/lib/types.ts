@@ -1,5 +1,17 @@
 // Mirrors backend/app/schemas.py. Keep in sync by hand.
 
+/** The logged-in ASHA. */
+export interface Me {
+  asha_id: number;
+  name: string;
+  village_or_ward: string;
+}
+
+/** A demo login with its mock PIN, shown on the login screen. */
+export interface DemoAccount extends Me {
+  pin: string;
+}
+
 export type DeliveryType = 'institutional' | 'home';
 export type DueState = 'overdue' | 'due' | 'later';
 

@@ -1,7 +1,7 @@
 import { mockExtract } from './mock';
 import type {
-  ConfirmRequest, ConfirmResponse, ExtractionResult, FormField, HouseholdSummary, SavedVisit,
-  VisitOutput,
+  ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField, HouseholdSummary, Me,
+  SavedVisit, VisitOutput,
 } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
@@ -29,19 +29,40 @@ async function waitSecondsFrom(res: Response): Promise<number | null> {
   return match ? Number(match[1]) : null;
 }
 
+const sessionLost = new Set<() => void>();
+
+/** Called when a data request is refused because there is no session. Returns an unsubscribe. */
+export function onSessionLost(handler: () => void): () => void {
+  sessionLost.add(handler);
+  return () => void sessionLost.delete(handler);
+}
+
 /** Thin fetch wrapper. Throws ApiError on non-2xx responses. */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
+    credentials: 'include', // the session is an httpOnly cookie; this code never sees it
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
   });
   if (!res.ok) {
+    // A wrong PIN and the first "who am I" are not a lost session.
+    if (res.status === 401 && !path.startsWith('/api/auth/')) sessionLost.forEach((handler) => handler());
     throw new ApiError(res.status, res.status === 429 ? await waitSecondsFrom(res) : null);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
 export const api = {
+  me: () => apiFetch<Me>('/api/auth/me'),
+
+  login: (ashaId: number, pin: string) =>
+    apiFetch<Me>('/api/auth/login', { method: 'POST', body: JSON.stringify({ asha_id: ashaId, pin }) }),
+
+  logout: () => apiFetch<void>('/api/auth/logout', { method: 'POST' }),
+
+  demoAccounts: () => apiFetch<DemoAccount[]>('/api/auth/demo-accounts'),
+
   households: () => apiFetch<HouseholdSummary[]>('/api/households'),
 
   form: (visitDay: number) => apiFetch<FormField[]>(`/api/form?visit_day=${visitDay}`),

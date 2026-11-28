@@ -13,8 +13,6 @@ interface PageHeaderProps {
 export default function PageHeader({ title, subtitle, backTo }: PageHeaderProps) {
   return (
     <header className="mb-3">
-      {/* The row the language button sits on. */}
-      {!backTo && <div aria-hidden="true" className="h-14" />}
       {backTo && (
         <Link to={backTo} className="inline-flex min-h-tap items-center gap-2 pr-4 font-semibold">
           <ArrowLeft aria-hidden="true" size={20} />

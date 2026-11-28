@@ -33,7 +33,7 @@ export default function Saved() {
 
   return (
     <main>
-      <h1 className="mb-3 flex flex-col items-center gap-1 pt-14 text-center">
+      <h1 className="mb-3 flex flex-col items-center gap-1 pt-2 text-center">
         <CircleCheck aria-hidden="true" size={72} className="text-primary" />
         {t('saved.title')}
       </h1>
