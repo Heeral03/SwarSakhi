@@ -48,7 +48,7 @@ def test_shape_age_and_next_visit(session, get) -> None:
     assert response.status_code == 200
     assert response.json() == [
         {
-            "id": row.id, "mother_name": "Mother A", "baby_name": "A", "village": "V",
+            "id": row.id, "mother_name": "Mother A", "baby_name": "A", "twin_order": None, "village": "V",
             "delivery_type": "institutional", "age_days": 3, "next_visit_day": 3,
             "next_visit_due": TODAY.isoformat(), "due_state": "due",
         }

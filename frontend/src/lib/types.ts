@@ -20,6 +20,7 @@ export interface HouseholdSummary {
   id: number;
   mother_name: string;
   baby_name: string;
+  twin_order?: number | null;
   village: string;
   delivery_type: DeliveryType;
   age_days: number;
@@ -40,11 +41,15 @@ export interface RegisterBaby {
   delivery_place: DeliveryPlace;
   village: string;
   family_note: string;
+  twin: boolean;
+  /** 1 or 2 for a twin, else null. */
+  twin_order: 1 | 2 | null;
 }
 
 /** One baby with the whole visit schedule. */
-export interface BabyDetail extends RegisterBaby {
+export interface BabyDetail extends Omit<RegisterBaby, 'twin' | 'twin_order'> {
   id: number;
+  twin_order: number | null;
   age_days: number;
   /** Registered too old for any HBNC visit. */
   hbnc_closed: boolean;
@@ -174,6 +179,7 @@ export interface SavedVisit {
   household_id: number;
   mother_name: string;
   baby_name: string;
+  twin_order?: number | null;
   visit_day: number;
   recap_text: string;
   saved_at: string | null;
@@ -206,6 +212,7 @@ export interface VisitOutput {
   household_id: number;
   mother_name: string;
   baby_name: string;
+  twin_order?: number | null;
   visit_day: number;
   blocks: Block[];
   follow_ups: FollowUpItem[];

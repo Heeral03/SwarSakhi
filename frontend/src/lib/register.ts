@@ -13,10 +13,13 @@ export interface RegisterForm {
   /** null = not touched, so the ASHA's village is shown. */
   village: string | null;
   note: string;
+  twin: boolean;
+  twinOrder: 1 | 2 | null;
 }
 
 export const EMPTY_REGISTRATION: RegisterForm = {
   motherName: '', babyName: '', sex: null, birthDate: '', place: null, village: null, note: '',
+  twin: false, twinOrder: null,
 };
 
 // The same limits as the backend (services/registration.py).
@@ -44,7 +47,7 @@ export function ageInDays(birth: string, today = todayIso()): number | null {
   return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${birth}T00:00:00Z`)) / 86_400_000);
 }
 
-export type FormField = 'motherName' | 'babyName' | 'birthDate' | 'place' | 'village' | 'note';
+export type FormField = 'motherName' | 'babyName' | 'birthDate' | 'twinOrder' | 'place' | 'village' | 'note';
 export interface Problem {
   key: TranslationKey;
   max?: number;
@@ -66,6 +69,7 @@ export function formProblems(form: RegisterForm, today = todayIso()): Partial<Re
       age === null ? { key: 'register.needDate' }
         : age < 0 ? { key: 'register.future' }
           : age > MAX_AGE_DAYS ? { key: 'register.tooOld' } : undefined,
+    twinOrder: form.twin && !form.twinOrder ? { key: 'register.needTwinOrder' } : undefined,
     place: form.place ? undefined : { key: 'register.needPlace' },
     village: textProblem(form.village ?? '', MAX_NAME),
     note: textProblem(form.note, MAX_NOTE),
@@ -73,7 +77,11 @@ export function formProblems(form: RegisterForm, today = todayIso()): Partial<Re
   return Object.fromEntries(Object.entries(all).filter(([, problem]) => problem));
 }
 
-/** The baby's name, or "<mother>'s baby" when none was given. The stored name stays empty. */
-export function babyName(baby: { baby_name: string; mother_name: string }): string {
-  return baby.baby_name || t('baby.of', { mother: baby.mother_name });
+/**
+ * The baby's name, or "<mother>'s baby" when none was given (the stored name stays empty).
+ * A twin always carries its number, so a visit is not recorded for the wrong one.
+ */
+export function babyName(baby: { baby_name: string; mother_name: string; twin_order?: number | null }): string {
+  const name = baby.baby_name || t('baby.of', { mother: baby.mother_name });
+  return baby.twin_order ? t('baby.twin', { name, order: baby.twin_order }) : name;
 }

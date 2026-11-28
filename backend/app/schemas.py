@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, create_model, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, create_model, field_validator
 
 from app.services.rules import Rules, field_specs, load_rules
 
@@ -152,6 +152,7 @@ class HouseholdSummary(BaseModel):
     id: int
     mother_name: str
     baby_name: str
+    twin_order: Optional[int] = None
     village: str
     delivery_type: str
     age_days: int
@@ -176,6 +177,9 @@ class RegisterBaby(BaseModel):
     delivery_place: DeliveryPlace
     village: str = ""  # empty = the ASHA's village
     family_note: str = ""
+    # A twin may share the mother and birth date of one other baby, and must say which it is.
+    twin: StrictBool = False
+    twin_order: Optional[Literal[1, 2]] = None
 
 
 class EditBaby(BaseModel):
@@ -206,6 +210,7 @@ class BabyDetail(BaseModel):
     delivery_place: DeliveryPlace
     village: str
     family_note: str
+    twin_order: Optional[int]
     age_days: int
     hbnc_closed: bool
     can_correct: bool
@@ -328,6 +333,7 @@ class SavedVisit(BaseModel):
     household_id: int
     mother_name: str
     baby_name: str
+    twin_order: Optional[int] = None
     visit_day: int
     recap_text: str
     saved_at: Optional[datetime]
@@ -354,6 +360,7 @@ class VisitOutput(BaseModel):
     household_id: int
     mother_name: str
     baby_name: str
+    twin_order: Optional[int] = None
     visit_day: int
     blocks: list[Block]
     follow_ups: list[FollowUpItem]

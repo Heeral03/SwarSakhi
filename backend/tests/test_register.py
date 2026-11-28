@@ -89,7 +89,7 @@ def test_only_the_required_fields_are_needed(api, session) -> None:
     assert made == {
         "id": made["id"], "mother_name": "मीरा", "baby_name": "", "baby_sex": "not_told",
         "birth_date": "2026-03-17", "delivery_place": "institution", "village": "मानपुरा",
-        "family_note": "", "age_days": 3, "hbnc_closed": False, "can_correct": True,
+        "family_note": "", "twin_order": None, "age_days": 3, "hbnc_closed": False, "can_correct": True,
         "visits": made["visits"],
     }
     row = session.get(Household, made["id"])
@@ -236,7 +236,7 @@ def test_registration_is_audited(api, session) -> None:
     assert (event, asha_id, household_id) == ("baby_registered", TEST_ASHA_ID, made["id"])
     assert payload["baby"] == {
         "mother_name": "मीरा", "baby_name": "गुड़िया", "baby_sex": "girl", "birth_date": "2026-03-17",
-        "delivery_place": "institution", "village": "मानपुरा", "family_note": "",
+        "delivery_place": "institution", "village": "मानपुरा", "family_note": "", "twin_order": None,
     }
     assert payload["time"] == NOW.isoformat()
 

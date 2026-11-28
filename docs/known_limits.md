@@ -16,7 +16,7 @@
 
 ## Adding a baby
 
-- **Twins cannot both be added.** The same mother name and birth date for one ASHA is treated as a duplicate.
+- Two babies with the same mother and birth date can be added only as twins (tick "Twin"). Triplets cannot. A twin number cannot be changed or removed.
 - Duplicates are found by the spelling of the mother's name. A different spelling or script is added as a new baby.
 - Birth date and delivery place can be corrected once within 24 hours, and not after a visit is saved. Name, note and village can be edited. **The server does both, but there is no screen for either yet.**
 - The mother's name, baby's sex and the record itself cannot be changed or deleted.

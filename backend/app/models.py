@@ -47,6 +47,7 @@ class Household(SQLModel, table=True):
     created_at: Optional[datetime] = None  # when registered; starts the 24-hour correction window
     corrected_at: Optional[datetime] = None  # birth date or delivery place was corrected (once)
     hbnc_closed: Optional[bool] = None  # registered too old for any HBNC visit
+    twin_order: Optional[int] = None  # 1 or 2 for twins, so they can be told apart
 
 
 class Visit(SQLModel, table=True):

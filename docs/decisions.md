@@ -785,3 +785,9 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 231. **Duplicate check and insert** run under a lock, so a double tap cannot create two. One server process is assumed.
 232. **Screens:** `/baby/:id` is both the confirmation page and what "open it" shows. The name list comes first and the PIN pad appears after a name is tapped; the fourth digit logs in. The top bar replaces the lone language button and wraps on narrow phones. "नया बच्चा जोड़ो" is fixed to the bottom of Today. The register page has no automatic keyboard, so the phone does not cover the first field.
 
+## P7 0a: twins
+
+233. With "जुड़वाँ बच्चा" ticked, one other baby may share the mother and birth date. The screen and server then need "first or second". A third is refused as a duplicate. Without the tick the rule is as before. Different names are required only when both babies have one; an edit cannot make them equal.
+234. If the first baby was added without the tick, adding the second as a twin gives the first the other number, with a `baby_marked_twin` audit row, so both can be told apart. A refused request changes nothing. There is no way yet to remove a twin number.
+235. The twin number is part of the baby's shown name everywhere (list, recap, review, saved, copy page), so a visit is not recorded for the wrong twin.
+

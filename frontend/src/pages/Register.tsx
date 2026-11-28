@@ -21,10 +21,11 @@ const asSpoken = { autoComplete: 'off', autoCorrect: 'off', spellCheck: false } 
 // The server's refusals, shown at the same fields as the screen's own checks.
 const SERVER_FIELDS: Record<string, FormField> = {
   mother_name: 'motherName', baby_name: 'babyName', birth_date: 'birthDate', village: 'village', family_note: 'note',
+  twin_order: 'twinOrder',
 };
 const SERVER_PROBLEMS: Record<string, TranslationKey> = {
   in_future: 'register.future', too_old: 'register.tooOld', has_long_number: 'register.longNumber',
-  required: 'register.needMother',
+  required: 'register.needMother', taken: 'register.twinTaken', twin_same_name: 'register.twinSameName',
 };
 
 function Reason({ id, problem }: { id: string; problem?: Problem }) {
@@ -69,6 +70,7 @@ export default function Register() {
       const baby = await api.register({
         mother_name: form.motherName, baby_name: form.babyName, baby_sex: form.sex ?? 'not_told',
         birth_date: form.birthDate, delivery_place: form.place!, village, family_note: form.note,
+        twin: form.twin, twin_order: form.twin ? form.twinOrder : null,
       });
       setRegistration(EMPTY_REGISTRATION);
       // Replaced, so "back" does not return to the form.
@@ -158,6 +160,29 @@ export default function Register() {
           )}
           <Reason id="birthDate-reason" problem={problems.birthDate} />
         </div>
+        <div>
+          {/* The whole row is the tap target. */}
+          <label className="flex min-h-[56px] cursor-pointer items-center gap-3 rounded-card border border-border bg-surface px-4 font-semibold">
+            <input
+              type="checkbox"
+              checked={form.twin}
+              onChange={(e) => change({ twin: e.target.checked, twinOrder: null })}
+              className="h-6 w-6 shrink-0 accent-primary"
+            />
+            {t('register.twin')}
+          </label>
+          {form.twin && (
+            <div role="group" aria-labelledby="twin-label" className="mt-2">
+              <p id="twin-label" className="font-semibold">{t('register.whichTwin')}</p>
+              <Choices
+                options={[{ value: '1', label: t('twin.first') }, { value: '2', label: t('twin.second') }]}
+                picked={form.twinOrder ? (String(form.twinOrder) as '1' | '2') : null}
+                onPick={(order) => change({ twinOrder: order === '1' ? 1 : 2 })}
+              />
+              <Reason id="twinOrder-reason" problem={problems.twinOrder} />
+            </div>
+          )}
+        </div>
         <div role="group" aria-labelledby="place-label">
           <p id="place-label" className="font-semibold">{t('register.place')}</p>
           <Choices
@@ -177,6 +202,7 @@ export default function Register() {
             <CircleAlert aria-hidden="true" size={24} className="mt-1 shrink-0" />
             <span>{t('register.duplicate')}</span>
           </p>
+          {!form.twin && <p>{t('register.twinHint')}</p>}
           <Button variant="secondary" onClick={() => navigate(`/baby/${duplicate}`)}>{t('register.openIt')}</Button>
         </div>
       )}

@@ -203,7 +203,7 @@ def visit_output(
     coming = visit_after(session, home, visit.visit_day, today, rules)
     return VisitOutput(
         visit_id=visit.id, household_id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
-        visit_day=visit.visit_day,
+        twin_order=home.twin_order, visit_day=visit.visit_day,
         blocks=build_blocks(rows, rules, lang),
         follow_ups=build_follow_ups(rows, coming, rules, lang),
     )
@@ -225,7 +225,7 @@ def read_visit(
     coming = visit_after(session, home, visit.visit_day, today, rules)
     return SavedVisit(
         id=visit.id, household_id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
-        visit_day=visit.visit_day, recap_text=visit.raw_text, saved_at=visit.saved_at,
+        twin_order=home.twin_order, visit_day=visit.visit_day, recap_text=visit.raw_text, saved_at=visit.saved_at,
         next_visit_day=coming.visit_day if coming else None,
         next_visit_date=coming.due_date if coming else None,
         next_visit_state=coming.state if coming else None,

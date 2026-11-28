@@ -19,7 +19,7 @@ const daysAgo = (days: number) => {
 
 const detail = (over: Partial<BabyDetail> = {}): BabyDetail => ({
   id: 9, mother_name: 'मीरा', baby_name: '', baby_sex: 'not_told', birth_date: '2026-11-30',
-  delivery_place: 'home', village: 'मानपुरा', family_note: '', age_days: 3, hbnc_closed: false,
+  delivery_place: 'home', village: 'मानपुरा', family_note: '', twin_order: null, age_days: 3, hbnc_closed: false,
   can_correct: true,
   visits: [
     { visit_day: 1, due_date: '2026-12-01', state: 'overdue' },
@@ -198,6 +198,7 @@ test('it sends exactly what was said, once, and shows the confirmation page', as
   expect(send).toHaveBeenCalledExactlyOnceWith({
     mother_name: 'मीरा देवी।', baby_name: 'गुड़िया', baby_sex: 'girl', birth_date: daysAgo(3),
     delivery_place: 'home', village: 'मानपुरा', family_note: 'घर नीले दरवाज़े वाला, 28-11-2026',
+    twin: false, twin_order: null,
   });
   expect(await screen.findByRole('heading', { name: t('baby.added') })).toBeTruthy();
 });
@@ -309,4 +310,67 @@ test('a baby that is not hers says it could not be found', async () => {
   await open('/baby/77');
   await screen.findByText(t('baby.loadError'));
   expect(screen.getByRole('button', { name: t('baby.backToday') })).toBeTruthy();
+});
+
+// --- P7 0a: twins ---
+
+const twinBox = () => screen.getByRole('checkbox', { name: t('register.twin') }) as HTMLInputElement;
+
+test('the twin tick asks first or second, and Save waits for the answer', async () => {
+  await open();
+  fillRequired();
+  expect(screen.queryByRole('button', { name: t('twin.first') })).toBeNull();
+  expect(twinBox().closest('label')?.className).toContain('min-h-[56px]');
+
+  fireEvent.click(twinBox());
+  expect([shown('register.needTwinOrder') !== null, save().disabled]).toEqual([true, true]);
+  tap(t('twin.second'));
+  expect([shown('register.needTwinOrder'), save().disabled]).toEqual([null, false]);
+
+  fireEvent.click(twinBox()); // unticked: the number is forgotten
+  fireEvent.click(twinBox());
+  expect(save().disabled).toBe(true);
+});
+
+test('a twin is sent with its number; an unticked baby sends none', async () => {
+  const send = saving();
+  await open();
+  fillRequired();
+  fireEvent.click(twinBox());
+  tap(t('twin.first'));
+  fireEvent.click(save());
+  await waitFor(() => expect(send).toHaveBeenCalled());
+  expect(send.mock.calls[0][0]).toMatchObject({ twin: true, twin_order: 1 });
+});
+
+test.each([
+  ['twin_order', 'taken', 'register.twinTaken'],
+  ['baby_name', 'twin_same_name', 'register.twinSameName'],
+] as const)('the server says why a twin cannot be saved: %s %s', async (field, problem, key) => {
+  vi.spyOn(api, 'register').mockRejectedValue(new ApiError(422, null, [{ field, problem }]));
+  await open();
+  fillRequired();
+  fireEvent.click(twinBox());
+  tap(t('twin.second'));
+  fireEvent.click(save());
+  await screen.findByText(t(key));
+});
+
+test('a duplicate also says how to add a twin', async () => {
+  vi.spyOn(api, 'register').mockRejectedValue(new ApiError(409, null, { problem: 'duplicate_baby', household_id: 4 }));
+  await open();
+  fillRequired();
+  fireEvent.click(save());
+  expect((await screen.findByRole('alert')).textContent).toContain(t('register.twinHint'));
+});
+
+test('twins are told apart on Today and on their own page', async () => {
+  vi.mocked(api.households).mockResolvedValue([{ ...row, id: 4, twin_order: 1 }, { ...row, id: 5, twin_order: 2 }]);
+  await open('/');
+  await screen.findByText('गीता का बच्चा (जुड़वाँ 1)');
+  expect(screen.getByText('गीता का बच्चा (जुड़वाँ 2)')).toBeTruthy();
+  cleanup();
+  vi.mocked(api.baby).mockResolvedValue(detail({ baby_name: 'मुन्नी', twin_order: 2 }));
+  await open('/baby/9');
+  await screen.findByRole('heading', { name: 'मुन्नी (जुड़वाँ 2)' });
 });

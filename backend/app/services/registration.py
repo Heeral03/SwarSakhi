@@ -82,11 +82,55 @@ def _same_name(name: str) -> str:
     return folded.rstrip(" .।!,?")
 
 
-def _check_duplicate(session: Session, asha_id: int, mother: str, born: date, skip: int | None = None) -> None:
+def _check_duplicate(
+    session: Session,
+    asha_id: int,
+    mother: str,
+    born: date,
+    *,
+    twin_order: int | None = None,
+    baby_name: str = "",
+    skip: int | None = None,
+) -> Household | None:
+    """Raises if this mother and birth date are taken. A twin may join exactly one other baby,
+    which is returned."""
+    same = _same_mother_and_date(session, asha_id, mother, born, skip)
+    if not same:
+        return None
+    if twin_order is None or len(same) > 1:
+        raise Conflict("duplicate_baby", household_id=same[0].id)
+    sibling = same[0]
+    if sibling.twin_order == twin_order:
+        raise Invalid([Problem("twin_order", "taken")])
+    _check_twin_names(sibling, baby_name)
+    return sibling
+
+
+def _same_mother_and_date(
+    session: Session, asha_id: int, mother: str, born: date, skip: int | None
+) -> list[Household]:
     query = select(Household).where(Household.asha_id == asha_id, Household.birth_date == born)
-    for home in session.exec(query):
-        if home.id != skip and _same_name(home.mother_name) == _same_name(mother):
-            raise Conflict("duplicate_baby", household_id=home.id)
+    return [
+        home for home in session.exec(query.order_by(Household.id))
+        if home.id != skip and _same_name(home.mother_name) == _same_name(mother)
+    ]
+
+
+def _check_twin_names(sibling: Household, baby_name: str) -> None:
+    if baby_name and sibling.baby_name and _same_name(sibling.baby_name) == _same_name(baby_name):
+        raise Invalid([Problem("baby_name", "twin_same_name")])
+
+
+def _mark_sibling(
+    session: Session, asha: Asha, sibling: Household | None, other: Household, now: datetime
+) -> None:
+    """A first twin added without the tick gets the other number, so both can be told apart."""
+    if sibling is None or sibling.twin_order is not None:
+        return
+    sibling.twin_order = 3 - other.twin_order
+    session.add(sibling)
+    change = {"twin_order": {"old": None, "new": sibling.twin_order}}
+    _audit(session, asha, sibling, "baby_marked_twin", {"changes": change, "because_of": other.id}, now)
 
 
 def _audit(session: Session, asha: Asha, home: Household, event: str, payload: dict, now: datetime) -> None:
@@ -98,28 +142,36 @@ def _snapshot(home: Household) -> dict:
         "mother_name": home.mother_name, "baby_name": home.baby_name,
         "baby_sex": home.baby_sex or "not_told", "birth_date": home.birth_date.isoformat(),
         "delivery_place": _TYPE_TO_PLACE[home.delivery_type], "village": home.village,
-        "family_note": home.family_note or "",
+        "family_note": home.family_note or "", "twin_order": home.twin_order,
     }
 
 
 def register(session: Session, asha: Asha, request: RegisterBaby, today: date, now: datetime) -> Household:
     text = {key: getattr(request, key).strip() for key in MAX_LENGTHS}
     problems = [] if text["mother_name"] else [Problem("mother_name", "required")]
+    if request.twin and request.twin_order is None:
+        problems.append(Problem("twin_order", "required"))
+    elif not request.twin and request.twin_order is not None:
+        problems.append(Problem("twin_order", "not_a_twin"))
     problems += _text_problems(text) + _birth_date_problems(request.birth_date, today)
     if problems:
         raise Invalid(problems)
     delivery_type = _PLACE_TO_TYPE[request.delivery_place]
     with _writing:
-        _check_duplicate(session, asha.id, text["mother_name"], request.birth_date)
+        sibling = _check_duplicate(
+            session, asha.id, text["mother_name"], request.birth_date,
+            twin_order=request.twin_order, baby_name=text["baby_name"],
+        )
         home = Household(
             **(text | {"village": text["village"] or asha.village_or_ward}),
             baby_sex=request.baby_sex, birth_date=request.birth_date, delivery_type=delivery_type,
-            asha_id=asha.id, created_at=now,
+            asha_id=asha.id, created_at=now, twin_order=request.twin_order,
             hbnc_closed=too_old_for_visits(delivery_type, request.birth_date, today, load_rules()),
         )
         session.add(home)
         session.flush()
         _audit(session, asha, home, "baby_registered", {"baby": _snapshot(home)}, now)
+        _mark_sibling(session, asha, sibling, home, now)
         session.commit()
     session.refresh(home)
     return home
@@ -137,6 +189,9 @@ def edit(session: Session, asha: Asha, home: Household, request: EditBaby, now: 
     }
     if not changes:
         return
+    if home.twin_order and "baby_name" in changes:
+        for sibling in _same_mother_and_date(session, asha.id, home.mother_name, home.birth_date, home.id):
+            _check_twin_names(sibling, changes["baby_name"]["new"])
     for key, change in changes.items():
         setattr(home, key, change["new"])
     session.add(home)
@@ -180,7 +235,11 @@ def correct(
         if born != home.birth_date:
             if problems := _birth_date_problems(born, today):
                 raise Invalid(problems)
-            _check_duplicate(session, asha.id, home.mother_name, born, skip=home.id)
+            sibling = _check_duplicate(
+                session, asha.id, home.mother_name, born,
+                twin_order=home.twin_order, baby_name=home.baby_name, skip=home.id,
+            )
+            _mark_sibling(session, asha, sibling, home, now)
         home.birth_date, home.delivery_type = born, _PLACE_TO_TYPE[place]
         home.corrected_at = now
         home.hbnc_closed = too_old_for_visits(home.delivery_type, born, today, load_rules())
