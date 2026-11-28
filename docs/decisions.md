@@ -791,3 +791,9 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 234. If the first baby was added without the tick, adding the second as a twin gives the first the other number, with a `baby_marked_twin` audit row, so both can be told apart. A refused request changes nothing. There is no way yet to remove a twin number.
 235. The twin number is part of the baby's shown name everywhere (list, recap, review, saved, copy page), so a visit is not recorded for the wrong twin.
 
+## P7 0b: demo protection
+
+236. **Daily cap:** `EXTRACT_DAILY_CAP` (default 40, 0 = none), counted per calendar day on the server's clock, in table `extractusage`, for all ASHAs together. The route wraps the LLM client, so only a call to the model counts; cached replies are free and still work at the cap. The prompt and extraction code are unchanged. A failed call counts, because it may have used provider quota. One count is one recap; the client's own retries are not counted separately. The command-line eval and try scripts are not capped.
+237. At the cap the API answers 429 with `{"code": "daily_cap"}`. The recap page shows the Hindi message and "नमूना रिकैप खोलो". Filling the sample text alone would hit the cap again, so the button opens the **built-in canned result** on the review page, with no call. It is marked with the demo notice and, if saved, recorded with `ai_source: mock`. Her typed words come back if she goes back.
+238. **Demo accounts** (`is_demo`) are locked for 1 minute after 5 wrong PINs; others, and unknown ids, for 10.
+

@@ -32,12 +32,13 @@ def _is_https(request: Request) -> bool:
 def login(
     body: LoginRequest, request: Request, response: Response, session: Session = Depends(get_session)
 ) -> Me:
-    if wait := auth.limiter.start(body.asha_id):
+    asha = session.get(Asha, body.asha_id)
+    lock = auth.DEMO_LOCK_SECONDS if asha and asha.is_demo else auth.LOCK_SECONDS
+    if wait := auth.limiter.start(body.asha_id, lock):
         raise HTTPException(
             status_code=429, detail=f"Too many tries. Please wait {wait} seconds.",
             headers={"Retry-After": str(wait)},
         )
-    asha = session.get(Asha, body.asha_id)
     if re.fullmatch(r"[0-9]{4}", body.pin) is None:
         raise HTTPException(status_code=401, detail=_WRONG)
     if not auth.pin_matches(asha.pin_hash if asha else None, body.pin):

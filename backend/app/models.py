@@ -30,6 +30,13 @@ class RevokedSession(SQLModel, table=True):
     expires_at: int  # unix time; the row is useless after this
 
 
+class ExtractUsage(SQLModel, table=True):
+    """How many real LLM extraction calls were made on one day."""
+
+    day: str = Field(primary_key=True)  # YYYY-MM-DD, the server's date
+    calls: int = 0
+
+
 class Household(SQLModel, table=True):
     """One mother and baby. Fictional data only in version 1."""
 

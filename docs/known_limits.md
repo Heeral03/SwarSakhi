@@ -9,7 +9,8 @@
 
 - The login is for the demo. It uses a 4-digit PIN. **It is not a security design for real patient data.** Real use needs real identity (for example phone OTP), encryption at rest, a consent flow and a data protection review. Nothing here is certified or connected to any government system.
 - The two demo PINs are in the code and shown on the login screen. Anyone who can open the app can log in, read the demo babies and use the LLM quota. When using `make tunnel`, the tunnel's own password is what keeps strangers out.
-- Wrong-PIN limit: 5 tries in 10 minutes, then 10 minutes locked. It is kept in memory, so a restart clears it, and it works for one server process only. Anyone can lock a demo account for 10 minutes by typing wrong PINs.
+- Wrong-PIN limit: 5 tries in 10 minutes, then locked: 1 minute for the demo accounts, 10 for others. It is kept in memory, so a restart clears it, and it works for one server process only. Anyone can lock a demo account for a minute at a time by typing wrong PINs.
+- Real LLM calls are capped per day for the whole app (`EXTRACT_DAILY_CAP`, default 40). Anyone logged in can use up the day's calls. A saved sample recap takes that visit day for that baby, like any other saved visit.
 - A session lasts 12 hours. "Log out" ends it on that phone only. There is no way to change a PIN or end all of a person's sessions.
 - The database is not encrypted. Names, villages, notes and recaps are stored as plain text.
 - Each ASHA sees only their own babies. There is no supervisor view and no way to move a baby to another ASHA.

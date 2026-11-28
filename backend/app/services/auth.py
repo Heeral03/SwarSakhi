@@ -20,6 +20,8 @@ from app.config import get_settings
 SESSION_SECONDS = 12 * 60 * 60  # one working day
 MAX_TRIES = 5
 WINDOW_SECONDS = LOCK_SECONDS = 10 * 60
+# Demo accounts are shared by judges, and anyone can lock one, so the wait is short.
+DEMO_LOCK_SECONDS = 60
 _PLACEHOLDER_PREFIX = "replace-with"
 _MIN_SECRET = 32
 
@@ -45,7 +47,8 @@ def pin_matches(pin_hash: str | None, pin: str) -> bool:
 
 
 class LoginLimiter:
-    """After MAX_TRIES wrong tries for one user within WINDOW, refuse that user for LOCK.
+    """After MAX_TRIES wrong tries for one user within WINDOW, refuse that user for a while
+    (LOCK_SECONDS, or what the caller passes).
 
     Kept in memory: a restart clears it, and it works for one server process only.
     A try is counted when it starts, so many sent at once cannot slip past the limit.
@@ -62,7 +65,7 @@ class LoginLimiter:
     def __len__(self) -> int:
         return len(self._tries.keys() | self._locked.keys())
 
-    def start(self, key: int) -> int:
+    def start(self, key: int, lock_seconds: int = LOCK_SECONDS) -> int:
         """0 if this try may go ahead, else the seconds still to wait."""
         with self._guard:
             now = self._clock()
@@ -73,7 +76,7 @@ class LoginLimiter:
             self._locked.pop(key, None)
             recent = [t for t in self._tries.get(key, []) if now - t < WINDOW_SECONDS] + [now]
             if len(recent) >= MAX_TRIES:
-                self._locked[key] = now + LOCK_SECONDS
+                self._locked[key] = now + lock_seconds
                 recent = []
             self._tries[key] = recent
             return 0

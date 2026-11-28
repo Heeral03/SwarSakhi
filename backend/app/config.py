@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     LLM_REASONING_EFFORT: str = "low"  # empty = do not send it (for models without it)
     LLM_CACHE: bool = True  # reuse stored replies for identical requests (backend/.cache/llm/)
 
+    # Real LLM extraction calls allowed per calendar day, for everyone together. 0 = none.
+    # Replies from the cache are free.
+    EXTRACT_DAILY_CAP: int = 40
+
     # Signs the login session. Required, at least 32 characters, never committed.
     SESSION_SECRET: str = ""
 

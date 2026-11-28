@@ -25,11 +25,10 @@ export class ApiError extends Error {
   }
 }
 
-async function waitSecondsFrom(res: Response): Promise<number | null> {
+function waitSecondsFrom(res: Response, detail: unknown): number | null {
   const header = Number(res.headers.get('Retry-After'));
   if (header > 0) return Math.ceil(header);
-  const body = await res.json().catch(() => null);
-  const match = /(\d+) seconds/.exec(String(body?.detail ?? ''));
+  const match = /(\d+) seconds/.exec(String(detail ?? ''));
   return match ? Number(match[1]) : null;
 }
 
@@ -51,9 +50,9 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   if (!res.ok) {
     // A wrong PIN and the first "who am I" are not a lost session.
     if (res.status === 401 && !path.startsWith('/api/auth/')) sessionLost.forEach((handler) => handler());
-    if (res.status === 429) throw new ApiError(429, await waitSecondsFrom(res));
     const body = await res.json().catch(() => null);
-    throw new ApiError(res.status, null, body?.detail ?? null);
+    const detail = body?.detail ?? null;
+    throw new ApiError(res.status, res.status === 429 ? waitSecondsFrom(res, detail) : null, detail);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

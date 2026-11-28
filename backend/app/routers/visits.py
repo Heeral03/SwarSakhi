@@ -22,6 +22,7 @@ from app.schemas import (
     VisitOutput,
 )
 from app.services.confirm import check_confirmation
+from app.services.daily_cap import CappedClient, DailyCapReached
 from app.services.extraction import extract
 from app.services.llm_client import ExtractionClient, ExtractionError, RateLimited, get_llm_client
 from app.services.output_blocks import Lang
@@ -38,10 +39,17 @@ router = APIRouter(prefix="/api/visits", tags=["visits"], dependencies=[Depends(
 # A plain `def`: the client blocks while it waits, so FastAPI runs this in a worker thread.
 @router.post("/extract", response_model=ExtractionResult)
 def extract_visit(
-    request: ExtractRequest, client: ExtractionClient = Depends(get_llm_client)
+    request: ExtractRequest,
+    client: ExtractionClient = Depends(get_llm_client),
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
 ) -> ExtractionResult:
     try:
-        return extract(request.recap_text, request.visit_day, client)
+        # extract() only calls the model when the cache has no reply, so only those count.
+        return extract(request.recap_text, request.visit_day, CappedClient(client, session, today))
+    except DailyCapReached:
+        # A code, so the screen can say it in the ASHA's language.
+        raise HTTPException(status_code=429, detail={"code": "daily_cap"}) from None
     except RateLimited as exc:
         wait = max(1, math.ceil(exc.wait_seconds))
         raise HTTPException(

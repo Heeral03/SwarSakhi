@@ -39,6 +39,18 @@ const fields: ExtractedField[] = [
   empty('referral_noted'),
 ];
 
+/** The canned reply for SAMPLE_RECAP. No call is made. */
+export function sampleResult(visitDay: number): ExtractionResult {
+  return structuredClone({
+    visit_day: visitDay,
+    fields,
+    gaps: [
+      { field_key: 'baby_danger_signs', kind: 'missing', message_key: 'gap.missing' },
+      { field_key: 'baby_weight', kind: 'needs_check', message_key: 'gap.needs_check' },
+    ],
+  });
+}
+
 /** Resolves after a short delay, like the real call. Rejects if `signal` aborts. */
 export function mockExtract(visitDay: number, signal?: AbortSignal): Promise<ExtractionResult> {
   return new Promise((resolve, reject) => {
@@ -48,16 +60,7 @@ export function mockExtract(visitDay: number, signal?: AbortSignal): Promise<Ext
       return;
     }
     const timer = setTimeout(() => {
-      resolve(
-        structuredClone({
-          visit_day: visitDay,
-          fields,
-          gaps: [
-            { field_key: 'baby_danger_signs', kind: 'missing', message_key: 'gap.missing' },
-            { field_key: 'baby_weight', kind: 'needs_check', message_key: 'gap.needs_check' },
-          ],
-        }),
-      );
+      resolve(sampleResult(visitDay));
     }, MOCK_DELAY_MS);
     signal?.addEventListener('abort', () => {
       clearTimeout(timer);

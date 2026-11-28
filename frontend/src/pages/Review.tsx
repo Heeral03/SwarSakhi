@@ -35,7 +35,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
     setSaving(true);
     setError(null);
     try {
-      const request = buildConfirmRequest(draft, result, shown, USE_MOCK ? 'mock' : 'llm');
+      const request = buildConfirmRequest(draft, result, shown, USE_MOCK || draft.sample ? 'mock' : 'llm');
       const saved = await api.confirm(request);
       navigate(`/saved/${saved.visit_id}`, { replace: true });
     } catch (failure) {
@@ -80,7 +80,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
         subtitle={`${draft.babyName} · ${t('home.visitDay', { day: result.visit_day })}`}
         backTo={`/visit/${draft.householdId}`}
       />
-      <DemoNotice />
+      <DemoNotice sample={draft.sample} />
       {!cards && !form.failed && <p className="text-muted">{t('loading')}</p>}
       {form.failed && (
         <div className="space-y-3">

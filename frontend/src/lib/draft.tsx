@@ -16,6 +16,9 @@ export interface Draft {
   fixes: Record<string, Fix>;
   /** Danger signs she added herself. Like fixes, they start empty after every new check. */
   signs?: Signs;
+  /** The built-in sample is open: `result` is made up, and `typed` holds her own words. */
+  sample?: boolean;
+  typed?: string;
 }
 
 interface DraftStore {

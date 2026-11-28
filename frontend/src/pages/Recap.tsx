@@ -6,12 +6,15 @@ import PageHeader from '../components/PageHeader';
 import SayList from '../components/SayList';
 import { api, ApiError } from '../lib/api';
 import { useDraft } from '../lib/draft';
-import { SAMPLE_RECAP } from '../lib/mock';
+import { SAMPLE_RECAP, sampleResult } from '../lib/mock';
 import { babyName } from '../lib/register';
 import { t } from '../lib/i18n';
 import { useLoad } from '../lib/useLoad';
 
 const MAX_RECAP_CHARS = 5000; // same limit as the API
+
+const isDailyCap = (error: unknown) =>
+  error instanceof ApiError && (error.detail as { code?: string } | null)?.code === 'daily_cap';
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 429 && error.waitSeconds !== null) {
@@ -27,7 +30,15 @@ export default function Recap() {
   const { draft, setRecapText, setResult } = useDraft();
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [capped, setCapped] = useState(false);
   const request = useRef<AbortController | null>(null);
+
+  // Coming back from the sample: her own words return, and the made-up result is dropped.
+  useEffect(() => {
+    if (draft?.householdId === householdId && draft.sample) setRecapText(householdId, draft.typed ?? '');
+    // Only when the page opens, not when she opens the sample from it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Leaving the screen cancels the request, so a late reply cannot land anywhere.
   useEffect(() => () => request.current?.abort(), []);
@@ -41,16 +52,28 @@ export default function Recap() {
     request.current = controller;
     setWaiting(true);
     setError(null);
+    setCapped(false);
     try {
       const result = await api.extract(text, visitDay, controller.signal);
       if (controller.signal.aborted) return;
       setResult({ householdId, babyName: name, recapText: text, result });
       navigate(`/visit/${householdId}/review`);
     } catch (failure) {
-      if (!controller.signal.aborted) setError(errorMessage(failure));
+      if (controller.signal.aborted) return;
+      if (isDailyCap(failure)) setCapped(true);
+      else setError(errorMessage(failure));
     } finally {
       if (request.current === controller) setWaiting(false);
     }
+  }
+
+  // The built-in sample with its canned result: it costs nothing and is marked as made up.
+  function openSample(visitDay: number, name: string) {
+    setResult({
+      householdId, babyName: name, recapText: SAMPLE_RECAP, result: sampleResult(visitDay),
+      sample: true, typed: text,
+    });
+    navigate(`/visit/${householdId}/review`);
   }
 
   function cancel() {
@@ -100,6 +123,14 @@ export default function Recap() {
           <p role="alert" className="rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
             {error}
           </p>
+        )}
+        {capped && (
+          <div role="alert" className="space-y-3 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
+            <p>{t('recap.dailyCap')}</p>
+            <Button variant="secondary" onClick={() => openSample(household.next_visit_day, babyName(household))}>
+              {t('recap.openSample')}
+            </Button>
+          </div>
         )}
         <Button disabled={waiting || !text.trim()} onClick={() => check(household.next_visit_day, babyName(household))}>
           {t('recap.check')}
