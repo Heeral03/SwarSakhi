@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { api } from '../lib/api';
 import * as clipboard from '../lib/clipboard';
+import { t } from '../lib/i18n';
 import type { VisitOutput } from '../lib/types';
 import Output from './Output';
 
@@ -43,9 +44,9 @@ async function open() {
 test('shows the blocks and the follow-ups in plain words', async () => {
   await open();
   expect(screen.getByRole('heading', { name: 'Mock Baby' })).toBeTruthy();
-  expect(screen.getByText('24 Mar')).toBeTruthy();
-  expect(screen.getByText('Baby danger signs: nahi liya')).toBeTruthy();
-  expect(screen.getByText("Baby weight: flag ke saath 'Sahi hai' kiya (2.8 kg)")).toBeTruthy();
+  expect(screen.getByText('24 मार्च')).toBeTruthy();
+  expect(screen.getByText(t('output.notTaken', { label: 'Baby danger signs' }))).toBeTruthy();
+  expect(screen.getByText(t('output.accepted', { label: 'Baby weight', value: '2.8 kg' }))).toBeTruthy();
 });
 
 test('one block and all blocks can be copied, and the message goes after 2 seconds', async () => {
@@ -53,24 +54,24 @@ test('one block and all blocks can be copied, and the message goes after 2 secon
   await open();
   vi.useFakeTimers();
 
-  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Copy: Mother' })));
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: `${t('copy')}: Mother` })));
   expect(copy).toHaveBeenLastCalledWith("Mother's bleeding: Nahi hai");
-  expect(screen.getByText('Copy ho gaya')).toBeTruthy();
+  expect(screen.getByText(t('output.copied'))).toBeTruthy();
   act(() => void vi.advanceTimersByTime(1999));
-  expect(screen.getByText('Copy ho gaya')).toBeTruthy();
+  expect(screen.getByText(t('output.copied'))).toBeTruthy();
   act(() => void vi.advanceTimersByTime(1));
-  expect(screen.queryByText('Copy ho gaya')).toBeNull();
+  expect(screen.queryByText(t('output.copied'))).toBeNull();
 
-  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Sab copy karo' })));
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: t('output.copyAll') })));
   expect(copy).toHaveBeenLastCalledWith("Baby\nBaby weight: 2.8 kg\n\nMother\nMother's bleeding: Nahi hai");
 });
 
 test('a failed copy never says it worked', async () => {
   vi.spyOn(clipboard, 'copyText').mockResolvedValue(false);
   await open();
-  await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Copy: Baby' })));
-  expect(screen.getByText(/Copy nahi hua/)).toBeTruthy();
-  expect(screen.queryByText('Copy ho gaya')).toBeNull();
+  await act(async () => void fireEvent.click(screen.getByRole('button', { name: `${t('copy')}: Baby` })));
+  expect(screen.getByText(t('output.copyFailed'))).toBeTruthy();
+  expect(screen.queryByText(t('output.copied'))).toBeNull();
 });
 
 test('an accepted empty field reads as a plain sentence', async () => {
@@ -79,6 +80,6 @@ test('an accepted empty field reads as a plain sentence', async () => {
     follow_ups: [{ kind: 'accepted_flag', field_id: 'eyes', label: 'Eyes', value: '-', visit_day: null, due_date: null, state: null }],
   });
   await open();
-  expect(screen.getByText('Eyes: AI ko nahi mila, aapne khali maana')).toBeTruthy();
+  expect(screen.getByText(t('output.acceptedEmpty', { label: 'Eyes' }))).toBeTruthy();
   expect(screen.queryByText(/\(-\)/)).toBeNull();
 });

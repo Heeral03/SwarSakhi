@@ -5,6 +5,7 @@ import DemoNotice from '../components/DemoNotice';
 import PageHeader from '../components/PageHeader';
 import { api, ApiError } from '../lib/api';
 import { useDraft } from '../lib/draft';
+import { SAMPLE_RECAP } from '../lib/mock';
 import { t } from '../lib/i18n';
 import { useLoad } from '../lib/useLoad';
 
@@ -109,7 +110,7 @@ export default function Recap() {
           <Button
             variant="secondary"
             disabled={text !== ''}
-            onClick={() => setRecapText(householdId, t('recap.sample'))}
+            onClick={() => setRecapText(householdId, SAMPLE_RECAP)}
           >
             {t('recap.sampleButton')}
           </Button>

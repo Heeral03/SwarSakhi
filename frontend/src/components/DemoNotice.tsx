@@ -5,7 +5,7 @@ import { t } from '../lib/i18n';
 export default function DemoNotice() {
   if (!USE_MOCK) return null;
   return (
-    <p className="mb-4 rounded-card border border-attention bg-attention-bg p-3 text-[16px] text-attention-text">
+    <p className="mb-4 rounded-card border border-attention bg-attention-bg p-3 text-small text-attention-text">
       {t('demo.notice')}
     </p>
   );

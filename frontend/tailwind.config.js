@@ -25,9 +25,12 @@ export default {
         sans: ['system-ui', '"Noto Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
       },
       fontSize: {
-        base: ['18px', { lineHeight: '1.5' }],
-        'heading-lg': ['28px', { lineHeight: '1.25' }],
-        'heading-md': ['24px', { lineHeight: '1.3' }],
+        // Sizes come from index.css, where Hindi gets larger text.
+        // Line height 1.6 leaves room for Devanagari vowel signs above and below.
+        base: ['var(--text-base)', { lineHeight: '1.6' }],
+        small: ['var(--text-small)', { lineHeight: '1.6' }],
+        'heading-lg': ['28px', { lineHeight: '1.5' }],
+        'heading-md': ['24px', { lineHeight: '1.5' }],
       },
       borderRadius: {
         card: '12px',

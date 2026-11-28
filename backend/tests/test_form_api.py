@@ -30,7 +30,8 @@ def test_endpoint(rules) -> None:
         app.dependency_overrides.clear()
     assert response.status_code == 200
     assert response.json()[0] == {
-        "id": "cord", "label": "Test cord", "kind": "text", "required": True, "unit": "", "yes_no": False,
+        "id": "cord", "label": "Test cord", "label_hi": "", "kind": "text", "required": True, "unit": "",
+        "yes_no": False,
     }
 
 

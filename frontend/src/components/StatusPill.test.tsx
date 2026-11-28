@@ -4,17 +4,18 @@ import StatusPill, { type PillStatus } from './StatusPill';
 
 afterEach(cleanup);
 
+// Hindi is the default language. Spelled out here so a changed word is noticed.
 const expected: Record<PillStatus, string> = {
-  ok: 'Theek hai',
-  check: 'Check karo',
-  notFound: 'Nahi mila',
-  required: 'Zaroori hai, nahi bola',
-  edited: 'Aapne badla',
-  accepted: 'Aapne maana',
-  skipped: 'Nahi liya',
-  due: 'Due today',
-  overdue: 'Overdue',
-  later: 'Later',
+  ok: 'ठीक है',
+  check: 'देखो',
+  notFound: 'नहीं मिला',
+  required: 'ज़रूरी है',
+  edited: 'आपने बदला',
+  accepted: 'आपने माना',
+  skipped: 'नहीं लिया',
+  due: 'आज',
+  overdue: 'देर हो गई',
+  later: 'बाद में',
 };
 
 test.each(Object.entries(expected))('StatusPill %s shows "%s"', (status, text) => {

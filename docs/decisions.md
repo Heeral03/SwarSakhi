@@ -483,3 +483,19 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     answers until one is tapped. The list is repeated in `lib/review.ts`.
 143. **Accepted empty field** in the follow-ups reads "<field>: AI ko nahi mila, aapne khali maana".
     The UI recognises it by the "-" value; the API shape is unchanged.
+
+## P4b step 1: Hindi first
+
+144. **Language.** Hindi is the default. A header button switches to English; the choice is kept
+    in localStorage (guarded). The routes are redrawn on a switch; the draft is kept, an open
+    edit box or a request in progress is not. `en` is now plain English; the Hinglish is gone.
+    All Hindi is a draft. TODO(verify). This replaces items 86 and 85's override table.
+145. **Field labels** use `label_hi` from the rules; `/api/form` now also returns it (added
+    field, nothing else changed). The output page asks for `?lang=hi`, so **copy blocks are in
+    Hindi by default**. Her own words stay in whatever script Wispr typed.
+146. **Size.** Hindi body 20px, small text 18px; English 18px and 16px. Line height is at least
+    1.5 everywhere (1.6 for body) so Devanagari marks are not clipped.
+147. **Reason code** is no longer shown on cleared cards; the sentence says why.
+148. **Mock and sample** are in Devanagari and live in `mock.ts`, not translated, because
+    confirm rebuilds the canned result from those exact words. They were checked against the
+    real rules.

@@ -65,6 +65,7 @@ export interface Gap {
 export interface FormField {
   id: string;
   label: string;
+  label_hi?: string;
   kind: 'text' | 'number';
   required: boolean;
   /** From the rules, for example "kg". Empty for most fields. */

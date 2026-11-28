@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { api } from '../lib/api';
 import { DraftProvider, type Draft } from '../lib/draft';
+import { t } from '../lib/i18n';
 import type { ExtractedField, FormField } from '../lib/types';
 import Review from './Review';
 
@@ -63,61 +64,61 @@ async function open() {
 }
 
 const card = (name: string) => within(screen.getByRole('region', { name }));
-const confirm = () => screen.getByRole('button', { name: 'Confirm karo' }) as HTMLButtonElement;
+const confirm = () => screen.getByRole('button', { name: t('review.confirm') }) as HTMLButtonElement;
 const click = (name: string, button: string) =>
   fireEvent.click(card(name).getByRole('button', { name: button }));
 function dictate(name: string, text: string) {
   fireEvent.change(card(name).getByRole('textbox'), { target: { value: text } });
-  fireEvent.click(card(name).getByRole('button', { name: 'Save' }));
+  fireEvent.click(card(name).getByRole('button', { name: t('field.save') }));
 }
 
 test('Confirm stays disabled until every flag is resolved', async () => {
   await open();
   expect(confirm().disabled).toBe(true);
-  expect(screen.getByText('3 cheezein baaki hain')).toBeTruthy();
+  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
 
-  click('Bleeding', 'Nahi hai');
-  expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
+  click('Bleeding', t('yesno.absent'));
+  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
   dictate('Cord', 'naal sookhi hai');
   expect(confirm().disabled).toBe(true);
-  click('Temperature (°F)', 'Nahi liya');
+  click('Temperature (°F)', t('field.notTaken'));
 
   expect(confirm().disabled).toBe(false);
-  expect(screen.queryByText(/cheezein baaki hain/)).toBeNull();
+  expect(screen.queryByText(t('review.remaining', { count: 0 }).replace('0 ', ''))).toBeNull();
 });
 
 test('yes/no buttons change the big word and mark the card', async () => {
   await open();
   const word = () => card('Bleeding').getByTestId('yes-no-word').textContent;
-  expect(word()).toBe('Nahi hai');
+  expect(word()).toBe(t('yesno.absent'));
 
-  click('Bleeding', 'Hai');
+  click('Bleeding', t('yesno.present'));
 
-  expect(word()).toBe('Hai');
-  expect(card('Bleeding').getByText('Aapne badla')).toBeTruthy();
+  expect(word()).toBe(t('yesno.present'));
+  expect(card('Bleeding').getByText(t('pill.edited'))).toBeTruthy();
 });
 
 test('new words on a yes/no field clear the answer until it is tapped again', async () => {
   await open();
-  click('Bleeding', 'Nahi hai');
-  click('Bleeding', 'Badlo');
+  click('Bleeding', t('yesno.absent'));
+  click('Bleeding', t('field.change'));
   dictate('Bleeding', 'maa ko bleeding hai');
 
-  expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe('Pata nahi');
-  expect(screen.getByText('3 cheezein baaki hain')).toBeTruthy();
-  click('Bleeding', 'Hai');
-  expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
+  expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe(t('yesno.unknown'));
+  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
+  click('Bleeding', t('yesno.present'));
+  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
 });
 
-test('"Nahi liya" resolves a missing required field, and "Sahi hai" is not offered for it', async () => {
+test('Not taken resolves a missing required field, and Correct is not offered for it', async () => {
   await open();
-  expect(card('Cord').queryByRole('button', { name: 'Sahi hai' })).toBeNull();
+  expect(card('Cord').queryByRole('button', { name: t('field.accept') })).toBeNull();
 
-  click('Cord', 'Nahi liya');
+  click('Cord', t('field.notTaken'));
 
-  expect(card('Cord').getByText('Nahi liya')).toBeTruthy();
+  expect(card('Cord').getByText(t('field.notTaken'))).toBeTruthy();
   expect(card('Cord').queryByRole('textbox')).toBeNull();
-  expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
+  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
 });
 
 test('a dictated number is read by the backend, and is refused when there is none', async () => {
@@ -127,17 +128,17 @@ test('a dictated number is read by the backend, and is refused when there is non
   await open();
 
   dictate('Temperature (°F)', 'bukhar nahi hai');
-  await waitFor(() => expect(card('Temperature (°F)').getByText('Number nahi mila')).toBeTruthy());
-  expect(screen.getByText('3 cheezein baaki hain')).toBeTruthy();
+  await waitFor(() => expect(card('Temperature (°F)').getByText(t('field.numberNotFound'))).toBeTruthy());
+  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
 
   dictate('Temperature (°F)', '98 point 6');
   // Two numbers: the app asks, it never picks.
   const choice = await waitFor(() => card('Temperature (°F)').getByRole('button', { name: '98' }));
-  expect(screen.getByText('3 cheezein baaki hain')).toBeTruthy();
+  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
   fireEvent.click(choice);
 
   expect(card('Temperature (°F)').getByTestId('value').textContent).toBe('98 °F');
-  expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
+  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
   expect(parse).toHaveBeenLastCalledWith('98 point 6', 'temp');
 });
 
@@ -146,9 +147,9 @@ test('Confirm sends the resolved fields and opens the saved page', async () => {
     visit_id: 7, next_visit_day: 7, next_visit_date: '2026-03-24', next_visit_state: 'upcoming',
   });
   await open();
-  click('Bleeding', 'Nahi hai');
+  click('Bleeding', t('yesno.absent'));
   dictate('Cord', 'naal sookhi hai');
-  click('Temperature (°F)', 'Nahi liya');
+  click('Temperature (°F)', t('field.notTaken'));
   fireEvent.click(confirm());
 
   await screen.findByText('saved page');
@@ -166,46 +167,46 @@ test('Confirm sends the resolved fields and opens the saved page', async () => {
 test('a failed save keeps the screen and what she did', async () => {
   vi.spyOn(api, 'confirm').mockRejectedValue(new Error('offline'));
   await open();
-  click('Bleeding', 'Nahi hai');
-  click('Cord', 'Nahi liya');
-  click('Temperature (°F)', 'Nahi liya');
+  click('Bleeding', t('yesno.absent'));
+  click('Cord', t('field.notTaken'));
+  click('Temperature (°F)', t('field.notTaken'));
   fireEvent.click(confirm());
 
-  await screen.findByText('Save nahi hua. Check karke phir try karo.');
-  expect(card('Bleeding').getByText('Aapne badla')).toBeTruthy();
+  await screen.findByText(t('review.saveError'));
+  expect(card('Bleeding').getByText(t('pill.edited'))).toBeTruthy();
   expect(confirm().disabled).toBe(false);
 });
 
-test('a dictated number with a warning stays orange until "Sahi hai"', async () => {
+test('a dictated number with a warning stays orange until Correct', async () => {
   vi.spyOn(api, 'parseNumber').mockResolvedValue({
     numbers: ['37'], checks: { '37': ['unit_mismatch', 'number_out_of_range'] },
   });
   const send = vi.spyOn(api, 'confirm').mockRejectedValue(new Error('offline'));
   await open();
-  click('Bleeding', 'Nahi hai');
-  click('Cord', 'Nahi liya');
+  click('Bleeding', t('yesno.absent'));
+  click('Cord', t('field.notTaken'));
 
   dictate('Temperature (°F)', '37 celsius');
-  await waitFor(() => expect(card('Temperature (°F)').getByText('Unit alag lag raha hai, dekho')).toBeTruthy());
-  expect(card('Temperature (°F)').getByText('Ye number bahut alag hai, dekho')).toBeTruthy();
+  await waitFor(() => expect(card('Temperature (°F)').getByText(t('warning.unit_mismatch'))).toBeTruthy());
+  expect(card('Temperature (°F)').getByText(t('warning.number_out_of_range'))).toBeTruthy();
   expect(card('Temperature (°F)').getByTestId('value').textContent).toBe('37 °F'); // never converted
   expect(card('Temperature (°F)').queryByRole('textbox')).toBeNull();
   expect(confirm().disabled).toBe(true);
 
-  click('Temperature (°F)', 'Sahi hai');
+  click('Temperature (°F)', t('field.accept'));
   expect(confirm().disabled).toBe(false);
   fireEvent.click(confirm());
   await waitFor(() => expect(send).toHaveBeenCalled());
   expect(send.mock.calls[0][0].fields.find((f) => f.id === 'temp')?.acknowledged).toBe(true);
 });
 
-test('a doubtful yes/no offers only "Hai" and "Nahi hai"', async () => {
+test('a doubtful yes/no offers only Yes and No', async () => {
   await open();
   const names = card('Bleeding').getAllByRole('button').map((b) => b.textContent);
-  expect(names).toEqual(['Hai', 'Nahi hai']);
-  expect(screen.getByText('3 cheezein baaki hain')).toBeTruthy();
+  expect(names).toEqual([t('yesno.present'), t('yesno.absent')]);
+  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
 
-  click('Bleeding', 'Hai');
-  expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe('Hai');
-  expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
+  click('Bleeding', t('yesno.present'));
+  expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe(t('yesno.present'));
+  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
 });

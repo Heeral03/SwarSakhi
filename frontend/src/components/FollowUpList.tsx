@@ -25,7 +25,7 @@ export default function FollowUpList({ items }: { items: FollowUpItem[] }) {
         {next?.due_date ? (
           <>
             <p className="font-semibold">{t('saved.nextVisit')}</p>
-            <p className="text-[32px] font-bold leading-tight">{formatDate(next.due_date)}</p>
+            <p className="text-[32px] font-bold leading-normal">{formatDate(next.due_date)}</p>
             <p className="mb-2">{t('home.visitDay', { day: next.visit_day ?? '' })}</p>
             {next.state === 'overdue' && <StatusPill status="overdue" />}
             {next.state === 'due_today' && <StatusPill status="due" />}

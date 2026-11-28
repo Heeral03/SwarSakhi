@@ -1,123 +1,233 @@
 export type Lang = 'en' | 'hi';
 
-// `en` holds short, simple words (Hinglish where an ASHA would say it that way).
 const en = {
   'app.name': 'ASHA Voice',
-  loading: 'Ruko...',
-  retry: 'Phir try karo',
-  copy: 'Copy',
+  'lang.switch': 'हिन्दी',
+  'loading': 'Please wait…',
+  'retry': 'Try again',
+  'copy': 'Copy',
 
-  'pill.ok': 'Theek hai',
-  'pill.check': 'Check karo',
-  'pill.notFound': 'Nahi mila',
-  'pill.required': 'Zaroori hai, nahi bola',
-  'pill.edited': 'Aapne badla',
-  'pill.accepted': 'Aapne maana',
-  'pill.skipped': 'Nahi liya',
-  'pill.due': 'Due today',
-  'pill.overdue': 'Overdue',
+  'pill.ok': 'Fine',
+  'pill.check': 'Check',
+  'pill.notFound': 'Not found',
+  'pill.required': 'Needed',
+  'pill.edited': 'You changed',
+  'pill.accepted': 'You accepted',
+  'pill.skipped': 'Not taken',
+  'pill.due': 'Today',
+  'pill.overdue': 'Late',
   'pill.later': 'Later',
 
   'home.visitDay': 'Visit day {day}',
-  'home.mother': 'Maa: {name}',
-  'home.dueDate': 'Tareekh: {date}',
-  'home.start': 'Visit shuru karo',
-  'home.error': 'List nahi mil payi.',
-  'home.empty': 'Abhi koi visit nahi hai.',
+  'home.mother': 'Mother: {name}',
+  'home.dueDate': 'Date: {date}',
+  'home.start': 'Start visit',
+  'home.error': 'Could not get the list.',
+  'home.empty': 'No visits now.',
 
-  back: 'Peeche',
-  'demo.notice': 'Demo mode: ye nakli jawab hai, aapke recap se nahi bana.',
+  'back': 'Back',
+  'demo.notice': 'Demo: this answer is made up. It did not come from your words.',
 
-  'recap.title': 'Recap',
+  'recap.title': 'Say today\'s visit',
   'recap.label': 'Visit recap',
-  'recap.placeholder': 'Boliye ya likhiye',
-  'recap.check': 'Check recap',
-  'recap.sampleButton': 'Try a sample recap',
-  'recap.sample':
-    'Aaj ghar gayi thi. Bachcha doodh achhe se pee raha hai. Naal sookhi hai. Bachche ka vajan 2.8 nahi 3.2 kilo hai. Temperature 98.6 hai. Maa ko zyada bleeding nahi hai.',
-  'recap.waiting': 'Check ho raha hai, thoda ruko...',
-  'recap.cancel': 'Cancel',
-  'recap.errorRateLimit': 'Thodi der ruko, {seconds} second baad phir try karo',
-  'recap.errorFailed': 'Check nahi ho paya. Phir try karo.',
-  'recap.notFound': 'Ye baby list me nahi hai.',
+  'recap.placeholder': 'Speak or type',
+  'recap.check': 'Check',
+  'recap.sampleButton': 'Fill a sample',
+  'recap.waiting': 'Checking, please wait…',
+  'recap.cancel': 'Stop',
+  'recap.errorRateLimit': 'Please wait {seconds} seconds, then try again.',
+  'recap.errorFailed': 'Could not check. Try again.',
+  'recap.notFound': 'This baby is not in the list.',
 
-  'review.summary': '{count} cheezein check karni hain',
-  'review.remaining': '{count} cheezein baaki hain',
-  'review.confirm': 'Confirm karo',
-  'review.saving': 'Save ho raha hai...',
-  'review.saveError': 'Save nahi hua. Check karke phir try karo.',
-  'review.alreadySaved': 'Ye visit pehle se save hai.',
-  'saved.title': 'Save ho gaya',
-  'saved.nextVisit': 'Agli visit',
-  'saved.noLaterVisit': 'Is ke baad koi visit tay nahi hai.',
-  'saved.copyBlocks': 'Copy blocks',
+  'review.summary': '{count} things to look at',
+  'review.remaining': '{count} left',
+  'review.confirm': 'Confirm',
+  'review.saving': 'Saving…',
+  'review.saveError': 'Not saved. Try again.',
+  'review.alreadySaved': 'This visit is already saved.',
+  'review.formError': 'Could not get the form.',
+  'saved.title': 'Saved',
+  'saved.nextVisit': 'Next visit',
+  'saved.noLaterVisit': 'No visit is planned after this one.',
+  'saved.copyBlocks': 'Copy',
   'saved.home': 'Home',
-  'saved.loadError': 'Save ho gaya hai, par details nahi mil payi.',
-  'review.formError': 'Form nahi mil paya.',
+  'saved.loadError': 'Saved, but the details did not load.',
 
-  'field.youSaid': 'Aapne kaha:',
-  'field.fullSentence': 'Poora sentence:',
-  'field.accept': 'Sahi hai',
-  'field.speak': 'Boliye',
-  'field.notTaken': 'Nahi liya',
-  'field.pickYesNo': "Ab 'Hai' ya 'Nahi hai' chuniye.",
-  'field.numberNotFound': 'Number nahi mila',
-  'field.numberCheckFailed': 'Number check nahi ho paya. Phir try karo.',
-  'yesno.present': 'Hai',
-  'yesno.absent': 'Nahi hai',
-  'yesno.unknown': 'Pata nahi',
+  'field.youSaid': 'You said:',
+  'field.fullSentence': 'Full sentence:',
+  'field.accept': 'Correct',
+  'field.speak': 'Speak',
+  'field.notTaken': 'Not taken',
+  'field.pickYesNo': 'Now tap Yes or No.',
+  'field.numberNotFound': 'No number found',
+  'field.numberCheckFailed': 'Could not check the number. Try again.',
+  'yesno.present': 'Yes',
+  'yesno.absent': 'No',
+  'yesno.unknown': 'Not known',
   'field.noValue': '—',
-  'field.change': 'Badlo',
-  'field.inputLabel': '{label}: boliye ya likhiye',
-  'field.save': 'Save',
-  'field.cancel': 'Cancel',
-  'field.chooseNumber': 'Sahi number chuniye:',
-  'field.notSaid': 'Recap me ye nahi mila.',
-  'field.requiredHelp': 'Ye zaroori hai. Boliye ya likhiye.',
-  'field.reasonCode': 'Code: {code}',
+  'field.change': 'Change',
+  'field.inputLabel': '{label}: speak or type',
+  'field.save': 'Keep',
+  'field.cancel': 'Leave it',
+  'field.chooseNumber': 'Tap the right number:',
+  'field.notSaid': 'This was not in your words.',
+  'field.requiredHelp': 'This is needed.',
 
-  // TODO(verify): an ASHA or Hindi speaker should check these sentences.
-  'warning.number_not_in_quote': 'Number aapke shabdon me nahi mila.',
-  'warning.multiple_numbers': 'Ek se zyada number mile. Sahi number chuniye.',
-  'warning.number_not_found': 'Number nahi mila. Number boliye ya likhiye.',
-  'warning.negation_next_to_quote': "Paas me 'nahi' jaisa shabd hai. Matlab check karo.",
-  'warning.negation_in_next_sentence': "Agla vakya 'nahi' jaise shabd se shuru hota hai.",
-  'warning.negation_in_other_clause': "Isi vakya ke doosre hisse me 'nahi' jaisa shabd hai.",
-  'warning.polarity_missing': 'Haan ya nahi saaf nahi hai. Check karo.',
-  'warning.polarity_absent_without_negation': "App ne 'nahi' samjha, par shabdon me 'nahi' nahi mila.",
-  'warning.polarity_present_with_negation': "App ne 'haan' samjha, par shabdon me 'nahi' hai.",
-  'warning.quote_in_multiple_sentences': 'Ye baat ek se zyada vakya me hai. Check karo.',
-  'warning.not_snapped': 'Poora vakya alag nahi ho paya. Recap se milaiye.',
-  'warning.unit_mismatch': 'Unit alag lag raha hai, dekho',
-  'warning.number_out_of_range': 'Ye number bahut alag hai, dekho',
-  'warning.unknown': 'Ise ek baar check karo.',
+  'warning.number_not_in_quote': 'This number is not in your words.',
+  'warning.multiple_numbers': 'More than one number. Tap the right one.',
+  'warning.number_not_found': 'No number found.',
+  'warning.negation_next_to_quote': 'A word like “no” is close by. Check.',
+  'warning.negation_in_next_sentence': 'The next sentence starts with “no”. Check.',
+  'warning.negation_in_other_clause': 'Another part of this sentence has “no”. Check.',
+  'warning.polarity_missing': 'Yes or no is not clear.',
+  'warning.polarity_absent_without_negation': 'The app understood “no”, but your words have no “no”.',
+  'warning.polarity_present_with_negation': 'The app understood “yes”, but your words have “no”.',
+  'warning.quote_in_multiple_sentences': 'This is in more than one sentence. Check.',
+  'warning.not_snapped': 'Sentences could not be separated. Compare with your words.',
+  'warning.unit_mismatch': 'The unit looks different. Check.',
+  'warning.number_out_of_range': 'This number looks very different. Check.',
+  'warning.unknown': 'Look at this once.',
 
-  'cleared.no_quote': 'App aapke shabd nahi dikha paya, isliye khali rakha.',
-  'cleared.quote_too_short': 'Shabd bahut kam the, isliye khali rakha.',
-  'cleared.quote_not_found': 'App ke shabd recap me nahi mile, isliye khali rakha.',
+  'cleared.no_quote': 'The app could not show your words, so it left this empty.',
+  'cleared.quote_too_short': 'Too few words, so it was left empty.',
+  'cleared.quote_not_found': 'The app\'s words were not in yours, so it left this empty.',
 
   'output.title': 'Copy',
-  'output.copied': 'Copy ho gaya',
-  'output.copyFailed': 'Copy nahi hua. Text ko daba kar copy karo.',
-  'output.copyAll': 'Sab copy karo',
-  'output.todo': 'Aage ka kaam',
-  'output.notTaken': '{label}: nahi liya',
-  'output.accepted': "{label}: flag ke saath 'Sahi hai' kiya ({value})",
-  'output.acceptedEmpty': '{label}: AI ko nahi mila, aapne khali maana',
-  'output.loadError': 'Copy blocks nahi mil paye.',
-  'week.title': 'Is hafte',
-  'week.placeholder': 'Ye screen agle step me.',
+  'output.copied': 'Copied',
+  'output.copyFailed': 'Not copied. Press and hold the text to copy it.',
+  'output.copyAll': 'Copy all',
+  'output.todo': 'What is next',
+  'output.notTaken': '{label}: not taken',
+  'output.accepted': '{label}: you tapped Correct on a flag ({value})',
+  'output.acceptedEmpty': '{label}: the AI did not find it, you accepted it as empty',
+  'output.loadError': 'Could not get the copy text.',
+  'week.title': 'This week',
+  'week.placeholder': 'This page comes later.',
 };
 
 export type TranslationKey = keyof typeof en;
 
-// TODO(verify): Hindi text. These keys show the English text until a Hindi speaker writes them.
-const hi: Record<TranslationKey, string> = { ...en };
+// Short, everyday Hindi. This is the default language.
+// TODO(verify): a native Hindi speaker (ideally an ASHA worker) must review every string.
+const hi: Record<TranslationKey, string> = {
+  'app.name': 'ASHA Voice',
+  'lang.switch': 'English',
+  'loading': 'रुकिए…',
+  'retry': 'फिर करो',
+  'copy': 'कॉपी करो',
+
+  'pill.ok': 'ठीक है',
+  'pill.check': 'देखो',
+  'pill.notFound': 'नहीं मिला',
+  'pill.required': 'ज़रूरी है',
+  'pill.edited': 'आपने बदला',
+  'pill.accepted': 'आपने माना',
+  'pill.skipped': 'नहीं लिया',
+  'pill.due': 'आज',
+  'pill.overdue': 'देर हो गई',
+  'pill.later': 'बाद में',
+
+  'home.visitDay': 'विज़िट दिन {day}',
+  'home.mother': 'माँ: {name}',
+  'home.dueDate': 'तारीख़: {date}',
+  'home.start': 'विज़िट शुरू करो',
+  'home.error': 'सूची नहीं मिली।',
+  'home.empty': 'अभी कोई विज़िट नहीं है।',
+
+  'back': 'पीछे',
+  'demo.notice': 'डेमो: यह नकली जवाब है, आपकी बात से नहीं बना।',
+
+  'recap.title': 'आज की विज़िट बोलो',
+  'recap.label': 'विज़िट की बात',
+  'recap.placeholder': 'बोलिए या लिखिए',
+  'recap.check': 'जाँचो',
+  'recap.sampleButton': 'नमूना भरो',
+  'recap.waiting': 'जाँच हो रही है, थोड़ा रुकिए…',
+  'recap.cancel': 'रोको',
+  'recap.errorRateLimit': 'थोड़ा रुकिए। {seconds} सेकंड बाद फिर करो।',
+  'recap.errorFailed': 'जाँच नहीं हो पाई। फिर करो।',
+  'recap.notFound': 'यह बच्चा सूची में नहीं है।',
+
+  'review.summary': '{count} चीज़ें देखनी हैं',
+  'review.remaining': '{count} बाकी',
+  'review.confirm': 'पक्का करो',
+  'review.saving': 'सेव हो रहा है…',
+  'review.saveError': 'सेव नहीं हुआ। फिर करो।',
+  'review.alreadySaved': 'यह विज़िट पहले से सेव है।',
+  'review.formError': 'फ़ॉर्म नहीं मिला।',
+  'saved.title': 'हो गया',
+  'saved.nextVisit': 'अगली विज़िट',
+  'saved.noLaterVisit': 'इसके बाद कोई विज़िट तय नहीं है।',
+  'saved.copyBlocks': 'कॉपी करो',
+  'saved.home': 'होम',
+  'saved.loadError': 'सेव हो गया है, पर जानकारी नहीं मिली।',
+
+  'field.youSaid': 'आपने कहा:',
+  'field.fullSentence': 'पूरा वाक्य:',
+  'field.accept': 'सही है',
+  'field.speak': 'बोलो',
+  'field.notTaken': 'नहीं लिया',
+  'field.pickYesNo': 'अब ‘है’ या ‘नहीं है’ दबाओ।',
+  'field.numberNotFound': 'अंक नहीं मिला',
+  'field.numberCheckFailed': 'अंक की जाँच नहीं हो पाई। फिर करो।',
+  'yesno.present': 'है',
+  'yesno.absent': 'नहीं है',
+  'yesno.unknown': 'पता नहीं',
+  'field.noValue': '—',
+  'field.change': 'बदलो',
+  'field.inputLabel': '{label}: बोलिए या लिखिए',
+  'field.save': 'रखो',
+  'field.cancel': 'रहने दो',
+  'field.chooseNumber': 'सही अंक दबाओ:',
+  'field.notSaid': 'आपकी बात में यह नहीं मिला।',
+  'field.requiredHelp': 'यह ज़रूरी है।',
+
+  'warning.number_not_in_quote': 'यह अंक आपके शब्दों में नहीं मिला।',
+  'warning.multiple_numbers': 'एक से ज़्यादा अंक मिले। सही अंक दबाओ।',
+  'warning.number_not_found': 'अंक नहीं मिला।',
+  'warning.negation_next_to_quote': 'पास में ‘नहीं’ जैसा शब्द है। देखो।',
+  'warning.negation_in_next_sentence': 'अगला वाक्य ‘नहीं’ जैसे शब्द से शुरू होता है। देखो।',
+  'warning.negation_in_other_clause': 'इसी वाक्य के दूसरे हिस्से में ‘नहीं’ जैसा शब्द है। देखो।',
+  'warning.polarity_missing': '‘है’ या ‘नहीं है’ साफ़ नहीं है।',
+  'warning.polarity_absent_without_negation': 'ऐप ने ‘नहीं’ समझा, पर आपके शब्दों में ‘नहीं’ नहीं है।',
+  'warning.polarity_present_with_negation': 'ऐप ने ‘है’ समझा, पर आपके शब्दों में ‘नहीं’ है।',
+  'warning.quote_in_multiple_sentences': 'यह बात एक से ज़्यादा वाक्य में है। देखो।',
+  'warning.not_snapped': 'वाक्य अलग नहीं हो पाए। अपनी बात से मिलाओ।',
+  'warning.unit_mismatch': 'नाप अलग लग रहा है, देखो।',
+  'warning.number_out_of_range': 'यह अंक बहुत अलग है, देखो।',
+  'warning.unknown': 'इसे एक बार देखो।',
+
+  'cleared.no_quote': 'ऐप आपके शब्द नहीं दिखा पाया, इसलिए खाली रखा।',
+  'cleared.quote_too_short': 'शब्द बहुत कम थे, इसलिए खाली रखा।',
+  'cleared.quote_not_found': 'ऐप के शब्द आपकी बात में नहीं मिले, इसलिए खाली रखा।',
+
+  'output.title': 'कॉपी करो',
+  'output.copied': 'कॉपी हो गया',
+  'output.copyFailed': 'कॉपी नहीं हुआ। शब्दों को दबाकर रखो और कॉपी करो।',
+  'output.copyAll': 'सब कॉपी करो',
+  'output.todo': 'आगे का काम',
+  'output.notTaken': '{label}: नहीं लिया',
+  'output.accepted': '{label}: निशान वाली बात पर आपने ‘सही है’ दबाया ({value})',
+  'output.acceptedEmpty': '{label}: AI को नहीं मिला, आपने खाली माना',
+  'output.loadError': 'कॉपी के शब्द नहीं मिले।',
+  'week.title': 'इस हफ़्ते',
+  'week.placeholder': 'यह पन्ना बाद में बनेगा।',
+};
 
 export const dictionaries: Record<Lang, Record<TranslationKey, string>> = { en, hi };
 
-// Language is fixed to English for now. Hindi switching is a later task.
-let currentLang: Lang = 'en';
+const STORAGE_KEY = 'asha.lang';
+
+/** The saved choice, or Hindi. Storage can be blocked, so every access is guarded. */
+function savedLang(): Lang {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'hi';
+  } catch {
+    return 'hi';
+  }
+}
+
+let currentLang: Lang = savedLang();
 
 export function getLang(): Lang {
   return currentLang;
@@ -125,14 +235,19 @@ export function getLang(): Lang {
 
 export function setLang(lang: Lang): void {
   currentLang = lang;
+  try {
+    localStorage.setItem(STORAGE_KEY, lang);
+  } catch {
+    // The choice then lasts only until the page is closed.
+  }
 }
 
-// Field names come from the rules file through GET /api/form, so they are not listed again
-// here. Add an entry only to replace a rules label in one language (for example Hindi).
-const fieldLabels: Record<Lang, Record<string, string | undefined>> = { en: {}, hi: {} };
-
-export function fieldLabel(id: string, rulesLabel: string, lang: Lang = currentLang): string {
-  return fieldLabels[lang][id] ?? rulesLabel;
+/** Field names come from the rules (`label`, `label_hi`), so they are not listed again here. */
+export function fieldLabel(
+  field: { label: string; label_hi?: string },
+  lang: Lang = currentLang,
+): string {
+  return (lang === 'hi' && field.label_hi) || field.label;
 }
 
 /** Look up a string. `{name}` placeholders are filled from `params`. */

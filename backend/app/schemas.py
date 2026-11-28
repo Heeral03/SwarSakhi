@@ -168,6 +168,7 @@ class FormField(BaseModel):
     kind: str  # "text" | "number"
     required: bool  # for the requested visit day
     unit: str = ""  # from the rules, for example "kg"
+    label_hi: str = ""
     yes_no: bool = False  # a polarity field: answered "present" or "absent"
 
 

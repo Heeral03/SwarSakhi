@@ -31,21 +31,21 @@ export default function FieldValue({ input, answer, unit }: FieldValueProps) {
   return (
     <div className="mt-2 break-words">
       {yesNo ? (
-        <p className="text-[32px] font-bold leading-tight" data-testid="yes-no-word">{word}</p>
+        <p className="text-[32px] font-bold leading-normal" data-testid="yes-no-word">{word}</p>
       ) : (
         <p className="text-heading-md" data-testid="value">
           {shown ? `${shown}${unit ? ` ${unit}` : ''}` : none}
         </p>
       )}
       {lines.quote && (
-        <p className="mt-2 text-[16px] text-muted">{t('field.youSaid')} “{lines.quote}”</p>
+        <p className="mt-2 text-small text-muted">{t('field.youSaid')} “{lines.quote}”</p>
       )}
       {/* The ASHA's own new words, when the big line does not already show them. */}
       {input.fix?.value && (yesNo || kind === 'number') && input.fix.value !== field.value && (
-        <p className="mt-1 text-[16px]">{input.fix.value}</p>
+        <p className="mt-1 text-small">{input.fix.value}</p>
       )}
       {lines.sentence && (
-        <p className="mt-2 text-[16px] text-muted">
+        <p className="mt-2 text-small text-muted">
           {t('field.fullSentence')} <Sentence text={lines.sentence} part={field.display_text} />
         </p>
       )}

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { api } from '../lib/api';
+import { t } from '../lib/i18n';
 import type { Fix } from '../lib/review';
 import type { ExtractedField } from '../lib/types';
 import FieldCard from './FieldCard';
@@ -33,17 +34,17 @@ test('FieldCard shows the words the ASHA said, labelled', () => {
   const cord = { ...weight, value: 'Naal sookhi hai.', quote: 'sookhi hai',
     display_text: 'Naal sookhi hai.', sentence_text: 'Naal sookhi hai.', warnings: [] };
   render(<Card field={cord} kind="text" />);
-  expect(screen.getByText(/Aapne kaha:.*sookhi hai/)).toBeTruthy();
-  expect(screen.getByText('Theek hai')).toBeTruthy();
+  expect(screen.getByText(new RegExp(`${t('field.youSaid')}.*sookhi hai`))).toBeTruthy();
+  expect(screen.getByText(t('pill.ok'))).toBeTruthy();
 });
 
 test('words cut from the value show in the full sentence, with the kept part in bold', () => {
   const cut = { ...weight, value: 'doodh pee raha hai', quote: 'doodh pee raha hai',
     display_text: 'doodh pee raha hai', sentence_text: 'doodh pee raha hai, par achhe se nahi.', warnings: [] };
   const { container } = render(<Card field={cut} kind="text" />);
-  expect(container.textContent).toContain('Poora sentence: doodh pee raha hai, par achhe se nahi.');
+  expect(container.textContent).toContain(`${t('field.fullSentence')} doodh pee raha hai, par achhe se nahi.`);
   expect(container.querySelector('strong')?.textContent).toBe('doodh pee raha hai');
-  expect(screen.queryByText(/Aapne kaha:/)).toBeNull(); // same as the value: not shown again
+  expect(screen.queryByText(new RegExp(t('field.youSaid')))).toBeNull(); // same as the value: not shown again
 });
 
 test('the same words are never shown three times', () => {
@@ -59,17 +60,17 @@ test('tapping a number button sets that value and marks the field as changed', a
   expect(screen.getByTestId('value').textContent).toBe('3.2 kg');
 
   fireEvent.click(screen.getByRole('button', { name: '2.8' }));
-  await screen.findByText('Aapne badla');
+  await screen.findByText(t('pill.edited'));
 
   expect(screen.getByTestId('value').textContent).toBe('2.8 kg');
-  expect(screen.getByText('Aapne badla')).toBeTruthy();
-  expect(screen.queryByText('Check karo')).toBeNull();
+  expect(screen.getByText(t('pill.edited'))).toBeTruthy();
+  expect(screen.queryByText(t('pill.check'))).toBeNull();
   expect(screen.getByRole('button', { name: '2.8' }).getAttribute('aria-pressed')).toBe('true');
 });
 
-test('"Sahi hai" accepts the value as it is', () => {
+test('Correct accepts the value as it is', () => {
   render(<Card field={weight} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Sahi hai' }));
-  expect(screen.getByText('Aapne maana')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: t('field.accept') }));
+  expect(screen.getByText(t('pill.accepted'))).toBeTruthy();
   expect(screen.getByTestId('value').textContent).toBe('3.2 kg');
 });

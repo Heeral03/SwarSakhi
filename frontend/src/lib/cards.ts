@@ -23,7 +23,7 @@ export function buildCards(form: FormField[], result: ExtractionResult, fixes: R
     .map((f) => ({ id: f.id, label: f.id, kind: 'text', required: false, unit: '', yes_no: false }));
 
   return [...form, ...extra].map((row) => {
-    const name = fieldLabel(row.id, row.label);
+    const name = fieldLabel(row);
     return {
       id: row.id,
       label: row.unit ? `${name} (${row.unit})` : name,

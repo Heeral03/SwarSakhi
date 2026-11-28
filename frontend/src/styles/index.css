@@ -3,6 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --text-base: 18px;
+    --text-small: 16px;
+  }
+
+  :root:lang(hi) {
+    --text-base: 20px;
+    --text-small: 18px;
+  }
+
   html {
     background-color: #FFFFFF;
     color: #111111;
@@ -25,7 +35,8 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-primary;
+    outline: 3px solid #1D4ED8;
+    outline-offset: 2px;
   }
 }
 

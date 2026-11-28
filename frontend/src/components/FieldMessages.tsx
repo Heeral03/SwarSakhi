@@ -37,9 +37,6 @@ export default function FieldMessages(input: CardInput) {
       {sentences.map((sentence) => (
         <p key={sentence}>{sentence}</p>
       ))}
-      {cleared && field.reason && (
-        <p className="text-[14px] text-muted">{t('field.reasonCode', { code: field.reason })}</p>
-      )}
     </div>
   );
 }

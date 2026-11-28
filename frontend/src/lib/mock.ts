@@ -6,6 +6,10 @@ import type { ExtractedField, ExtractionResult } from './types';
 
 export const MOCK_DELAY_MS = 1500;
 
+/** What an ASHA might say. Not translated: the canned result below matches these words. */
+export const SAMPLE_RECAP =
+  'आज घर गई थी। बच्चा दूध अच्छे से पी रहा है। नाल सूखी है। बच्चे का वज़न 2.8 नहीं 3.2 किलो है। तापमान 98.6 है। माँ को ज़्यादा ब्लीडिंग नहीं है।';
+
 function empty(id: string): ExtractedField {
   return {
     id, value: null, quote: null, display_text: null, sentence_text: null, polarity: null,
@@ -19,16 +23,16 @@ function good(id: string, quote: string, sentence: string, value = sentence): Ex
 
 const fields: ExtractedField[] = [
   {
-    ...good('baby_weight', 'vajan 2.8 nahi 3.2 kilo', 'Bachche ka vajan 2.8 nahi 3.2 kilo hai.', '3.2'),
+    ...good('baby_weight', 'वज़न 2.8 नहीं 3.2 किलो', 'बच्चे का वज़न 2.8 नहीं 3.2 किलो है।', '3.2'),
     warnings: ['multiple_numbers'],
   },
-  good('baby_temperature', 'Temperature 98.6 hai', 'Temperature 98.6 hai.', '98.6'),
-  good('feeding', 'Bachcha doodh achhe se pee raha hai', 'Bachcha doodh achhe se pee raha hai.'),
-  good('cord', 'Naal sookhi hai', 'Naal sookhi hai.'),
+  good('baby_temperature', 'तापमान 98.6 है', 'तापमान 98.6 है।', '98.6'),
+  good('feeding', 'बच्चा दूध अच्छे से पी रहा है', 'बच्चा दूध अच्छे से पी रहा है।'),
+  good('cord', 'नाल सूखी है', 'नाल सूखी है।'),
   { ...empty('eyes'), status: 'cleared', reason: 'quote_not_found' },
   empty('activity'),
   empty('baby_danger_signs'),
-  { ...good('mother_bleeding', 'Maa ko zyada bleeding nahi hai', 'Maa ko zyada bleeding nahi hai.'), polarity: 'absent' },
+  { ...good('mother_bleeding', 'माँ को ज़्यादा ब्लीडिंग नहीं है', 'माँ को ज़्यादा ब्लीडिंग नहीं है।'), polarity: 'absent' },
   empty('mother_temperature'),
   empty('mother_general'),
   empty('advice_given'),

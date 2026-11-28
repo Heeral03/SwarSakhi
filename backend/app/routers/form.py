@@ -27,6 +27,7 @@ def form_fields(rules: Rules, visit_day: int) -> list[FormField]:
         FormField(
             id=key,
             label=specs[key].label,
+            label_hi=specs[key].label_hi,
             kind=specs[key].kind,
             required=key in required,
             unit=specs[key].unit,

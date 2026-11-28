@@ -23,7 +23,7 @@ const styles: Record<PillStatus, string> = {
 export default function StatusPill({ status }: { status: PillStatus }) {
   const label: TranslationKey = `pill.${status}`;
   return (
-    <span className={`inline-block rounded-full border px-3 py-1 text-[16px] font-medium ${styles[status]}`}>
+    <span className={`inline-block rounded-full border px-3 py-1 text-small font-medium ${styles[status]}`}>
       {t(label)}
     </span>
   );
