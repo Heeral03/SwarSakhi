@@ -41,6 +41,12 @@ class Household(SQLModel, table=True):
     birth_date: date
     # Added in P8. Nullable, so older databases keep their rows. No owner = shown to nobody.
     asha_id: Optional[int] = Field(default=None, foreign_key="ashas.id", index=True)
+    # Set by registration. Seeded and older rows have none of these.
+    baby_sex: Optional[str] = None  # "girl" | "boy" | "not_told"
+    family_note: Optional[str] = None
+    created_at: Optional[datetime] = None  # when registered; starts the 24-hour correction window
+    corrected_at: Optional[datetime] = None  # birth date or delivery place was corrected (once)
+    hbnc_closed: Optional[bool] = None  # registered too old for any HBNC visit
 
 
 class Visit(SQLModel, table=True):

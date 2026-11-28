@@ -160,6 +160,58 @@ class HouseholdSummary(BaseModel):
     due_state: DueState
 
 
+BabySex = Literal["girl", "boy", "not_told"]
+DeliveryPlace = Literal["home", "institution"]
+
+
+# `extra="forbid"` matters here: an ID number, phone number, caste or bank detail sent by
+# mistake is refused, not silently accepted. Lengths are checked in services/registration.py.
+class RegisterBaby(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mother_name: str
+    baby_name: str = ""
+    baby_sex: BabySex = "not_told"
+    birth_date: date
+    delivery_place: DeliveryPlace
+    village: str = ""  # empty = the ASHA's village
+    family_note: str = ""
+
+
+class EditBaby(BaseModel):
+    """The only values that can be edited. Left out = unchanged."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    baby_name: Optional[str] = None
+    family_note: Optional[str] = None
+    village: Optional[str] = None
+
+
+class CorrectBaby(BaseModel):
+    """Once, within 24 hours of registration."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    birth_date: Optional[date] = None
+    delivery_place: Optional[DeliveryPlace] = None
+
+
+class BabyDetail(BaseModel):
+    id: int
+    mother_name: str
+    baby_name: str  # may be empty; the screen then shows "<mother>'s baby"
+    baby_sex: BabySex
+    birth_date: date
+    delivery_place: DeliveryPlace
+    village: str
+    family_note: str
+    age_days: int
+    hbnc_closed: bool
+    can_correct: bool
+    visits: list[VisitStatus]
+
+
 class FormField(BaseModel):
     """One row of GET /api/form."""
 
@@ -300,6 +352,7 @@ class VisitOutput(BaseModel):
 
     visit_id: int
     household_id: int
+    mother_name: str
     baby_name: str
     visit_day: int
     blocks: list[Block]

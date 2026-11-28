@@ -68,7 +68,7 @@ def confirm_visit(
 ) -> ConfirmResponse:
     rules = load_rules()
     home = owned_household(session, asha, request.household_id)
-    if request.visit_day not in visit_days(home.delivery_type, rules):
+    if home.hbnc_closed or request.visit_day not in visit_days(home.delivery_type, rules):
         raise HTTPException(status_code=422, detail=[{"field": None, "problem": "not_a_visit_day"}])
     saved = select(Visit).where(
         Visit.household_id == home.id, Visit.visit_day == request.visit_day, Visit.status == "saved"

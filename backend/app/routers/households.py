@@ -1,14 +1,23 @@
 """Household routes. Due dates come from scheduling.py: plain code, never the LLM."""
 
-from datetime import date
+from datetime import date, datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.db import get_session
-from app.models import Asha, Household, Visit
-from app.routers.deps import current_asha
-from app.schemas import DueState, HouseholdSummary
+from app.models import Asha, Household, Visit, utcnow
+from app.routers.deps import current_asha, owned_household
+from app.schemas import (
+    BabyDetail,
+    CorrectBaby,
+    DueState,
+    EditBaby,
+    HouseholdSummary,
+    RegisterBaby,
+)
+from app.services import registration
+from app.services.rules import load_rules
 from app.services.scheduling import next_visit
 
 router = APIRouter(prefix="/api/households", tags=["households"], dependencies=[Depends(current_asha)])
@@ -20,6 +29,17 @@ _ORDER: dict[DueState, int] = {"overdue": 0, "due": 1, "later": 2}
 def get_today() -> date:
     """Dependency, so tests can fix the date."""
     return date.today()
+
+
+def get_now() -> datetime:
+    """Dependency, for the 24-hour correction window."""
+    return utcnow()
+
+
+def _refused(error: registration.Refused) -> HTTPException:
+    if isinstance(error, registration.Invalid):
+        return HTTPException(status_code=422, detail=[p._asdict() for p in error.problems])
+    return HTTPException(status_code=409, detail=error.detail)
 
 
 @router.get("", response_model=list[HouseholdSummary])
@@ -35,6 +55,8 @@ def list_households(
 
     summaries = []
     for home in session.exec(select(Household).where(Household.asha_id == asha.id)):
+        if home.hbnc_closed:  # registered too old for any visit
+            continue
         visit = next_visit(home.delivery_type, home.birth_date, done.get(home.id, set()), today)
         if visit is None:  # every scheduled visit is saved
             continue
@@ -48,3 +70,67 @@ def list_households(
             )
         )
     return sorted(summaries, key=lambda s: (_ORDER[s.due_state], s.next_visit_due, s.id))
+
+
+@router.post("", response_model=BabyDetail, status_code=201)
+def register_baby(
+    request: RegisterBaby,
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    now: datetime = Depends(get_now),
+    asha: Asha = Depends(current_asha),
+) -> BabyDetail:
+    try:
+        home = registration.register(session, asha, request, today, now)
+    except registration.Refused as error:
+        raise _refused(error) from None
+    return registration.detail(session, home, today, now, load_rules())
+
+
+@router.get("/{household_id}", response_model=BabyDetail)
+def get_baby(
+    household_id: int,
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    now: datetime = Depends(get_now),
+    asha: Asha = Depends(current_asha),
+) -> BabyDetail:
+    home = owned_household(session, asha, household_id)
+    return registration.detail(session, home, today, now, load_rules())
+
+
+# POST, not PATCH: the app has no update or delete methods. Every change here is audited.
+
+
+@router.post("/{household_id}/edit", response_model=BabyDetail)
+def edit_baby(
+    household_id: int,
+    request: EditBaby,
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    now: datetime = Depends(get_now),
+    asha: Asha = Depends(current_asha),
+) -> BabyDetail:
+    home = owned_household(session, asha, household_id)
+    try:
+        registration.edit(session, asha, home, request, now)
+    except registration.Refused as error:
+        raise _refused(error) from None
+    return registration.detail(session, home, today, now, load_rules())
+
+
+@router.post("/{household_id}/correct", response_model=BabyDetail)
+def correct_baby(
+    household_id: int,
+    request: CorrectBaby,
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    now: datetime = Depends(get_now),
+    asha: Asha = Depends(current_asha),
+) -> BabyDetail:
+    home = owned_household(session, asha, household_id)
+    try:
+        registration.correct(session, asha, home, request, today, now)
+    except registration.Refused as error:
+        raise _refused(error) from None
+    return registration.detail(session, home, today, now, load_rules())

@@ -46,6 +46,8 @@ def visit_after(
             select(Visit).where(Visit.household_id == home.id, Visit.status == "saved")
         )
     }
+    if home.hbnc_closed:
+        return None
     return next_visit_after(home.delivery_type, home.birth_date, visit_day, done, today, rules)
 
 
@@ -200,7 +202,8 @@ def visit_output(
     rows = _saved_rows(session, visit.id)
     coming = visit_after(session, home, visit.visit_day, today, rules)
     return VisitOutput(
-        visit_id=visit.id, household_id=home.id, baby_name=home.baby_name, visit_day=visit.visit_day,
+        visit_id=visit.id, household_id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
+        visit_day=visit.visit_day,
         blocks=build_blocks(rows, rules, lang),
         follow_ups=build_follow_ups(rows, coming, rules, lang),
     )
