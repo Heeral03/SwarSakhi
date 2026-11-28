@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from eval.labels import LabelError, convert_old, load_labels, parse_labels
+from eval.labels import LabelError, convert_old, load_labels, parse_labels, split_labels
 from eval.new_recap import add_stub, numbered_sentences
 from app.services.sentences import split_sentences
 
@@ -185,3 +185,40 @@ def test_add_stub_refuses_to_touch_a_broken_file(tmp_path) -> None:
     with pytest.raises(LabelError):
         add_stub(path, "x y z", visit_day=3)
     assert path.read_text(encoding="utf-8") == "[{ half"
+
+
+# --- unlabeled entries ---
+
+
+def unlabeled(**changes) -> dict:
+    return label(id="u1", expected={}, expected_gaps=[], labeled=False) | changes
+
+
+def test_an_unlabeled_entry_is_skipped_not_an_error(rules) -> None:
+    labels, skipped, notes = split_labels([label(), unlabeled()], rules)
+    assert [x.id for x in labels] == ["r01"]
+    assert skipped == ["u1"] and notes == []
+    assert [x.id for x in parse_labels([label(), unlabeled()], rules)] == ["r01"]
+
+
+def test_labeled_true_or_absent_is_checked_as_before(rules) -> None:
+    assert parse_labels([label(labeled=True)], rules)
+    assert "required on visit day 3" in errors(rules, label(expected={}, expected_gaps=[]))
+
+
+def test_answers_on_an_unlabeled_entry_are_pointed_out(rules) -> None:
+    _, skipped, notes = split_labels([label(labeled=False)], rules)
+    assert skipped == ["r01"]
+    assert notes == ['r01: has answers but is still "labeled": false, so it is skipped']
+
+
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [({"visit_day": 5}, "visit_day 5"), ({"text": " "}, "text is blank"), ({"setting": "x"}, "setting")],
+)
+def test_an_unlabeled_entry_still_needs_a_valid_header(rules, change, message) -> None:
+    assert message in errors(rules, unlabeled(**change))
+
+
+def test_ids_must_be_unique_across_labeled_and_unlabeled(rules) -> None:
+    assert "u1: id is used more than once" in errors(rules, unlabeled(), unlabeled())

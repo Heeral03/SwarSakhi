@@ -582,3 +582,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     Read the correct fields by hand before quoting the number.
 171. **Call numbers** (metric 6): the summary leaves cache hits out of the averages. Collecting
     tokens, seconds and 429 waits from the client is part of the runner (part C, not built).
+
+172. **Unlabeled entries** carry `"labeled": false`. `python -m eval.labels` lists them and
+    checks only their id, setting, visit day and text; they are never scored. Answers on an
+    entry still marked false are pointed out in a note.

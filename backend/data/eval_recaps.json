@@ -1,0 +1,358 @@
+[
+  {
+    "id": "r01",
+    "setting": "hinglish",
+    "visit_day": 3,
+    "text": "Aaj Sunita ke ghar gayi thi. Baccha doodh acche se pee raha hai aur bachche ka vajan 2.9 kg hai. Temperature 98.4 hai. Naal sookhi hai aur saaf hai. Aankhen bhi saaf hain. Koi paani nahi hai. Baccha active hai aur zor se rota hai. Koi khatre ka nishan nahi hai.\n\nMaa ko zyada bleeding nahi hai aur yeh maa ka temperature bhi 98.6 hai. Maa bhi theek lag rahi hai. Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai.",
+    "expected": {
+      "feeding": {
+        "sentence": "Baccha doodh acche se pee raha hai aur bachche ka vajan 2.9 kg hai."
+      },
+      "baby_weight": {
+        "sentence": "Baccha doodh acche se pee raha hai aur bachche ka vajan 2.9 kg hai.",
+        "number": "2.9"
+      },
+      "baby_temperature": {
+        "sentence": "Temperature 98.4 hai.",
+        "number": "98.4"
+      },
+      "cord": {
+        "sentence": "Naal sookhi hai aur saaf hai."
+      },
+      "eyes": {
+        "sentence": "Aankhen bhi saaf hain."
+      },
+      "activity": {
+        "sentence": "Baccha active hai aur zor se rota hai."
+      },
+      "baby_danger_signs": {
+        "sentence": "Koi khatre ka nishan nahi hai.",
+        "polarity": "absent"
+      },
+      "mother_bleeding": {
+        "sentence": "Maa ko zyada bleeding nahi hai aur yeh maa ka temperature bhi 98.6 hai.",
+        "polarity": "absent"
+      },
+      "mother_temperature": {
+        "sentence": "Maa ko zyada bleeding nahi hai aur yeh maa ka temperature bhi 98.6 hai.",
+        "number": "98.6"
+      },
+      "mother_general": {
+        "sentence": "Maa bhi theek lag rahi hai."
+      },
+      "advice_given": {
+        "sentence": "Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai."
+      },
+      "referral_noted": {
+        "sentence": "Maine maa ko bol diya hai ki bachche ko garam rakhe aur abhi refer karne ki koi zarurat nahi hai."
+      }
+    },
+    "expected_gaps": [],
+    "labeled": true
+  },
+  {
+    "id": "r02",
+    "setting": "hinglish",
+    "visit_day": 7,
+    "text": "Aaj subah Geeta ke ghar gayi thi aur unka bachcha acche se doodh pee raha hai. Vajan 3.1 kg hai, temperature 99.2 hai. Naal sookh kar gir gayi hai aur aankhen to saaf hain. Bachcha active hai. Maa ko bleeding nahi hai. Maa ka temperature 99.6 hai. Maa theek hai. Maine maa ko sirf maa ka doodh pilane ko abhi bola hai.",
+    "expected": {
+      "feeding": {
+        "sentence": "Aaj subah Geeta ke ghar gayi thi aur unka bachcha acche se doodh pee raha hai."
+      },
+      "baby_weight": {
+        "sentence": "Vajan 3.1 kg hai, temperature 99.2 hai.",
+        "number": "3.1"
+      },
+      "baby_temperature": {
+        "sentence": "Vajan 3.1 kg hai, temperature 99.2 hai.",
+        "number": "99.2"
+      },
+      "cord": {
+        "sentence": "Naal sookh kar gir gayi hai aur aankhen to saaf hain."
+      },
+      "eyes": {
+        "sentence": "Naal sookh kar gir gayi hai aur aankhen to saaf hain."
+      },
+      "activity": {
+        "sentence": "Bachcha active hai."
+      },
+      "mother_bleeding": {
+        "sentence": "Maa ko bleeding nahi hai.",
+        "polarity": "absent"
+      },
+      "mother_temperature": {
+        "sentence": "Maa ka temperature 99.6 hai.",
+        "number": "99.6"
+      },
+      "mother_general": {
+        "sentence": "Maa theek hai."
+      },
+      "advice_given": {
+        "sentence": "Maine maa ko sirf maa ka doodh pilane ko abhi bola hai."
+      }
+    },
+    "expected_gaps": [
+      "baby_danger_signs"
+    ],
+    "labeled": true
+  },
+  {
+    "id": "r03",
+    "setting": "hinglish",
+    "visit_day": 3,
+    "text": "Aaj main Kavita ke ghar gayi thi.\n- Bachcha doodh acche se pee raha hai.\n- Temperature 98.4 hai.\n- Naal sookhi hai.\n- Aankhen saaf hain.\n- Bachcha active hai.\n- Koi khatre ka nishan nahi hai.\n- Maa ko zyada bleeding nahi hai.\n- Maa ka temperature 98.6 hai.\n- Maa theek hai.\n- Maine bachche ko garam rakhne ko bola hai.",
+    "expected": {
+      "feeding": {
+        "sentence": "Bachcha doodh acche se pee raha hai."
+      },
+      "baby_temperature": {
+        "sentence": "Temperature 98.4 hai.",
+        "number": "98.4"
+      },
+      "cord": {
+        "sentence": "Naal sookhi hai."
+      },
+      "eyes": {
+        "sentence": "Aankhen saaf hain."
+      },
+      "activity": {
+        "sentence": "Bachcha active hai."
+      },
+      "baby_danger_signs": {
+        "sentence": "Koi khatre ka nishan nahi hai.",
+        "polarity": "absent"
+      },
+      "mother_bleeding": {
+        "sentence": "Maa ko zyada bleeding nahi hai.",
+        "polarity": "absent"
+      },
+      "mother_temperature": {
+        "sentence": "Maa ka temperature 98.6 hai.",
+        "number": "98.6"
+      },
+      "mother_general": {
+        "sentence": "Maa theek hai."
+      },
+      "advice_given": {
+        "sentence": "Maine bachche ko garam rakhne ko bola hai."
+      }
+    },
+    "expected_gaps": [
+      "baby_weight"
+    ],
+    "labeled": true
+  },
+  {
+    "id": "r05",
+    "setting": "hinglish",
+    "visit_day": 14,
+    "text": "Aaj main Rekha ke ghar gayi thi.\n\nBachche ka 3.2 وزن kg hai aur temperature 98.6 hai. Bachcha doodh bhi acche se pee raha hai. Naal sookhi hai, aankhen saaf hain aur bachcha active hai. Koi khatre ka nishan nahi hai.\n\nMaa ko bleeding nahi hai. Maa ka temperature 98.4 hai aur maa theek hai. Maine garam rakhne ko bola hai.",
+    "expected": {
+      "baby_weight": {
+        "sentence": "Bachche ka 3.2 وزن kg hai aur temperature 98.6 hai.",
+        "number": "3.2"
+      },
+      "baby_temperature": {
+        "sentence": "Bachche ka 3.2 وزن kg hai aur temperature 98.6 hai.",
+        "number": "98.6"
+      },
+      "feeding": {
+        "sentence": "Bachcha doodh bhi acche se pee raha hai."
+      },
+      "cord": {
+        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai."
+      },
+      "eyes": {
+        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai."
+      },
+      "activity": {
+        "sentence": "Naal sookhi hai, aankhen saaf hain aur bachcha active hai."
+      },
+      "baby_danger_signs": {
+        "sentence": "Koi khatre ka nishan nahi hai.",
+        "polarity": "absent"
+      },
+      "mother_bleeding": {
+        "sentence": "Maa ko bleeding nahi hai.",
+        "polarity": "absent"
+      },
+      "mother_temperature": {
+        "sentence": "Maa ka temperature 98.4 hai aur maa theek hai.",
+        "number": "98.4"
+      },
+      "mother_general": {
+        "sentence": "Maa ka temperature 98.4 hai aur maa theek hai."
+      },
+      "advice_given": {
+        "sentence": "Maine garam rakhne ko bola hai."
+      }
+    },
+    "expected_gaps": [],
+    "labeled": true
+  },
+  {
+    "id": "r06",
+    "setting": "hinglish",
+    "visit_day": 21,
+    "text": "Aaj kaafi der lag gayi. Pehle Pooja ke ghar gayi. Wahan bachcha so raha tha to uthana pada. Phir maine dekha:\n- vajan 3.4 kg hai\n- temperature 98.6 tha\n- doodh pee raha hai\n- maa kehti hai, raat ko bhi pilati hai\n- naal pehle hi gir gayi hai\n- saaf hai aur aankhen saaf hain\n- bachcha active bhi hai aur rota bhi hai\n- maa ko bleeding bilkul nahi hai\n- maa thodi thaki hui lag rahi hai par theek hai\n\nBaaki maine maa ko Khan ko kaha ki khana acche se khao aur bachche ko garam rakho. Baaki to sab normal hai.",
+    "expected": {
+      "baby_weight": {
+        "sentence": "vajan 3.4 kg hai",
+        "number": "3.4"
+      },
+      "baby_temperature": {
+        "sentence": "temperature 98.6 tha",
+        "number": "98.6"
+      },
+      "feeding": {
+        "sentence": "doodh pee raha hai"
+      },
+      "cord": {
+        "sentence": "naal pehle hi gir gayi hai"
+      },
+      "eyes": {
+        "sentence": "saaf hai aur aankhen saaf hain"
+      },
+      "activity": {
+        "sentence": "bachcha active bhi hai aur rota bhi hai"
+      },
+      "mother_bleeding": {
+        "sentence": "maa ko bleeding bilkul nahi hai",
+        "polarity": "absent"
+      },
+      "mother_general": {
+        "sentence": "maa thodi thaki hui lag rahi hai par theek hai"
+      },
+      "advice_given": {
+        "sentence": "Baaki maine maa ko Khan ko kaha ki khana acche se khao aur bachche ko garam rakho."
+      }
+    },
+    "expected_gaps": [
+      "baby_danger_signs"
+    ],
+    "labeled": true
+  },
+  {
+    "id": "r07",
+    "setting": "hinglish",
+    "visit_day": 3,
+    "text": "Aaj Anita ke ghar gayi thi. Baccha doodh nahi pee raha hai. Saans tez chal rahi hai aur bachche ka 2.5 وزن kg hai. Temperature 99.8 hai. Naal sookhi hai. Aankhen saaf hain. Baccha sust sa hai aur maa ko zyada bleeding nahi hai. Maa ka temperature normal hai, 98.6, aur maine turant refer kiya hai.",
+    "expected": {
+      "feeding": {
+        "sentence": "Baccha doodh nahi pee raha hai."
+      },
+      "baby_weight": {
+        "sentence": "Saans tez chal rahi hai aur bachche ka 2.5 وزن kg hai.",
+        "number": "2.5"
+      },
+      "baby_temperature": {
+        "sentence": "Temperature 99.8 hai.",
+        "number": "99.8"
+      },
+      "cord": {
+        "sentence": "Naal sookhi hai."
+      },
+      "eyes": {
+        "sentence": "Aankhen saaf hain."
+      },
+      "activity": {
+        "sentence": "Baccha sust sa hai aur maa ko zyada bleeding nahi hai."
+      },
+      "baby_danger_signs": {
+        "sentence": "Saans tez chal rahi hai aur bachche ka 2.5 وزن kg hai.",
+        "polarity": "present"
+      },
+      "mother_bleeding": {
+        "sentence": "Baccha sust sa hai aur maa ko zyada bleeding nahi hai.",
+        "polarity": "absent"
+      },
+      "mother_temperature": {
+        "sentence": "Maa ka temperature normal hai, 98.6, aur maine turant refer kiya hai.",
+        "number": "98.6"
+      },
+      "referral_noted": {
+        "sentence": "Maa ka temperature normal hai, 98.6, aur maine turant refer kiya hai."
+      }
+    },
+    "expected_gaps": [],
+    "labeled": true
+  },
+  {
+    "id": "r08",
+    "setting": "hindi",
+    "visit_day": 7,
+    "text": "आज मैं मीना के घर गई थी। बच्चा दूध अच्छे से पी रहा है। बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है। कोई खतरे का निशान नहीं है। मां को ज्यादा bleeding नहीं है। मां का तापमान 98.6 है। मां ठीक है। मैंने मां को बच्चे को गरम रखने को कहा और अभी refer करने की कोई ज़रूरत नहीं है।",
+    "expected": {
+      "feeding": {
+        "sentence": "बच्चा दूध अच्छे से पी रहा है।"
+      },
+      "baby_weight": {
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।",
+        "number": "3"
+      },
+      "baby_temperature": {
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।",
+        "number": "98.4"
+      },
+      "cord": {
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।"
+      },
+      "eyes": {
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।"
+      },
+      "activity": {
+        "sentence": "बच्चे का वजन 3 kg है, तापमान 98.4 है, नाल सूखी है, आंखें साफ हैं, बच्चा सक्रिय है और जोर से रोता है।"
+      },
+      "baby_danger_signs": {
+        "sentence": "कोई खतरे का निशान नहीं है।",
+        "polarity": "absent"
+      },
+      "mother_bleeding": {
+        "sentence": "मां को ज्यादा bleeding नहीं है।",
+        "polarity": "absent"
+      },
+      "mother_temperature": {
+        "sentence": "मां का तापमान 98.6 है।",
+        "number": "98.6"
+      },
+      "mother_general": {
+        "sentence": "मां ठीक है।"
+      },
+      "advice_given": {
+        "sentence": "मैंने मां को बच्चे को गरम रखने को कहा और अभी refer करने की कोई ज़रूरत नहीं है।"
+      },
+      "referral_noted": {
+        "sentence": "मैंने मां को बच्चे को गरम रखने को कहा और अभी refer करने की कोई ज़रूरत नहीं है।"
+      }
+    },
+    "expected_gaps": [],
+    "labeled": true
+  },
+  {
+    "id": "r09",
+    "setting": "hindi",
+    "visit_day": 14,
+    "text": "आज मैं रेखा के घर गई। माँ को bleeding नहीं है, माँ को बुखार नहीं है। माँ ठीक लग रही हैं लेकिन थोड़ा कमजोर लग रही हैं। मैंने माँ को खाने-पीने का ध्यान रखने को कहा है और बच्चा दूध पी रहा है।",
+    "expected": {
+      "mother_bleeding": {
+        "sentence": "माँ को bleeding नहीं है, माँ को बुखार नहीं है।",
+        "polarity": "absent"
+      },
+      "mother_general": {
+        "sentence": "माँ ठीक लग रही हैं लेकिन थोड़ा कमजोर लग रही हैं।"
+      },
+      "advice_given": {
+        "sentence": "मैंने माँ को खाने-पीने का ध्यान रखने को कहा है और बच्चा दूध पी रहा है।"
+      },
+      "feeding": {
+        "sentence": "मैंने माँ को खाने-पीने का ध्यान रखने को कहा है और बच्चा दूध पी रहा है।"
+      }
+    },
+    "expected_gaps": [
+      "cord",
+      "baby_temperature",
+      "baby_danger_signs"
+    ],
+    "labeled": true
+  }
+]

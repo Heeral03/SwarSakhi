@@ -3,6 +3,8 @@
 Labels live in `backend/data/eval_recaps.json`: a JSON list, one object per dictated recap.
 A person writes them by hand. Use invented content only: the file is committed to git.
 
+> Draft labels r01-r09 written by Claude; to be reviewed by the author before the numbers are used.
+
 ## Steps (run from `backend/`)
 
 1. `.venv/bin/python -m eval.new_recap recap.txt --visit-day 3` (or paste the text, then Ctrl+D).
@@ -38,6 +40,7 @@ A person writes them by hand. Use invented content only: the file is committed t
 | `expected.<field>.number` | Number fields. The number that counts (after a correction, the corrected one). Leave it out if no number can be read, for example if she said only "bukhar nahi" |
 | `expected.<field>.polarity` | `present` or `absent`. **Required** for yes/no fields, not allowed elsewhere |
 | `expected_gaps` | Required fields for this day that were **not** said |
+| `labeled` | Optional. `false` means the answers are not written yet: the entry is skipped, with a note. After filling it, set `true` (or remove the key) |
 
 ## Checks
 

@@ -50,6 +50,7 @@ class Label(BaseModel):
     text: str
     expected: dict[str, Expected]  # only fields that were said
     expected_gaps: list[str]  # required fields that were not said
+    labeled: bool = True  # false: the answers are not written yet, so it is not scored
 
 
 def required_fields(rules: Rules, visit_day: int) -> set[str]:
@@ -61,15 +62,19 @@ def same_number(left: str, right: str) -> bool:
     return len(distinct_numbers([left, right])) == 1
 
 
-def _check(label: Label, rules: Rules) -> list[str]:
-    specs = {spec.id: spec for spec in field_specs(rules)}
-    yes_no = set(rules["polarity_fields"])
+def _check_header(label: Label, rules: Rules) -> list[str]:
     problems = []
     if not label.text.strip():
         problems.append("text is blank")
     if label.visit_day not in {d for days in rules["visit_days"].values() for d in days}:
         problems.append(f"visit_day {label.visit_day} is not a visit day")
+    return problems
 
+
+def _check(label: Label, rules: Rules) -> list[str]:
+    specs = {spec.id: spec for spec in field_specs(rules)}
+    yes_no = set(rules["polarity_fields"])
+    problems: list[str] = []
     recap = tokenize_recap(label.text)
     for key, expected in label.expected.items():
         if key not in specs:
@@ -104,12 +109,19 @@ def _check(label: Label, rules: Rules) -> list[str]:
     return problems
 
 
-def parse_labels(entries: object, rules: Rules | None = None) -> list[Label]:
-    """Validate every entry. Raises LabelError listing all problems, each with its recap id."""
+def split_labels(
+    entries: object, rules: Rules | None = None
+) -> tuple[list[Label], list[str], list[str]]:
+    """Validate every entry.
+
+    Returns the labels to score, the ids skipped because they are not labeled yet, and
+    notes. Raises LabelError listing all problems, each with its recap id. An unlabeled
+    entry only needs a valid id, setting, visit day and text.
+    """
     rules = load_rules() if rules is None else rules
     if not isinstance(entries, list):
         raise LabelError(["the file must hold a JSON list of recaps"])
-    labels, problems, seen = [], [], set()
+    labels, skipped, notes, problems, seen = [], [], [], [], set()
     for index, entry in enumerate(entries, start=1):
         name = (entry.get("id") if isinstance(entry, dict) else None) or f"entry {index}"
         try:
@@ -122,11 +134,23 @@ def parse_labels(entries: object, rules: Rules | None = None) -> list[Label]:
         if label.id in seen:
             problems.append(f"{label.id}: id is used more than once")
         seen.add(label.id)
-        problems += [f"{label.id}: {problem}" for problem in _check(label, rules)]
-        labels.append(label)
+        found = _check_header(label, rules)
+        if label.labeled:
+            found += _check(label, rules)
+            labels.append(label)
+        else:
+            skipped.append(label.id)
+            if label.expected or label.expected_gaps:
+                notes.append(f'{label.id}: has answers but is still "labeled": false, so it is skipped')
+        problems += [f"{label.id}: {problem}" for problem in found]
     if problems:
         raise LabelError(problems)
-    return labels
+    return labels, skipped, notes
+
+
+def parse_labels(entries: object, rules: Rules | None = None) -> list[Label]:
+    """The labels to score. Unlabeled entries are left out. See split_labels."""
+    return split_labels(entries, rules)[0]
 
 
 def read_json(path: Path) -> object:
@@ -194,11 +218,16 @@ def convert_old(entry: dict, rules: Rules | None = None) -> tuple[dict, list[str
 def main() -> int:
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PATH
     try:
-        labels = load_labels(path)
+        labels, skipped, notes = split_labels(read_json(path))
     except LabelError as error:
         print(f"{len(error.problems)} problem(s) in {path}:\n  " + "\n  ".join(error.problems), file=sys.stderr)
         return 1
-    print(f"{len(labels)} recap(s) in {path} are valid.")
+    print(f"{len(labels)} labeled recap(s) in {path} are valid.")
+    if skipped:
+        print(f"{len(skipped)} unlabeled, skipped (not checked or scored): {', '.join(skipped)}")
+        print('  To label one: fill "expected" and "expected_gaps", then set "labeled" to true.')
+    for note in notes:
+        print(f"Note: {note}")
     return 0
 
 
