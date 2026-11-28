@@ -157,7 +157,7 @@ test('the two top buttons start the due visit or go back to the records', async 
   open('/baby/4');
   await screen.findByRole('button', { name: 'आज की विज़िट बोलो' });
   const names = screen.getAllByRole('button').map((b) => b.textContent);
-  expect(names.slice(0, 2)).toEqual(['आज की विज़िट बोलो', 'पीछे']);
+  expect(names.slice(0, 2)).toEqual(['पीछे', 'आज की विज़िट बोलो']);
   tap('आज की विज़िट बोलो');
   expect(at).toBe('/visit/4');
   cleanup();

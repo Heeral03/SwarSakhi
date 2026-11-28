@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from '../App';
 import { api, ApiError } from '../lib/api';
+import { formatDate } from '../lib/format';
 import { AuthProvider } from '../lib/auth';
 import { DraftProvider } from '../lib/draft';
 import { t } from '../lib/i18n';
@@ -335,4 +336,18 @@ test('if the notes cannot load it never says there are none', async () => {
   await open('/baby/4?tab=growth');
   await screen.findByText(t('entry.loadError'));
   expect(screen.queryByText(t('baby.noWeights'))).toBeNull();
+});
+
+test('the timeline is in date order even when she was added after earlier visits', async () => {
+  vi.mocked(api.mother).mockResolvedValue(woman({
+    pregnancies: [{ id: 1, registered_on: '2026-11-28', edd: '2027-01-12', delivery_date: null, delivery_place: null }],
+  }));
+  await open('/mother/8?tab=timeline');
+  await screen.findByRole('heading', { name: 'लक्ष्मी देवी' });
+  const steps = items(t('mother.timeline'));
+  expect(steps).toEqual([
+    expect.stringContaining(`ANC विज़िट${formatDate('2026-10-05')}`),
+    expect.stringContaining(`ANC विज़िट${formatDate('2026-11-20')}`),
+    expect.stringContaining(t('mother.registered')), expect.stringContaining('संभावित प्रसव'),
+  ]);
 });

@@ -19,16 +19,16 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 
 ```
 backend/app/          main.py config.py db.py models.py schemas.py demo.py
-backend/app/routers/ households.py visits.py followups.py form.py numbers.py auth.py deps.py reports.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py auth.py registration.py records.py monthly_summary.py daily_cap.py
+backend/app/routers/ households.py visits.py followups.py form.py numbers.py auth.py deps.py reports.py mothers.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py auth.py registration.py records.py monthly_summary.py daily_cap.py mothers.py mother_links.py names.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
 backend/data/         eval_recaps.json    (hand-written eval labels, invented text only)
 backend/scripts/      seed.py seed_demo.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py rescore.py new_recap.py convert_labels.py
-frontend/src/pages/     Login Home Register Records Baby Report Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar TabBar BabyProfile Choices
+frontend/src/pages/     Login Home Register Records Baby Mother MotherNew Report Recap Review Saved Output Week
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList TopBar TabBar BabyProfile Choices Avatar PersonCard CategoryCard SectionTabs BackPill EntryForm EntryList NoteSection MotherChooser
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx auth.tsx register.ts review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md roadmap.md
@@ -64,7 +64,10 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - Confirm never trusts flags or AI values from the browser: it rebuilds them from the recap.
 - Every data route needs a session (`current_asha`) and checks ownership with `routers/deps.py`.
   Another ASHA's record gets the same 404 as a missing one. Never log a PIN or session token.
-- Collect no ID number, phone number, bank detail, caste or religion.
+- Collect no ID number, phone number, bank detail, caste or religion. Demo names have no surnames.
+- ANC, PNC, HBYC, weight and vaccine entries are records only: no due dates, schedules or judgement.
+- Never link a record to a mother by a matching name without asking.
+- Tests must not touch the real database or the network.
 - Mock data only. No real patient data in code, tests, seeds or docs.
 - Do not claim integration with any government system. Output is copy-paste blocks.
 - Dates come from plain code (scheduling.py), never from the LLM.

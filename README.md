@@ -6,9 +6,12 @@ Wispr Flow, and the app turns it into a checked form and copy-paste blocks.
 What works now (hackathon prototype, mock data only):
 
 - Demo login with a 4-digit PIN. Each ASHA sees only their own babies.
-- Add a new baby (or twins) on one page; the app works out the visit dates.
-- Three tabs: Today (visits due), Records (every baby and the saved visits) and Report (five
-  monthly counts to copy; not an official report).
+- One continuous record per mother: her pregnancies and ANC/PNC notes, her babies, and each
+  baby's HBNC visits, HBYC notes, weights and vaccines. Notes are kept as written; the app sets no
+  schedule for them.
+- Add a pregnant woman, or a new baby (or twins) on one page; the app works out HBNC visit dates.
+- Three tabs: Today (visits due), Records (Mothers and Babies) and Report (five monthly counts to
+  copy; not an official report).
 - Pick a baby, then dictate or type the visit recap. The screens are in Hindi, with an English switch.
 - The AI picks quotes from the recap; code checks them and flags doubts and missing required fields.
 - The ASHA reviews, fixes, can add danger signs, and confirms. Saving keeps an append-only audit log.

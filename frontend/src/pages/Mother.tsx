@@ -1,7 +1,8 @@
-import { ArrowLeft, Baby, ChevronRight, Plus } from 'lucide-react';
+import { Baby, ChevronRight, Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Avatar from '../components/Avatar';
+import BackPill from '../components/BackPill';
 import Button from '../components/Button';
 import Choices from '../components/Choices';
 import EntryForm from '../components/EntryForm';
@@ -97,7 +98,7 @@ function Overview({ mother, reload }: { mother: MotherDetail; reload: () => void
           {t('mother.delivered', { date: formatDate(last.delivery_date), place: t(`place.${last.delivery_place!}`) })}
         </p>
       )}
-      {mother.note && <p className={`mt-3 whitespace-pre-wrap break-words text-small text-muted ${card}`}>{mother.note}</p>}
+      {mother.note && <p className="mt-2 whitespace-pre-wrap break-words px-1 text-small text-muted">{mother.note}</p>}
 
       {writing === 'delivery' && <DeliveryForm motherId={mother.id} onDone={done} onCancel={() => setWriting(null)} />}
       {(writing === 'anc' || writing === 'pnc') && (
@@ -237,10 +238,15 @@ function Timeline({ mother }: { mother: MotherDetail }) {
       : pregnancy.edd
         ? [{ key: 'edd', title: t('mother.eddLabel'), date: pregnancy.edd }]
         : [];
-    return [
-      { key: 'added', title: t('mother.registered'), date: pregnancy.registered_on },
-      ...notes('anc'), ...outcome, ...notes('pnc'),
-    ];
+    // By date: a woman may be added after visits she had already made. Same day keeps this order.
+    const done = [
+      { key: 'added', title: t('mother.registered'), date: pregnancy.registered_on, on: pregnancy.registered_on },
+      ...notes('anc').map((step) => ({ ...step, on: step.date })),
+      ...(pregnancy.delivery_date ? outcome.map((step) => ({ ...step, on: pregnancy.delivery_date! })) : []),
+      ...notes('pnc').map((step) => ({ ...step, on: step.date })),
+    ].sort((a, b) => a.on.localeCompare(b.on));
+    // The expected date is not something that happened, so it stays at the end.
+    return pregnancy.delivery_date ? done : [...done, ...outcome];
   };
   const loose = mother.entries.filter((e) => !e.pregnancy_id).sort(oldestFirst);
 
@@ -279,6 +285,7 @@ export default function Mother() {
 
   return (
     <main>
+      <BackPill onClick={() => navigate('/records?show=mothers')} />
       {data && (
         <div className="flex items-center gap-3">
           <Avatar name={data.name} large />
@@ -289,10 +296,6 @@ export default function Mother() {
           </div>
         </div>
       )}
-      <Button variant="secondary" className="mt-3" onClick={() => navigate('/records?show=mothers')}>
-        <ArrowLeft aria-hidden="true" size={20} />
-        {t('back')}
-      </Button>
       {!data && !failed && <p className="mt-3 text-muted">{t('loading')}</p>}
       {failed && (
         <div className="mt-3 space-y-3">

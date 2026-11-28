@@ -17,9 +17,9 @@ function AddButton({ icon: Icon, label, onClick }: { icon: LucideIcon; label: st
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[64px] min-w-0 flex-col items-center justify-center gap-1 rounded-card border border-dashed border-primary/50 bg-surface px-2 py-2 text-center text-small font-bold text-primary hover:border-primary"
+      className="flex min-h-[56px] min-w-0 items-center justify-center gap-2 rounded-card border border-primary/30 bg-surface px-2 py-1 text-center text-[16px] font-bold leading-normal text-primary shadow-card hover:border-primary"
     >
-      <Icon aria-hidden="true" size={22} />
+      <Icon aria-hidden="true" size={22} className="shrink-0 max-[359px]:hidden" />
       {label}
     </button>
   );

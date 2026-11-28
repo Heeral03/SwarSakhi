@@ -293,3 +293,93 @@ Please also check these in particular (all TODO(verify)):
 - "आज का डेमो लिमिट पूरा हो गया": the wording came with the task; should it be "की" before "डेमो लिमिट"?
 - "विज़िट जिनमें खतरे का निशान ‘है’ लिखा": it must read as a plain count, with no suggestion of risk.
 - "सब पूरी", "42 दिन पूरे", "विज़िट बाकी": are these clear as a baby's status?
+
+## 8. New design: home, mothers, profiles and notes. Every line is TODO(verify).
+
+| Key | English | Hindi | Check |
+|---|---|---|---|
+| pill.pregnant | Pregnant | गर्भवती | TODO(verify) |
+| pill.mother | After delivery | प्रसव के बाद | TODO(verify) |
+| cat.mothers | Mothers | माताएँ | TODO(verify) |
+| cat.mothersHint | Pregnancy and ANC records | गर्भावस्था और ANC रिकॉर्ड | TODO(verify) |
+| cat.babies | Babies | बच्चे | TODO(verify) |
+| cat.babiesHint | HBNC and HBYC records | HBNC और HBYC रिकॉर्ड | TODO(verify) |
+| home.addPregnant | Add a pregnant woman | गर्भवती महिला जोड़ो | TODO(verify) |
+| home.dueNow | Today and late | आज और देर वाली विज़िट | TODO(verify) |
+| home.dueLater | Coming later ({count}) | आगे की विज़िट ({count}) | TODO(verify) |
+| home.nothingNow | No visit is due today. | आज कोई विज़िट बाकी नहीं है। | TODO(verify) |
+| baby.girl | Daughter | बेटी | TODO(verify) |
+| baby.boy | Son | बेटा | TODO(verify) |
+| baby.newborn | Baby | बच्चा | TODO(verify) |
+| baby.named | Baby: {name} | बच्चा: {name} | TODO(verify) |
+| baby.openMother | Open the mother’s profile | माँ की प्रोफ़ाइल खोलो | TODO(verify) |
+| mother.new | Add a pregnant woman | गर्भवती महिला जोड़ो | TODO(verify) |
+| mother.newPregnancy | Add a new pregnancy | नई गर्भावस्था जोड़ो | TODO(verify) |
+| mother.name | Woman’s name | महिला का नाम | TODO(verify) |
+| mother.edd | Expected delivery date, if written on the card (optional) | संभावित प्रसव की तारीख, कार्ड पर लिखी हो तो | TODO(verify) |
+| mother.eddNote | The app does not work this date out. | ऐप यह तारीख खुद नहीं निकालता। | TODO(verify) |
+| mother.eddLabel | Expected delivery (as written) | संभावित प्रसव (लिखी हुई तारीख) | TODO(verify) |
+| mother.eddMissing | No expected date is written. | संभावित तारीख नहीं लिखी। | TODO(verify) |
+| mother.eddRange | Check this date. | यह तारीख एक बार देखो। | TODO(verify) |
+| mother.overview | Overview | सार | TODO(verify) |
+| mother.history | Visits | विज़िट | TODO(verify) |
+| mother.timeline | Pregnancy | गर्भावस्था | TODO(verify) |
+| mother.sections | Profile parts | प्रोफ़ाइल के हिस्से | TODO(verify) |
+| mother.babies | Babies | बच्चे | TODO(verify) |
+| mother.noBabies | No baby is added yet. | अभी कोई बच्चा नहीं जुड़ा। | TODO(verify) |
+| mother.addBaby | Add this mother’s baby | इस माँ का बच्चा जोड़ो | TODO(verify) |
+| mother.addAnc | Write an ANC visit | ANC विज़िट लिखो | TODO(verify) |
+| mother.addPnc | Write a PNC visit | PNC विज़िट लिखो | TODO(verify) |
+| mother.delivery | Record the delivery | प्रसव दर्ज करो | TODO(verify) |
+| mother.deliveryDate | Date of delivery | प्रसव की तारीख | TODO(verify) |
+| mother.delivered | Delivery: {date} · {place} | प्रसव: {date} · {place} | TODO(verify) |
+| mother.registered | Pregnancy added | गर्भावस्था जोड़ी गई | TODO(verify) |
+| mother.afterDelivery | After delivery | प्रसव के बाद | TODO(verify) |
+| mother.noHistory | No visit is written yet. | अभी कोई विज़िट नहीं लिखी। | TODO(verify) |
+| mother.noPregnancy | No pregnancy record. Babies added directly have none. | गर्भावस्था का रिकॉर्ड नहीं है। | TODO(verify) |
+| mother.loadError | Could not find this record. | यह रिकॉर्ड नहीं मिला। | TODO(verify) |
+| mother.which | This name is already on your list. Is it the same woman? | यह नाम आपकी सूची में पहले से है। क्या यह वही महिला है? | TODO(verify) |
+| mother.same | Yes, this one: {village} · babies {count} | हाँ, यही: {village} · बच्चे {count} | TODO(verify) |
+| mother.other | No, another woman | नहीं, यह दूसरी महिला है | TODO(verify) |
+| mother.fromProfile | From the mother’s profile | माँ की प्रोफ़ाइल से | TODO(verify) |
+| mother.alreadyPregnant | A pregnancy is already open for this woman. | इस महिला की गर्भावस्था पहले से जुड़ी है। | TODO(verify) |
+| mother.openIt | Open the profile | प्रोफ़ाइल खोलो | TODO(verify) |
+| records.addedBirth | Born {date} · {days} days | जन्म {date} · {days} दिन | TODO(verify) |
+| records.edd | Expected delivery: {date} | संभावित प्रसव: {date} | TODO(verify) |
+| records.babyCount | Babies: {count} | बच्चे: {count} | TODO(verify) |
+| records.noMothers | No mother has been added yet. | अभी कोई माँ नहीं जुड़ी। | TODO(verify) |
+| records.noMotherMatch | No woman with this name. | इस नाम की कोई महिला नहीं मिली। | TODO(verify) |
+| baby.overview | Overview | सार | TODO(verify) |
+| baby.visitsTab | HBNC & HBYC | HBNC और HBYC | TODO(verify) |
+| baby.growthTab | Weight & vaccines | वज़न और टीके | TODO(verify) |
+| baby.hbnc | HBNC home visits | HBNC घर विज़िट | TODO(verify) |
+| baby.hbyc | HBYC visits | HBYC विज़िट | TODO(verify) |
+| baby.noHbyc | No HBYC visit is written yet. | अभी कोई HBYC विज़िट नहीं लिखी। | TODO(verify) |
+| baby.weights | Weight | वज़न | TODO(verify) |
+| baby.noWeights | No weight is written yet. | अभी कोई वज़न नहीं लिखा। | TODO(verify) |
+| baby.vaccines | Vaccines | टीके | TODO(verify) |
+| baby.noVaccines | No vaccine is written yet. | अभी कोई टीका नहीं लिखा। | TODO(verify) |
+| baby.addHbyc | Write an HBYC visit | HBYC विज़िट लिखो | TODO(verify) |
+| baby.addWeight | Write a weight | वज़न लिखो | TODO(verify) |
+| baby.addVaccine | Write a vaccine | टीका लिखो | TODO(verify) |
+| entry.recordOnly | The app only keeps what you write. It sets no dates and no schedule. | ऐप सिर्फ़ आपकी लिखी बात रखता है। वह कोई तारीख या समय तय नहीं करता। | TODO(verify) |
+| entry.date | Date | तारीख | TODO(verify) |
+| entry.today | Today | आज की तारीख | TODO(verify) |
+| entry.note | What happened (optional) | क्या हुआ (चाहो तो) | TODO(verify) |
+| entry.weight | Weight in kg | वज़न (kg में) | TODO(verify) |
+| entry.vaccine | Vaccine name, as on the card | टीके का नाम, जैसा कार्ड पर | TODO(verify) |
+| entry.badNumber | Write only the number, for example 4.2 | सिर्फ़ अंक लिखो, जैसे 4.2 | TODO(verify) |
+| entry.badDate | Check the date. | तारीख एक बार देखो। | TODO(verify) |
+| entry.same | This is already saved. | यह पहले से सेव है। | TODO(verify) |
+| entry.longText | Too long. Keep it shorter. | बहुत लंबा है। छोटा लिखो। | TODO(verify) |
+| entry.loadError | Could not get the notes. | लिखी बातें नहीं मिलीं। | TODO(verify) |
+| entry.anc | ANC visit | ANC विज़िट | TODO(verify) |
+| entry.pnc | PNC visit | PNC विज़िट | TODO(verify) |
+| entry.hbnc | HBNC visit, day {day} | HBNC विज़िट, दिन {day} | TODO(verify) |
+
+Invented names and notes shown on screen (`app/demo.py`, `scripts/seed_demo.py`), TODO(verify)
+spellings. No surnames are used.
+
+Please also check (all TODO(verify)):
+- Whether ASHAs know and use "ANC", "PNC", "HBNC" and "HBYC" in these letters.
+- "प्रसव के बाद" as a woman's status, and "बच्चा" for a baby whose sex was not told.

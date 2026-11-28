@@ -840,3 +840,14 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 262. `make seed-demo` also adds two invented pregnant women per demo ASHA with two ANC notes each, and a vaccine and weight notes for one demo baby, through the same checked functions.
 263. **Test isolation bug fixed:** the extraction API tests used the real database, so test runs added to the real daily LLM counter. Every test now gets a throwaway database.
 
+## Redesign C: screens (28 Nov 2026)
+
+264. **Home:** today's date, two record books (Mothers, Babies) with real counts (a dash if not loaded, never 0), two add buttons, then visits due today or late; later visits are folded. This replaces the fixed bottom "add baby" button.
+265. **Records:** Mothers (first) or Babies, kept in the address (`?show=`). Search and the add button follow the list shown.
+266. **Mother's profile:** Overview (expected date as entered, delivery, ANC or PNC notes, her babies), Visits (ANC, PNC and her babies' HBNC visits, newest first), Pregnancy (each pregnancy in date order; an expected date stays last).
+267. **Baby's profile:** Overview (with a link to the mother), HBNC and HBYC, Weight and vaccines. Weights are listed as written: **no growth chart, percentile or "low/normal"**, which would be a judgement.
+268. Notes are written on the profile itself (no modal). The date starts empty; "आज की तारीख" fills it with one tap.
+269. A name that is already on the list is asked about on the register pages. From a mother's profile the baby is linked to her and her name cannot be changed there.
+270. Screen tests now block the network. Some had been reaching a running backend.
+271. On phones narrower than 360px, decorative icons are hidden.
+

@@ -92,7 +92,7 @@ export default function App() {
 
   return (
     // --tabbar is how far a page's own bottom bar must sit above the tabs.
-    <div className={`mx-auto min-h-screen max-w-content px-4 pt-2 ${tab ? '[--tabbar:73px]' : ''}`}>
+    <div className={`mx-auto min-h-screen max-w-content px-4 ${tab ? '[--tabbar:73px]' : ''}`}>
       <TopBar onToggle={toggle} />
       {/* The key redraws the screen in the new language. The draft lives above and is kept. */}
       <div key={lang} className={tab ? 'pb-[calc(var(--tabbar)+24px)]' : 'pb-6'}>

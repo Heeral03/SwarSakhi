@@ -27,7 +27,7 @@ export default function TopBar({ onToggle }: { onToggle: () => void }) {
 
   return (
     <header data-testid="top-bar" className="-mx-4 mb-4 flex flex-wrap items-center gap-2 rounded-b-3xl bg-primary px-4 py-3 text-white shadow-card">
-      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-soft text-primary">
+      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-soft text-primary max-[359px]:hidden">
         <HeartPulse size={22} />
       </span>
       <p className="min-w-0 flex-1 break-words leading-normal">

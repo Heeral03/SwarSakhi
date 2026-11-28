@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Mic } from 'lucide-react';
+import { ChevronRight, Mic } from 'lucide-react';
 import { useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
@@ -8,6 +8,7 @@ import { babyName } from '../lib/register';
 import type { BabyDetail, BabyEntryKind, CareEntry } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import Avatar from './Avatar';
+import BackPill from './BackPill';
 import Button from './Button';
 import NoteSection from './NoteSection';
 import SectionTabs from './SectionTabs';
@@ -153,22 +154,17 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
 
   return (
     <>
+      <BackPill onClick={() => navigate('/records?show=babies')} />
       <div className="flex items-center gap-3">
         <Avatar name={baby.mother_name} large />
         <h1 className="min-w-0 break-words">{babyName(baby)}</h1>
       </div>
-      <div className="mt-3 space-y-2">
-        {due && (
-          <Button className="min-h-[56px]" onClick={() => navigate(`/visit/${baby.id}`)}>
-            <Mic aria-hidden="true" size={20} />
-            {t('profile.speak')}
-          </Button>
-        )}
-        <Button variant="secondary" onClick={() => navigate('/records?show=babies')}>
-          <ArrowLeft aria-hidden="true" size={20} />
-          {t('back')}
+      {due && (
+        <Button className="mt-3 min-h-[56px]" onClick={() => navigate(`/visit/${baby.id}`)}>
+          <Mic aria-hidden="true" size={20} />
+          {t('profile.speak')}
         </Button>
-      </div>
+      )}
       <SectionTabs<Part>
         label={t('mother.sections')}
         sections={[
