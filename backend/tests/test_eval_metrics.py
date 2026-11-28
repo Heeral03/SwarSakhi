@@ -399,3 +399,58 @@ def test_every_labeled_field_gets_one_line_with_a_verdict(score) -> None:
     assert line(got, "cord").label == "span: Naal sookhi hai"
     assert line(got, "activity").label == "not said"
     assert line(got, "baby_weight").label == "sentence: Vajan 3.2 kilo hai. [number 3.2]"
+
+
+# --- P3D: the cut check looks only at the clause of the span ---
+
+R09_BLEEDING = "माँ को bleeding नहीं है, माँ को बुखार नहीं है।"
+
+
+def one_label(text, **expected) -> Label:
+    return Label(id="r09", setting="hindi", visit_day=3, text=text, expected=expected, expected_gaps=[])
+
+
+def cuts(got) -> list[str]:
+    return [r for line in got.lines for r in line.reasons if r.startswith("cut words")]
+
+
+def bleeding(text, span, value):
+    lab = one_label(text, mother_bleeding={"sentence": text, "span": span, "polarity": "absent"})
+    return lambda score: score(lab, result(filled("mother_bleeding", value, polarity="absent")))
+
+
+def test_a_no_word_in_another_clause_is_not_a_cut(score) -> None:
+    got = bleeding(R09_BLEEDING, "माँ को bleeding नहीं है", "माँ को bleeding नहीं है")(score)
+    assert cuts(got) == [] and got.silent_wrong == [] and got.lines[0].verdict == "correct"
+
+
+@pytest.mark.parametrize("joiner", [" aur ", " lekin ", ", "])
+def test_every_clause_break_limits_the_cut_check(score, joiner) -> None:
+    text = f"Maa ko bleeding nahi hai{joiner}bukhar bilkul nahi hai."
+    assert cuts(bleeding(text, "Maa ko bleeding nahi hai", "Maa ko bleeding nahi hai")(score)) == []
+
+
+def test_a_cut_in_the_clause_of_the_span_still_counts(score) -> None:
+    text = "Maa ko zyada bleeding nahi hai, bukhar bilkul nahi hai."
+    got = bleeding(text, "bleeding", "bleeding")(score)
+    assert cuts(got) == ["cut words change the meaning: zyada, nahi"]  # not "bilkul"
+    assert [f.field for f in got.silent_wrong] == ["mother_bleeding"]
+
+
+def test_a_span_over_two_clauses_checks_both(score) -> None:
+    text = "Maa ko zyada bleeding hai aur dard bhi kam hai, bukhar nahi hai."
+    got = bleeding(text, "bleeding hai aur dard", "bleeding hai aur dard")(score)
+    assert cuts(got) == ["cut words change the meaning: zyada, kam"]
+
+
+def test_with_a_list_of_spans_only_the_one_the_value_holds_counts(score) -> None:
+    text = "Raat ko bhi pilati hai. Kam doodh pilati hai, naal sookhi nahi hai."
+    lab = one_label(text, feeding={"sentence": "Raat ko bhi pilati hai.",
+                                   "span": ["Raat ko bhi pilati hai", "doodh pilati hai"]})
+    got = score(lab, result(filled("feeding", "doodh pilati hai")))
+    assert cuts(got) == ["cut words change the meaning: kam"]
+
+
+def test_the_comma_rule_does_not_apply_without_a_span(score) -> None:
+    got = score(label({"feeding": {"sentence": FEEDING}}), result(filled("feeding", "Doodh pee raha hai")))
+    assert cuts(got) == ["cut words change the meaning: nahi"]

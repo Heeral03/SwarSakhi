@@ -662,3 +662,15 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 187. **Not an independent test:** "saans tez chal rahi hai" and "doodh nahi pee raha" are in the
     prompt now and are also what eval recap r07 says. A pass on r07 shows the model uses the
     list. It does not show that it finds danger signs said in other words.
+
+## P3D B: cut check by clause (28 Nov 2026)
+
+188. **With a span**, the meaning-cut check looks only at the clause(s) of the labeled span that
+    the value touches. Clauses are the app's own: sentence ends, commas and `clause_breaks`
+    (`verifier._clause_ids` is imported as it is; the verifier is unchanged).
+189. **Without a span** the whole labeled sentence is still checked, as before: the label then
+    says the sentence is the fact.
+190. **What the scorer no longer catches:** a real qualification in another clause of a field
+    with a span, such as a span "doodh pee raha hai" in "doodh pee raha hai, par achhe se
+    nahi". It would score "correct". The label's span must include the qualifying clause for
+    the scorer to require it. Read the `correct` lines with this in mind.

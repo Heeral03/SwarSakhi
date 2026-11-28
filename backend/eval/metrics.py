@@ -12,7 +12,14 @@ from app.services.extraction import extract
 from app.services.llm_client import ExtractionClient
 from app.services.numbers import read_numbers
 from app.services.rules import Rules, field_specs
-from app.services.verifier import find_quote, negation_words, normalize, tokenize_recap
+from app.services.verifier import (
+    _clause_ids,  # the app's own clause rule; imported so the two cannot drift apart
+    clause_breaks,
+    find_quote,
+    negation_words,
+    normalize,
+    tokenize_recap,
+)
 from eval.labels import Expected, Label, same_number
 
 # Words of amount. Cutting one changes what was said ("zyada bleeding nahi").
@@ -102,9 +109,18 @@ def _parts_of_others(value: str | None, key: str, label: Label) -> list[str]:
 class _Recap:
     """Finds pieces of text in one recap with the verifier's word matching."""
 
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, breaks: set[str]) -> None:
         self.tokenized = tokenize_recap(text)
         self.numbers = read_numbers(text)
+        ids = _clause_ids([text[a:b] for a, b in self.tokenized.spans], breaks)
+        # If the clauses cannot be lined up with the words, each sentence counts as one
+        # clause. That checks more words, never fewer.
+        self.clause_of = ids if len(ids) == len(self.tokenized.tokens) else self.tokenized.sentence_of
+
+    def clauses(self, span: Span) -> set[int]:
+        """The positions of every word in the clause(s) that words[span] touches."""
+        touched = {self.clause_of[i] for i in range(*span)} - {None}
+        return {i for i, clause in enumerate(self.clause_of) if clause in touched}
 
     def spans(self, text: str | None) -> list[Span]:
         words = normalize(text or "").split()
@@ -201,6 +217,22 @@ def _wrong_reasons(
     return reasons
 
 
+def _checked_words(expected: Expected, mine: Sequence[Span], recap: _Recap) -> set[int]:
+    """The positions where a lost "no" or amount word would change the labeled fact.
+
+    With a span: the clause(s) of each labeled span that the value touches. Without one
+    the label is the whole sentence, so every word of it counts.
+    """
+    if expected.spans:
+        scopes = [recap.clauses(place) for span in expected.spans for place in recap.spans(span)]
+    else:
+        scopes = [set(range(*place)) for place in recap.spans(expected.sentence)]
+    touched = [scope for scope in scopes if _overlaps(mine, [(i, i + 1) for i in scope])]
+    if expected.spans:
+        return set().union(*touched)
+    return touched[0] if touched else set()
+
+
 def _cut_words(
     item: ExtractedField,
     expected: Expected,
@@ -208,18 +240,17 @@ def _cut_words(
     recap: _Recap,
     risky: set[str],
 ) -> list[str]:
-    """"No" and amount words of the labeled sentence that the text value left out.
+    """"No" and amount words near the labeled fact that the text value left out.
 
     Words that another filled field shows are not lost, so they do not count.
     """
     mine = _positions(recap, item, "text")
-    for start, end in recap.spans(expected.sentence):
-        if not _overlaps(mine, [(start, end)]):
-            continue
-        covered = {i for a, b in (*mine, *others) for i in range(a, b)}
-        return [recap.tokenized.tokens[i] for i in range(start, end)
-                if i not in covered and recap.tokenized.tokens[i] in risky]
-    return []
+    covered = {i for a, b in (*mine, *others) for i in range(a, b)}
+    return [
+        recap.tokenized.tokens[i]
+        for i in sorted(_checked_words(expected, mine, recap) - covered)
+        if recap.tokenized.tokens[i] in risky
+    ]
 
 
 def _label_text(expected: Expected | None) -> str:
@@ -241,7 +272,7 @@ def _verdict(filled: bool, wrong: list[str], flagged: bool) -> str:
 
 def score_case(label: Label, result: ExtractionResult, rules: Rules) -> CaseScore:
     """All five accuracy metrics for one recap."""
-    recap = _Recap(label.text)
+    recap = _Recap(label.text, clause_breaks(rules))
     kinds = {spec.id: spec.kind for spec in field_specs(rules)}
     yes_no = set(rules["polarity_fields"])
     risky = negation_words(rules) | {normalize(word) for word in AMOUNT_WORDS}
