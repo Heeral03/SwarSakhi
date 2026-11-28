@@ -70,3 +70,20 @@ def next_visit(
     """The first visit that is not done (it may be overdue), or None when all are done."""
     visits = due_visits(delivery_type, birth_date, completed_days, today, rules)
     return next((visit for visit in visits if visit.state != "done"), None)
+
+
+def next_visit_after(
+    delivery_type: str,
+    birth_date: date,
+    visit_day: int,
+    completed_days: Collection[int],
+    today: date,
+    rules: Rules | None = None,
+) -> VisitStatus | None:
+    """The first visit scheduled after `visit_day` that is not done, or None.
+
+    Earlier missed visits are not returned; next_visit still finds those. The result can be
+    overdue.
+    """
+    visits = due_visits(delivery_type, birth_date, completed_days, today, rules)
+    return next((v for v in visits if v.visit_day > visit_day and v.state != "done"), None)

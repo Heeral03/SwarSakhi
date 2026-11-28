@@ -23,7 +23,7 @@ from app.services.extraction import build_system_prompt
 from app.services.llm_cache import rules_hash
 from app.services.output_blocks import Lang, build_blocks, build_follow_ups
 from app.services.rules import Rules, field_specs
-from app.services.scheduling import next_visit
+from app.services.scheduling import next_visit_after
 
 _FIELD_STATUS = {
     "ai_verified": "confirmed",
@@ -34,15 +34,17 @@ _FIELD_STATUS = {
 }
 
 
-def upcoming_visit(session: Session, home: Household, today: date, rules: Rules) -> VisitStatus | None:
-    """The first scheduled visit with no saved record. It can be an earlier, overdue one."""
+def visit_after(
+    session: Session, home: Household, visit_day: int, today: date, rules: Rules
+) -> VisitStatus | None:
+    """The next scheduled visit after `visit_day`. Home lists earlier missed ones separately."""
     done = {
         visit.visit_day
         for visit in session.exec(
             select(Visit).where(Visit.household_id == home.id, Visit.status == "saved")
         )
     }
-    return next_visit(home.delivery_type, home.birth_date, done, today, rules)
+    return next_visit_after(home.delivery_type, home.birth_date, visit_day, done, today, rules)
 
 
 def _audit_payload(
@@ -130,7 +132,7 @@ def save_visit(
     ):
         old.done = True
         session.add(old)
-    coming = upcoming_visit(session, home, today, rules)
+    coming = visit_after(session, home, request.visit_day, today, rules)
     if coming:
         session.add(
             FollowUp(
@@ -160,7 +162,7 @@ def visit_output(
 ) -> VisitOutput:
     """The copy blocks and follow-ups for a saved visit. No AI."""
     rows = _saved_rows(session, visit.id)
-    coming = upcoming_visit(session, home, today, rules)
+    coming = visit_after(session, home, visit.visit_day, today, rules)
     return VisitOutput(
         visit_id=visit.id, household_id=home.id, baby_name=home.baby_name, visit_day=visit.visit_day,
         blocks=build_blocks(rows, rules, lang),
@@ -181,7 +183,7 @@ def read_visit(
         for form in form_fields(rules, visit.visit_day)
         if (row := rows.get(form.id))
     ]
-    coming = upcoming_visit(session, home, today, rules)
+    coming = visit_after(session, home, visit.visit_day, today, rules)
     return SavedVisit(
         id=visit.id, household_id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
         visit_day=visit.visit_day, recap_text=visit.raw_text, saved_at=visit.saved_at,

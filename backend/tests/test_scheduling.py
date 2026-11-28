@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from app.services.scheduling import due_visits, next_visit, visit_days, visit_due_date
+from app.services.scheduling import due_visits, next_visit, next_visit_after, visit_days, visit_due_date
 
 TODAY = date(2026, 3, 20)
 
@@ -75,3 +75,31 @@ def test_unknown_delivery_type_raises(rules) -> None:
 
 def test_uses_real_rules_when_none_given() -> None:
     assert visit_days("home")
+
+
+# --- P6: the visit after the one just saved ---
+
+
+def test_next_after_skips_an_earlier_missed_visit(rules) -> None:
+    visit = next_visit_after("institutional", born(10), 7, [7], TODAY, rules)
+    assert (visit.visit_day, visit.state, visit.due_date) == (14, "upcoming", born(10) + timedelta(days=14))
+
+
+def test_next_after_can_be_in_the_past(rules) -> None:
+    visit = next_visit_after("institutional", born(30), 3, [3], TODAY, rules)
+    assert (visit.visit_day, visit.state) == (7, "overdue")
+
+
+def test_next_after_skips_later_visits_already_saved(rules) -> None:
+    assert next_visit_after("institutional", born(10), 3, [3, 7], TODAY, rules).visit_day == 14
+
+
+def test_next_after_the_last_day_is_none_even_with_missed_visits(rules) -> None:
+    assert next_visit_after("institutional", born(30), 21, [21], TODAY, rules) is None
+
+
+def test_next_after_checks_its_input(rules) -> None:
+    with pytest.raises(ValueError):
+        next_visit_after("caesarean", born(3), 3, [], TODAY, rules)
+    with pytest.raises(ValueError):
+        next_visit_after("home", TODAY + timedelta(days=1), 3, [], TODAY, rules)

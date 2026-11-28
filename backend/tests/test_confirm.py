@@ -437,3 +437,36 @@ def test_an_ai_number_with_a_wrong_unit_cannot_stay_unresolved(client, home, fak
     new["fields"] = [field_body(weight, "number") if f["id"] == "baby_weight" else f for f in new["fields"]]
     next(f for f in new["fields"] if f["id"] == "baby_weight")["ai"]["warnings"] = []  # hidden by the browser
     assert ("baby_weight", "unresolved_flag") in problems(post(client, new))
+
+
+# --- P6: Saved shows the visit after the one saved; Home still shows what is overdue ---
+
+
+def test_next_visit_is_after_the_saved_day_while_home_keeps_the_missed_one(client, session, home, body) -> None:
+    home.birth_date = TODAY - timedelta(days=10)  # days 3 and 7 are past, day 3 is never saved
+    session.add(home)
+    session.commit()
+
+    response = post(client, body | {"visit_day": 7})
+    assert response.status_code == 200, response.text
+    due = (home.birth_date + timedelta(days=14)).isoformat()
+    assert (response.json()["next_visit_day"], response.json()["next_visit_date"]) == (14, due)
+
+    saved = client.get("/api/visits/1").json()
+    assert (saved["next_visit_day"], saved["next_visit_date"]) == (14, due)
+    first = client.get("/api/visits/1/output").json()["follow_ups"][0]
+    assert (first["kind"], first["visit_day"], first["due_date"]) == ("next_visit", 14, due)
+    follow_up = session.exec(select(FollowUp)).one()
+    assert (follow_up.due_date.isoformat(), follow_up.note) == (due, "visit day 14")
+
+    row = client.get("/api/households").json()[0]
+    assert (row["next_visit_day"], row["due_state"]) == (3, "overdue")
+
+
+def test_after_the_last_visit_day_there_is_no_next_visit(client, session, body) -> None:
+    response = post(client, body | {"visit_day": 42})
+    assert response.status_code == 200, response.text
+    assert response.json()["next_visit_day"] is None and response.json()["next_visit_date"] is None
+    assert session.exec(select(FollowUp)).all() == []
+    assert all(i["kind"] != "next_visit" for i in client.get("/api/visits/1/output").json()["follow_ups"])
+    assert client.get("/api/households").json()[0]["next_visit_day"] == 3  # still listed as missed

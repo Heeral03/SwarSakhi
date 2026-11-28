@@ -387,7 +387,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 118. **Saving** is one transaction: Visit, a VisitField per form field (new columns `number`,
     `polarity`, `source`; `quote` is the AI quote), a follow-up and the audit row.
     `ai_source` ("llm" or "mock") is extra in the request so canned results are marked.
-119. **Next visit** is `scheduling.next_visit`: the first visit with no saved record, which can
+119. (Replaced in P6, item 139) **Next visit** is `scheduling.next_visit`: the first visit with no saved record, which can
     be an earlier overdue one with a past date. Older open next-visit follow-ups are marked done.
 120. **Audit.** One `visit_confirmed` row: recap, AI output (with warnings as rebuilt and as
     sent), flags, one edit per field not left as `ai_verified` (old and new value, number,
@@ -458,3 +458,13 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     current UI language for `?lang`. "Copy blocks" on Saved is now the main button.
 138. **Text.** "Saari visit ho gayi" was replaced by "Is ke baad koi visit tay nahi hai": with
     part D, no later visit does not mean every visit was done.
+
+## P6 part D: next visit
+
+139. **After a save** the Saved page, the output follow-ups, the confirm reply and the follow-up
+    row use `scheduling.next_visit_after`: the first scheduled day after the saved one that is
+    not saved. It can be overdue. After the last day there is none. Home still uses
+    `next_visit`, the earliest unsaved visit.
+140. **In the normal flow both rules give the same date,** because Home only opens the earliest
+    unsaved visit. Past dates on seeded babies come from their seed birth dates: those visit
+    days really have passed relative to those dates.
