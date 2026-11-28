@@ -11,7 +11,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/visit/:householdId" element={<Recap />} />
-        <Route path="/visit/:visitId/review" element={<Review />} />
+        <Route path="/visit/:householdId/review" element={<Review />} />
         <Route path="/visit/:visitId/output" element={<Output />} />
         <Route path="/week" element={<Week />} />
       </Routes>

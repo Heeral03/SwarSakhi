@@ -24,6 +24,22 @@ const en = {
   'home.error': 'List nahi mil payi.',
   'home.empty': 'Abhi koi visit nahi hai.',
 
+  back: 'Peeche',
+  'demo.notice': 'Demo mode: ye nakli jawab hai, aapke recap se nahi bana.',
+
+  'recap.title': 'Recap',
+  'recap.label': 'Visit recap',
+  'recap.placeholder': 'Boliye ya likhiye',
+  'recap.check': 'Check recap',
+  'recap.sampleButton': 'Try a sample recap',
+  'recap.sample':
+    'Aaj ghar gayi thi. Bachcha doodh achhe se pee raha hai. Naal sookhi hai. Bachche ka vajan 2.8 nahi 3.2 kilo hai. Temperature 98.6 hai.',
+  'recap.waiting': 'Check ho raha hai, thoda ruko...',
+  'recap.cancel': 'Cancel',
+  'recap.errorRateLimit': 'Thodi der ruko, {seconds} second baad phir try karo',
+  'recap.errorFailed': 'Check nahi ho paya. Phir try karo.',
+  'recap.notFound': 'Ye baby list me nahi hai.',
+
   'output.title': 'Copy',
   'output.placeholder': 'Ye screen agle step me.',
   'week.title': 'Is hafte',

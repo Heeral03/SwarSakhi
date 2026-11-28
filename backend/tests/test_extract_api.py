@@ -59,3 +59,10 @@ def test_bad_input_is_422_and_calls_nothing(api, fake_client, body) -> None:
     client = fake_client({})
     assert api(client).post(URL, json=body).status_code == 422
     assert client.calls == []
+
+
+def test_browser_can_read_retry_after(api, fake_client) -> None:
+    response = api(fake_client(error=RateLimited(5))).post(
+        URL, json={"recap_text": "naal sookhi", "visit_day": 3}, headers={"Origin": "http://localhost:5173"}
+    )
+    assert "retry-after" in response.headers["access-control-expose-headers"].lower()
