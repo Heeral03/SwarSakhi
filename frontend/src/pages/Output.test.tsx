@@ -72,3 +72,13 @@ test('a failed copy never says it worked', async () => {
   expect(screen.getByText(/Copy nahi hua/)).toBeTruthy();
   expect(screen.queryByText('Copy ho gaya')).toBeNull();
 });
+
+test('an accepted empty field reads as a plain sentence', async () => {
+  vi.spyOn(api, 'output').mockResolvedValue({
+    ...output,
+    follow_ups: [{ kind: 'accepted_flag', field_id: 'eyes', label: 'Eyes', value: '-', visit_day: null, due_date: null, state: null }],
+  });
+  await open();
+  expect(screen.getByText('Eyes: AI ko nahi mila, aapne khali maana')).toBeTruthy();
+  expect(screen.queryByText(/\(-\)/)).toBeNull();
+});

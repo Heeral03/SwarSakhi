@@ -9,6 +9,7 @@ from typing import Literal
 from app.models import VisitField
 from app.schemas import Block, FollowUpItem, VisitStatus
 from app.services.rules import FieldSpec, Rules, field_specs
+from app.services.verifier import negation_words, normalize
 
 Lang = Literal["en", "hi"]
 EMPTY = "-"
@@ -16,6 +17,18 @@ EMPTY = "-"
 
 def _label(spec: FieldSpec, lang: Lang) -> str:
     return spec.label_hi if lang == "hi" else spec.label
+
+
+def _yes_no_line(row: VisitField, rules: Rules, words: dict) -> str:
+    """The yes/no word, with her own words in brackets so amounts like "zyada" are not lost.
+
+    If her words say the opposite of the answer (or there are none), the answer is one she
+    chose herself, and the line says so instead of printing words that contradict it.
+    """
+    said = " ".join((row.value or "").split()).rstrip(" .।!,")
+    negated = bool(negation_words(rules).intersection(normalize(said).split()))
+    agrees = bool(said) and negated == (row.polarity == "absent")
+    return f"{words[row.polarity]} ({said if agrees else words['chosen']})"
 
 
 def line_value(row: VisitField | None, spec: FieldSpec, rules: Rules, lang: Lang) -> str:
@@ -26,7 +39,7 @@ def line_value(row: VisitField | None, spec: FieldSpec, rules: Rules, lang: Lang
     if row.source == "skipped":
         return words["not_taken"]
     if spec.id in rules["polarity_fields"] and row.polarity:
-        return words[row.polarity]
+        return _yes_no_line(row, rules, words)
     if spec.kind == "number":
         # Only the number is written. Her other words stay in the saved record.
         return f"{row.number} {spec.unit}".strip() if row.number else EMPTY

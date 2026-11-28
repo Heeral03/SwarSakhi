@@ -93,9 +93,24 @@ export function needsAcknowledgement({ fix }: CardInput): boolean {
   return Boolean(fix?.warnings?.length) && !fix?.acknowledged;
 }
 
-/** "Sahi hai" cannot be used to leave a required field empty. */
+// A yes/no answer with any of these may be backwards. Same list as the backend (confirm.py).
+const TAP_ONLY_WARNINGS = [
+  'polarity_absent_without_negation',
+  'polarity_present_with_negation',
+  'polarity_missing',
+  'negation_next_to_quote',
+  'negation_in_other_clause',
+  'negation_in_next_sentence',
+];
+
+/** A flagged yes/no field that only a tap on the answer can resolve. */
+export function needsTap({ field, yesNo }: CardInput): boolean {
+  return yesNo && field.warnings.some((warning) => TAP_ONLY_WARNINGS.includes(warning));
+}
+
+/** "Sahi hai" cannot be used on a doubtful yes/no, or to leave a required field empty. */
 export function canAccept(input: CardInput): boolean {
-  if (input.fix || !isOrange(cardStatus(input))) return false;
+  if (input.fix || needsTap(input) || !isOrange(cardStatus(input))) return false;
   return !input.required || hasAnswer(input, aiAnswer(input));
 }
 

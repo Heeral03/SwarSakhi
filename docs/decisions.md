@@ -468,3 +468,18 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 140. **In the normal flow both rules give the same date,** because Home only opens the earliest
     unsaved visit. Past dates on seeded babies come from their seed birth dates: those visit
     days really have passed relative to those dates.
+
+## P4b part 0: yes/no safety (changes items 132, 135 and 113)
+
+141. **Yes/no lines** are "word (her clause)". Her words are printed only when they agree with
+    the word: a negation word in them means "absent", none means "present". Otherwise, or with
+    no words, the line is "word (aapne chuna)". This is a word check, so a clause such as
+    "bleeding nahi ruk rahi" answered "Hai" prints "(aapne chuna)". Closing punctuation is
+    dropped inside the brackets. TODO(verify) whether the government form accepts the extra words.
+142. **Tap-only flags.** A yes/no field with polarity_absent_without_negation,
+    polarity_present_with_negation, polarity_missing, negation_next_to_quote,
+    negation_in_other_clause or negation_in_next_sentence cannot be `accepted_flagged`
+    (422 `needs_yes_no_tap`, checked on the rebuilt warnings). The card offers only the two
+    answers until one is tapped. The list is repeated in `lib/review.ts`.
+143. **Accepted empty field** in the follow-ups reads "<field>: AI ko nahi mila, aapne khali maana".
+    The UI recognises it by the "-" value; the API shape is unchanged.

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { api } from '../lib/api';
 import { t } from '../lib/i18n';
 import {
-  aiAnswer, canAccept, cardStatus, isOrange, needsAcknowledgement, needsFilling, numbersIn, sourceFor,
+  aiAnswer, canAccept, cardStatus, isOrange, needsAcknowledgement, needsFilling, needsTap, numbersIn, sourceFor,
   type CardInput, type Fix,
 } from '../lib/review';
 import type { Polarity } from '../lib/types';
@@ -103,7 +103,7 @@ export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCa
               {t('field.accept')}
             </Button>
           )}
-          {!filling && (
+          {!filling && !(needsTap(input) && !fix) && (
             <Button variant="secondary" onClick={() => setEditing(true)}>
               <Pencil aria-hidden="true" size={18} />
               {t('field.change')}

@@ -103,6 +103,7 @@ const en = {
   'output.todo': 'Aage ka kaam',
   'output.notTaken': '{label}: nahi liya',
   'output.accepted': "{label}: flag ke saath 'Sahi hai' kiya ({value})",
+  'output.acceptedEmpty': '{label}: AI ko nahi mila, aapne khali maana',
   'output.loadError': 'Copy blocks nahi mil paye.',
   'week.title': 'Is hafte',
   'week.placeholder': 'Ye screen agle step me.',

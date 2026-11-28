@@ -15,6 +15,20 @@ from app.services.numbers import read_numbers
 from app.services.rules import FieldSpec, Rules, field_specs
 
 
+# A yes/no answer with any of these may be backwards, so "Sahi hai" is not enough:
+# she has to tap the answer. The review screen has the same list (lib/review.ts).
+TAP_ONLY_WARNINGS = frozenset(
+    {
+        "polarity_absent_without_negation",
+        "polarity_present_with_negation",
+        "polarity_missing",
+        "negation_next_to_quote",
+        "negation_in_other_clause",
+        "negation_in_next_sentence",
+    }
+)
+
+
 class Problem(NamedTuple):
     field: str | None
     problem: str
@@ -130,6 +144,12 @@ def check_confirmation(
         found = _check_field(
             field, ai_answer(checked[key], forms[key]), forms[key], specs[key], is_flagged(field, rebuilt)
         )
+        if (
+            field.source == "accepted_flagged"
+            and forms[key].yes_no
+            and TAP_ONLY_WARNINGS.intersection(checked[key].warnings)  # the rebuilt warnings
+        ):
+            found.append("needs_yes_no_tap")
         problems += [Problem(key, problem) for problem in found]
 
     skipped = {key for key, field in sent.items() if field.source == "skipped"}

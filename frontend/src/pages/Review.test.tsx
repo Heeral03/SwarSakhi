@@ -76,7 +76,7 @@ test('Confirm stays disabled until every flag is resolved', async () => {
   expect(confirm().disabled).toBe(true);
   expect(screen.getByText('3 cheezein baaki hain')).toBeTruthy();
 
-  click('Bleeding', 'Sahi hai');
+  click('Bleeding', 'Nahi hai');
   expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
   dictate('Cord', 'naal sookhi hai');
   expect(confirm().disabled).toBe(true);
@@ -99,6 +99,7 @@ test('yes/no buttons change the big word and mark the card', async () => {
 
 test('new words on a yes/no field clear the answer until it is tapped again', async () => {
   await open();
+  click('Bleeding', 'Nahi hai');
   click('Bleeding', 'Badlo');
   dictate('Bleeding', 'maa ko bleeding hai');
 
@@ -145,7 +146,7 @@ test('Confirm sends the resolved fields and opens the saved page', async () => {
     visit_id: 7, next_visit_day: 7, next_visit_date: '2026-03-24', next_visit_state: 'upcoming',
   });
   await open();
-  click('Bleeding', 'Sahi hai');
+  click('Bleeding', 'Nahi hai');
   dictate('Cord', 'naal sookhi hai');
   click('Temperature (°F)', 'Nahi liya');
   fireEvent.click(confirm());
@@ -155,7 +156,7 @@ test('Confirm sends the resolved fields and opens the saved page', async () => {
   expect(body.recap_text).toBe(draft.recapText); // the original recap is sent unchanged
   expect(body.skipped).toEqual(['temp']);
   expect(body.fields.map((f) => [f.id, f.source, f.value, f.polarity])).toEqual([
-    ['bleeding', 'accepted_flagged', 'Maa ko zyada bleeding nahi hai.', 'absent'],
+    ['bleeding', 'typed_edit', 'Maa ko zyada bleeding nahi hai.', 'absent'],
     ['cord', 'dictated_fix', 'naal sookhi hai', null],
     ['temp', 'skipped', null, null],
   ]);
@@ -165,13 +166,13 @@ test('Confirm sends the resolved fields and opens the saved page', async () => {
 test('a failed save keeps the screen and what she did', async () => {
   vi.spyOn(api, 'confirm').mockRejectedValue(new Error('offline'));
   await open();
-  click('Bleeding', 'Sahi hai');
+  click('Bleeding', 'Nahi hai');
   click('Cord', 'Nahi liya');
   click('Temperature (°F)', 'Nahi liya');
   fireEvent.click(confirm());
 
   await screen.findByText('Save nahi hua. Check karke phir try karo.');
-  expect(card('Bleeding').getByText('Aapne maana')).toBeTruthy();
+  expect(card('Bleeding').getByText('Aapne badla')).toBeTruthy();
   expect(confirm().disabled).toBe(false);
 });
 
@@ -181,7 +182,7 @@ test('a dictated number with a warning stays orange until "Sahi hai"', async () 
   });
   const send = vi.spyOn(api, 'confirm').mockRejectedValue(new Error('offline'));
   await open();
-  click('Bleeding', 'Sahi hai');
+  click('Bleeding', 'Nahi hai');
   click('Cord', 'Nahi liya');
 
   dictate('Temperature (°F)', '37 celsius');
@@ -196,4 +197,15 @@ test('a dictated number with a warning stays orange until "Sahi hai"', async () 
   fireEvent.click(confirm());
   await waitFor(() => expect(send).toHaveBeenCalled());
   expect(send.mock.calls[0][0].fields.find((f) => f.id === 'temp')?.acknowledged).toBe(true);
+});
+
+test('a doubtful yes/no offers only "Hai" and "Nahi hai"', async () => {
+  await open();
+  const names = card('Bleeding').getAllByRole('button').map((b) => b.textContent);
+  expect(names).toEqual(['Hai', 'Nahi hai']);
+  expect(screen.getByText('3 cheezein baaki hain')).toBeTruthy();
+
+  click('Bleeding', 'Hai');
+  expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe('Hai');
+  expect(screen.getByText('2 cheezein baaki hain')).toBeTruthy();
 });

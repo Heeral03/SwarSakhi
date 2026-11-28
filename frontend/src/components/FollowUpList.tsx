@@ -3,6 +3,16 @@ import { t } from '../lib/i18n';
 import type { FollowUpItem } from '../lib/types';
 import StatusPill from './StatusPill';
 
+// The backend writes "-" for a field saved empty.
+const EMPTY = '-';
+
+function sentence(item: FollowUpItem): string {
+  const label = item.label ?? '';
+  if (item.kind === 'not_taken') return t('output.notTaken', { label });
+  if (item.value === EMPTY) return t('output.acceptedEmpty', { label });
+  return t('output.accepted', { label, value: item.value ?? '' });
+}
+
 /** What comes next, in plain words. Only facts from the saved visit; no advice. */
 export default function FollowUpList({ items }: { items: FollowUpItem[] }) {
   const next = items.find((item) => item.kind === 'next_visit');
@@ -28,9 +38,7 @@ export default function FollowUpList({ items }: { items: FollowUpItem[] }) {
         <ul className="mt-3 space-y-2">
           {rest.map((item) => (
             <li key={`${item.kind}-${item.field_id}`} className="break-words rounded-card border border-border p-3">
-              {item.kind === 'not_taken'
-                ? t('output.notTaken', { label: item.label ?? '' })
-                : t('output.accepted', { label: item.label ?? '', value: item.value ?? '' })}
+              {sentence(item)}
             </li>
           ))}
         </ul>
