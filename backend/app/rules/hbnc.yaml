@@ -14,33 +14,36 @@ fields:
   # baby
   - id: baby_weight
     label: "Baby weight"
+    label_hi: "बच्चे का वज़न" # TODO(verify) Hindi: a Hindi speaker must check
     kind: number
     unit: "kg"
     conflict_unit_words: ["gram", "grams", "gm", "g", "ग्राम", "ग्रा"] # TODO(verify) chosen by the team, not an official source
     plausible_range: [0.5, 8] # TODO(verify) chosen by the team, not an official source (kg)
   - id: baby_temperature
     label: "Baby temperature"
+    label_hi: "बच्चे का तापमान" # TODO(verify) Hindi: a Hindi speaker must check
     kind: number
     unit: "°F"
     conflict_unit_words: ["celsius", "centigrade", "c", "सेल्सियस", "डिग्री सेल्सियस"] # TODO(verify) chosen by the team, not an official source
     plausible_range: [90, 108] # TODO(verify) chosen by the team, not an official source (°F)
-  - {id: feeding, label: "Feeding: breastfeeding and attachment", kind: text}
-  - {id: cord, label: "Cord", kind: text}
-  - {id: eyes, label: "Eyes", kind: text}
-  - {id: activity, label: "Activity: body tone and cry", kind: text}
-  - {id: baby_danger_signs, label: "Baby danger signs", kind: text}
+  - {id: feeding, label: "Feeding: breastfeeding and attachment", kind: text, label_hi: "दूध पिलाना: स्तनपान और पकड़"} # TODO(verify) Hindi: a Hindi speaker must check
+  - {id: cord, label: "Cord", kind: text, label_hi: "नाल"} # TODO(verify) Hindi: a Hindi speaker must check
+  - {id: eyes, label: "Eyes", kind: text, label_hi: "आँखें"} # TODO(verify) Hindi: a Hindi speaker must check
+  - {id: activity, label: "Activity: body tone and cry", kind: text, label_hi: "हलचल: शरीर की ताकत और रोना"} # TODO(verify) Hindi: a Hindi speaker must check
+  - {id: baby_danger_signs, label: "Baby danger signs", kind: text, label_hi: "बच्चे में खतरे के लक्षण"} # TODO(verify) Hindi: a Hindi speaker must check
   # mother
-  - {id: mother_bleeding, label: "Mother's bleeding", kind: text}
+  - {id: mother_bleeding, label: "Mother's bleeding", kind: text, label_hi: "माँ को रक्तस्राव"} # TODO(verify) Hindi: a Hindi speaker must check
   - id: mother_temperature
     label: "Mother's temperature"
+    label_hi: "माँ का तापमान" # TODO(verify) Hindi: a Hindi speaker must check
     kind: number
     unit: "°F"
     conflict_unit_words: ["celsius", "centigrade", "c", "सेल्सियस", "डिग्री सेल्सियस"] # TODO(verify) chosen by the team, not an official source
     plausible_range: [90, 108] # TODO(verify) chosen by the team, not an official source (°F)
-  - {id: mother_general, label: "Mother's general condition", kind: text}
+  - {id: mother_general, label: "Mother's general condition", kind: text, label_hi: "माँ की सामान्य हालत"} # TODO(verify) Hindi: a Hindi speaker must check
   # visit
-  - {id: advice_given, label: "Advice the ASHA says she gave", kind: text}
-  - {id: referral_noted, label: "Referral the ASHA mentions", kind: text}
+  - {id: advice_given, label: "Advice the ASHA says she gave", kind: text, label_hi: "आशा के अनुसार दी गई सलाह"} # TODO(verify) Hindi: a Hindi speaker must check
+  - {id: referral_noted, label: "Referral the ASHA mentions", kind: text, label_hi: "आशा ने रेफ़रल के बारे में जो कहा"} # TODO(verify) Hindi: a Hindi speaker must check
 
 # Visit days counted from the day-offset base. Home delivery adds day 1.
 visit_days:
@@ -131,10 +134,11 @@ polarity_fields:
   - baby_danger_signs
   - mother_bleeding
 
-# Copy blocks in the order of the government form.
-# TODO(verify) the whole order and the block labels against the official form.
+# Copy blocks in the order of the government form. Every field is in exactly one block.
+# TODO(verify) the whole order, the grouping and the titles against the official form.
 copy_blocks:
-  - label: "Baby examination" # TODO(verify)
+  - label: "Baby" # TODO(verify)
+    label_hi: "बच्चा" # TODO(verify) Hindi: a Hindi speaker must check
     fields:
       - baby_weight
       - baby_temperature
@@ -142,15 +146,21 @@ copy_blocks:
       - eyes
       - activity
       - baby_danger_signs
-  - label: "Feeding" # TODO(verify)
-    fields:
       - feeding
   - label: "Mother" # TODO(verify)
+    label_hi: "माँ" # TODO(verify) Hindi: a Hindi speaker must check
     fields:
       - mother_bleeding
       - mother_temperature
       - mother_general
-  - label: "Visit" # TODO(verify)
+  - label: "Advice and referral" # TODO(verify)
+    label_hi: "सलाह और रेफ़रल" # TODO(verify) Hindi: a Hindi speaker must check
     fields:
       - advice_given
       - referral_noted
+
+# Words written into the copy blocks.
+# TODO(verify) these words against what the government form accepts; the Hindi needs a Hindi speaker.
+output_words:
+  en: {present: "Hai", absent: "Nahi hai", unknown: "Pata nahi", not_taken: "nahi liya"}
+  hi: {present: "है", absent: "नहीं है", unknown: "पता नहीं", not_taken: "नहीं लिया"}

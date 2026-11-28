@@ -8,11 +8,20 @@ from sqlmodel import Session, select
 from app.config import get_settings
 from app.models import FollowUp, Household, Visit, VisitField
 from app.routers.form import form_fields
-from app.schemas import ConfirmRequest, ConfirmResponse, ExtractionResult, SavedField, SavedVisit, VisitStatus
+from app.schemas import (
+    ConfirmRequest,
+    ConfirmResponse,
+    ExtractionResult,
+    SavedField,
+    SavedVisit,
+    VisitOutput,
+    VisitStatus,
+)
 from app.services import audit
 from app.services.confirm import accepted_while_flagged, ai_answer, fix_warnings
 from app.services.extraction import build_system_prompt
 from app.services.llm_cache import rules_hash
+from app.services.output_blocks import Lang, build_blocks, build_follow_ups
 from app.services.rules import Rules, field_specs
 from app.services.scheduling import next_visit
 
@@ -141,13 +150,28 @@ def save_visit(
     )
 
 
+def _saved_rows(session: Session, visit_id: int) -> dict[str, VisitField]:
+    query = select(VisitField).where(VisitField.visit_id == visit_id)
+    return {row.field_key: row for row in session.exec(query)}
+
+
+def visit_output(
+    session: Session, visit: Visit, home: Household, today: date, rules: Rules, lang: Lang
+) -> VisitOutput:
+    """The copy blocks and follow-ups for a saved visit. No AI."""
+    rows = _saved_rows(session, visit.id)
+    coming = upcoming_visit(session, home, today, rules)
+    return VisitOutput(
+        visit_id=visit.id, household_id=home.id, baby_name=home.baby_name, visit_day=visit.visit_day,
+        blocks=build_blocks(rows, rules, lang),
+        follow_ups=build_follow_ups(rows, coming, rules, lang),
+    )
+
+
 def read_visit(
     session: Session, visit: Visit, home: Household, today: date, rules: Rules
 ) -> SavedVisit:
-    rows = {
-        row.field_key: row
-        for row in session.exec(select(VisitField).where(VisitField.visit_id == visit.id))
-    }
+    rows = _saved_rows(session, visit.id)
     fields = [
         SavedField(
             id=form.id, label=form.label, kind=form.kind, unit=form.unit, yes_no=form.yes_no,

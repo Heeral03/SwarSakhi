@@ -27,6 +27,7 @@ class FieldSpec(NamedTuple):
     unit: str = ""  # shown with the label and the number
     conflict_unit_words: list[str] | tuple = ()  # number fields: a sign of another unit
     plausible_range: list[float] | None = None  # number fields: [low, high]
+    label_hi: str = ""  # Hindi label for the copy blocks
 
 
 def _check_number_settings(spec: FieldSpec) -> None:

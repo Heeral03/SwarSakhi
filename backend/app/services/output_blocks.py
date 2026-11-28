@@ -1,17 +1,86 @@
-"""Copy blocks for the government form, in form order. Stub."""
+"""Copy blocks for the government form, and the follow-up list. Plain code, no AI.
 
-from app.schemas import Block, VerifiedExtraction
+Every line is a label from the rules and what was saved. Nothing is added, advised or judged.
+"""
+
+from collections.abc import Mapping
+from typing import Literal
+
+from app.models import VisitField
+from app.schemas import Block, FollowUpItem, VisitStatus
+from app.services.rules import FieldSpec, Rules, field_specs
+
+Lang = Literal["en", "hi"]
+EMPTY = "-"
 
 
-def build_blocks(verified: VerifiedExtraction) -> list[Block]:
-    """Build the copy blocks in the order given by rules/hbnc.yaml (`copy_blocks`).
+def _label(spec: FieldSpec, lang: Lang) -> str:
+    return spec.label_hi if lang == "hi" else spec.label
 
-    Only verified values are written. Empty fields are left out, not invented.
+
+def line_value(row: VisitField | None, spec: FieldSpec, rules: Rules, lang: Lang) -> str:
+    """What goes after the label for one saved field."""
+    words = rules["output_words"][lang]
+    if row is None:
+        return EMPTY
+    if row.source == "skipped":
+        return words["not_taken"]
+    if spec.id in rules["polarity_fields"] and row.polarity:
+        return words[row.polarity]
+    if spec.kind == "number":
+        # Only the number is written. Her other words stay in the saved record.
+        return f"{row.number} {spec.unit}".strip() if row.number else EMPTY
+    return " ".join((row.value or "").split()) or EMPTY  # always one line
+
+
+def build_blocks(rows: Mapping[str, VisitField], rules: Rules, lang: Lang = "en") -> list[Block]:
+    """The copy blocks in the order of `copy_blocks`.
 
     Args:
-        verified: Output of verifier.verify_extraction, after the ASHA has fixed her flags.
-
-    Returns:
-        One Block per configured copy block, in order.
+        rows: Saved fields by field id.
+        rules: The rules. Every form field must be in exactly one copy block.
+        lang: Which labels and words to use.
     """
-    raise NotImplementedError("implement in build phase")
+    specs = {spec.id: spec for spec in field_specs(rules)}
+    listed = [key for block in rules["copy_blocks"] for key in block["fields"]]
+    if sorted(listed) != sorted(specs):
+        raise ValueError("copy_blocks must list every form field exactly once")
+
+    blocks = []
+    for block in rules["copy_blocks"]:
+        lines = [
+            f"{_label(specs[key], lang)}: {line_value(rows.get(key), specs[key], rules, lang)}"
+            for key in block["fields"]
+        ]
+        title = block["label_hi"] if lang == "hi" else block["label"]
+        blocks.append(Block(title=title, lines=lines, text="\n".join(lines)))
+    return blocks
+
+
+def build_follow_ups(
+    rows: Mapping[str, VisitField],
+    coming: VisitStatus | None,
+    rules: Rules,
+    lang: Lang = "en",
+) -> list[FollowUpItem]:
+    """The next visit, then fields marked "nahi liya", then flags accepted with "Sahi hai"."""
+    items = []
+    if coming:
+        items.append(
+            FollowUpItem(
+                kind="next_visit", visit_day=coming.visit_day, due_date=coming.due_date,
+                state=coming.state,
+            )
+        )
+    order = [key for block in rules["copy_blocks"] for key in block["fields"]]
+    specs = {spec.id: spec for spec in field_specs(rules)}
+
+    def item(kind: str, key: str) -> FollowUpItem:
+        return FollowUpItem(
+            kind=kind, field_id=key, label=_label(specs[key], lang),
+            value=line_value(rows[key], specs[key], rules, lang),
+        )
+
+    items += [item("not_taken", k) for k in order if k in rows and rows[k].source == "skipped"]
+    items += [item("accepted_flag", k) for k in order if k in rows and rows[k].accepted_flag]
+    return items

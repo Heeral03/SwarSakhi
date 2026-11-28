@@ -430,3 +430,20 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     pick itself answers a unit word elsewhere in that quote.
 130. **`accepted_flag`** (new VisitField column): "Sahi hai" on a flagged card, either the AI's
     flag or a warning on her own number. The audit edit also lists `fix_warnings`.
+
+## P6 part B: output blocks and follow-ups
+
+131. **Blocks** are Baby, Mother, and Advice and referral. Feeding moved into Baby, so the flat
+    field order is unchanged. Every field must be in exactly one block, or the build fails.
+    TODO(verify) order, grouping and titles.
+132. **Lines** are "label: value unit", one line per field (line breaks in a value become spaces).
+    "nahi liya" for skipped; the yes/no word for a yes/no field with an answer, or her words
+    when it has none; the number with its unit for number fields (her other words are not
+    written); otherwise her clause. Nothing saved is "-".
+133. **Words and labels** (`label`, `label_hi`, `output_words`) come from the rules. `?lang=hi`
+    uses the Hindi ones. All Hindi is a draft. TODO(verify).
+134. **Follow-ups:** next visit, then each "nahi liya" field, then each `accepted_flag` field.
+    "Sahi hai" on an empty optional card that had no flag is not listed. No referral
+    follow-up is derived: the referral line shows only what she said.
+135. **Open risk.** A yes/no line shows only "Hai" or "Nahi hai", as specified, so amount words
+    are lost: "zyada bleeding nahi hai" (no heavy bleeding) is written as "Nahi hai".

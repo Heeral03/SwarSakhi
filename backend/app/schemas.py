@@ -127,9 +127,9 @@ class ExtractionResult(BaseModel):
 class Block(BaseModel):
     """One copy block, in the order of the government form."""
 
-    label: str
-    field_keys: list[str]
+    title: str
     lines: list[str] = Field(default_factory=list)
+    text: str = ""  # the lines joined, ready to copy
 
 
 VisitState = Literal["done", "due_today", "overdue", "upcoming"]
@@ -263,6 +263,27 @@ class SavedVisit(BaseModel):
     next_visit_date: Optional[date]
     next_visit_state: Optional[VisitState]
     fields: list[SavedField]
+
+
+class FollowUpItem(BaseModel):
+    kind: Literal["next_visit", "not_taken", "accepted_flag"]
+    field_id: Optional[str] = None
+    label: Optional[str] = None
+    value: Optional[str] = None
+    visit_day: Optional[int] = None
+    due_date: Optional[date] = None
+    state: Optional[VisitState] = None
+
+
+class VisitOutput(BaseModel):
+    """GET /api/visits/{id}/output"""
+
+    visit_id: int
+    household_id: int
+    baby_name: str
+    visit_day: int
+    blocks: list[Block]
+    follow_ups: list[FollowUpItem]
 
 
 class HealthResponse(BaseModel):
