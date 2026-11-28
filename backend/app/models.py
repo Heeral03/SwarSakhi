@@ -48,6 +48,8 @@ class VisitField(SQLModel, table=True):
     source: Optional[str] = None  # ai_verified, accepted_flagged, typed_edit, dictated_fix, skipped
     # Added in P6: she pressed "Sahi hai" while the card was flagged.
     accepted_flag: Optional[bool] = None
+    # Added in P3F, danger-sign field only: a JSON list of signs in the ASHA's own words.
+    added_signs: Optional[str] = None
 
 
 class FollowUp(SQLModel, table=True):

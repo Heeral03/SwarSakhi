@@ -200,6 +200,21 @@ class AiOriginal(BaseModel):
     warnings: list[str] = Field(default_factory=list, max_length=20)
 
 
+MAX_SIGN_CHARS = 120  # one added danger sign, after trimming
+# Far more than a visit needs. They only stop an oversized request.
+MAX_SIGNS = 50
+MAX_SIGN_EVENTS = 500
+
+
+class SignEvent(BaseModel):
+    """One add or remove of a danger sign on the Review screen, as the phone saw it."""
+
+    action: Literal["added", "removed"]
+    text: str = Field(max_length=MAX_RECAP_CHARS)
+    index: int  # its place in the list when it was added or removed
+    time: datetime  # the phone's clock
+
+
 class ConfirmField(BaseModel):
     id: str
     value: Optional[str] = Field(default=None, max_length=MAX_RECAP_CHARS)
@@ -209,6 +224,9 @@ class ConfirmField(BaseModel):
     # She pressed "Sahi hai" on warnings raised by her own fix (unit or range).
     acknowledged: bool = False
     ai: AiOriginal
+    # Danger-sign field only: signs in the ASHA's own words, and how that list came about.
+    added_signs: Optional[list[str]] = Field(default=None, max_length=MAX_SIGNS)
+    sign_events: Optional[list[SignEvent]] = Field(default=None, max_length=MAX_SIGN_EVENTS)
 
     _blank = field_validator("value", "number")(_blank_to_none)
 
@@ -248,6 +266,7 @@ class SavedField(BaseModel):
     quote: Optional[str]
     source: Optional[str]
     status: str
+    added_signs: list[str] = Field(default_factory=list)
 
 
 class SavedVisit(BaseModel):

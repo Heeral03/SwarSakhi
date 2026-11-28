@@ -8,8 +8,16 @@ checked against that.
 from typing import NamedTuple
 
 from app.routers.form import form_fields
-from app.schemas import ConfirmField, ConfirmRequest, ExtractedField, ExtractionResult, FormField
-from app.services.extraction import check_answers
+from app.schemas import (
+    MAX_SIGN_CHARS,
+    ConfirmField,
+    ConfirmRequest,
+    ExtractedField,
+    ExtractionResult,
+    FormField,
+    SignEvent,
+)
+from app.services.extraction import DANGER_SIGN_FIELD, check_answers
 from app.services.number_checks import number_warnings
 from app.services.numbers import read_numbers
 from app.services.rules import FieldSpec, Rules, field_specs
@@ -88,6 +96,49 @@ def accepted_while_flagged(sent: ConfirmField, rebuilt: ExtractionResult, spec: 
     return sent.acknowledged and bool(fix_warnings(sent, spec))
 
 
+def clean_sign(text: str) -> str:
+    """One line, no outer spaces. The Review screen does the same."""
+    return " ".join(text.split())
+
+
+def added_signs(sent: ConfirmField) -> list[str]:
+    return [clean_sign(sign) for sign in sent.added_signs or []]
+
+
+def _replay(events: list[SignEvent]) -> list[str] | None:
+    """The list the events lead to, or None if they cannot have happened."""
+    signs: list[str] = []
+    for event in events:
+        said = clean_sign(event.text)
+        if event.action == "added" and event.index == len(signs):
+            signs.append(said)
+        elif event.action == "removed" and 0 <= event.index < len(signs) and signs[event.index] == said:
+            del signs[event.index]
+        else:
+            return None
+    return signs
+
+
+def _check_signs(sent: ConfirmField) -> list[str]:
+    """Her added danger signs. They are not compared with the recap, and nothing is read from them."""
+    if sent.id != DANGER_SIGN_FIELD:
+        used = sent.added_signs is not None or sent.sign_events is not None
+        return ["added_signs_not_allowed"] if used else []
+    signs, found = added_signs(sent), []
+    history = [clean_sign(event.text) for event in sent.sign_events or []]
+    if not all(0 < len(said) <= MAX_SIGN_CHARS for said in [*signs, *history]):
+        found.append("added_sign_invalid")
+    if sent.sign_events is not None and _replay(sent.sign_events) != signs:
+        found.append("sign_history_does_not_match")
+    if signs:
+        if sent.polarity == "absent":
+            found.append("added_signs_conflict_with_absent")
+        elif sent.polarity != "present" or sent.source not in ("typed_edit", "dictated_fix"):
+            # Adding a sign takes the answer back, so it must come from a new tap.
+            found.append("added_signs_need_a_yes_tap")
+    return found
+
+
 def _check_field(
     sent: ConfirmField, original: Answer, form: FormField, spec: FieldSpec, flagged: bool
 ) -> list[str]:
@@ -150,6 +201,7 @@ def check_confirmation(
             and TAP_ONLY_WARNINGS.intersection(checked[key].warnings)  # the rebuilt warnings
         ):
             found.append("needs_yes_no_tap")
+        found += _check_signs(field)
         problems += [Problem(key, problem) for problem in found]
 
     skipped = {key for key, field in sent.items() if field.source == "skipped"}

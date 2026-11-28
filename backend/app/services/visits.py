@@ -1,6 +1,7 @@
 """Saves a confirmed visit with its follow-up and audit row, and reads it back."""
 
 import hashlib
+import json
 from datetime import date, datetime, timezone
 
 from sqlmodel import Session, select
@@ -9,6 +10,7 @@ from app.config import get_settings
 from app.models import FollowUp, Household, Visit, VisitField
 from app.routers.form import form_fields
 from app.schemas import (
+    ConfirmField,
     ConfirmRequest,
     ConfirmResponse,
     ExtractionResult,
@@ -18,7 +20,7 @@ from app.schemas import (
     VisitStatus,
 )
 from app.services import audit
-from app.services.confirm import accepted_while_flagged, ai_answer, fix_warnings
+from app.services.confirm import accepted_while_flagged, added_signs, ai_answer, clean_sign, fix_warnings
 from app.services.extraction import build_system_prompt
 from app.services.llm_cache import rules_hash
 from app.services.output_blocks import Lang, build_blocks, build_follow_ups
@@ -80,6 +82,8 @@ def _audit_payload(
         }
         if warnings := fix_warnings(field, specs[checked.id]):
             edit |= {"fix_warnings": warnings, "acknowledged": field.acknowledged}
+        if signs := added_signs(field):
+            edit["added_signs"] = signs
         edits.append(edit)
     mock = request.ai_source == "mock"
     return {
@@ -95,6 +99,26 @@ def _audit_payload(
         "rules_hash": rules_hash(rules),
         "time": now.isoformat(),
     }
+
+
+def _sign_rows(field: ConfirmField, now: datetime) -> list[tuple[str, dict]]:
+    """One audit event per added or removed danger sign, in the order it happened.
+
+    The time is the phone's, which the server cannot check. A request with signs but no
+    history gets one "added" per sign, with the server's time.
+    """
+    if field.sign_events is None:
+        changes = [("added", sign, now, "server") for sign in added_signs(field)]
+    else:
+        changes = [(e.action, clean_sign(e.text), e.time, "phone") for e in field.sign_events]
+    return [
+        (
+            f"danger_sign_{action}",
+            {"field": field.id, "text": said, "time": time.isoformat(), "time_from": source,
+             "recorded_at": now.isoformat()},
+        )
+        for action, said, time, source in changes
+    ]
 
 
 def save_visit(
@@ -122,6 +146,7 @@ def save_visit(
                 status=_FIELD_STATUS[field.source], number=field.number,
                 polarity=field.polarity, source=field.source,
                 accepted_flag=accepted_while_flagged(field, rebuilt, specs[field.id]),
+                added_signs=json.dumps(signs, ensure_ascii=False) if (signs := added_signs(field)) else None,
             )
         )
 
@@ -142,6 +167,9 @@ def save_visit(
         )
 
     audit.log(session, visit.id, "visit_confirmed", _audit_payload(request, rebuilt, rules, now))
+    for field in request.fields:
+        for event, payload in _sign_rows(field, now):
+            audit.log(session, visit.id, event, payload)
     visit_id = visit.id
     session.commit()
     return ConfirmResponse(
@@ -178,7 +206,7 @@ def read_visit(
         SavedField(
             id=form.id, label=form.label, kind=form.kind, unit=form.unit, yes_no=form.yes_no,
             value=row.value, number=row.number, polarity=row.polarity, quote=row.quote,
-            source=row.source, status=row.status,
+            source=row.source, status=row.status, added_signs=json.loads(row.added_signs or "[]"),
         )
         for form in form_fields(rules, visit.visit_day)
         if (row := rows.get(form.id))
