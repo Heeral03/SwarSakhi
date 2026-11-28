@@ -674,3 +674,19 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     with a span, such as a span "doodh pee raha hai" in "doodh pee raha hai, par achhe se
     nahi". It would score "correct". The label's span must include the qualifying clause for
     the scorer to require it. Read the `correct` lines with this in mind.
+
+## P3D C: second run (28 Nov 2026, low effort, 8 draft-labeled recaps, one run)
+
+191. **Results:** `docs/eval_results.md` and `backend/eval/results/20261128-170934.json`. The report
+    now holds this low run only. The first run, low and medium, is in
+    `backend/eval/results/20261128-170008.json` and commit 61c25df.
+    - **r07: breathing fast is still lost.** baby_danger_signs now holds "Baccha doodh nahi pee
+      raha hai." only. "Saans tez chal rahi hai" is in no field. The field takes one quote; the
+      label accepts any one of three spans, so the scorer says "correct" and silent missed is 0.
+      The field is flagged (polarity_present_with_negation), but that flag does not say that
+      another sign is absent from the box. Nothing was changed because of this.
+    - See item 187: the r07 phrases are in the prompt, so this is not an independent test.
+    - Verdict changes against the first low run: 7. One comes from the scorer fix (r09
+      mother_bleeding, same reply). In the other 6 the model's reply differs; one run cannot
+      separate the effect of the new prompt from run-to-run variation.
+    - r08 activity became silent wrong: "और जोर से रोता है" was dropped with no flag.
