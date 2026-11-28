@@ -61,6 +61,7 @@ class FieldLine:
     verdict: str  # "correct", "wrong", "silent wrong", "missed", "silent missed"
     reasons: list[str]
     note: str = ""
+    is_number: bool = False
 
 
 @dataclass
@@ -295,6 +296,7 @@ def score_case(label: Label, result: ExtractionResult, rules: Rules) -> CaseScor
                     warnings=list(item.warnings), gaps=list(gaps.get(key, [])),
                     verdict=_verdict(_filled(item), wrong, flagged), reasons=list(wrong),
                     note=f"also holds the part of: {', '.join(also)}" if also else "",
+                    is_number=kind == "number",
                 )
             )
 

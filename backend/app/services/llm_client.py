@@ -99,6 +99,9 @@ class LLMClient:
         self.timeout = timeout
         self.json_mode = "json_schema"  # becomes "json_object" if strict mode is rejected
         self.requests_sent = 0
+        # Running totals, read by the eval.
+        self.tokens_used = 0
+        self.rate_limit_waits = 0
         self.reasoning_effort = reasoning_effort  # not sent when None
         self.reasoning_effort_rejected = False
 
@@ -177,6 +180,7 @@ class LLMClient:
                 usage.get("prompt_tokens"),
                 usage.get("completion_tokens"),
             )
+            self.tokens_used += int(usage.get("prompt_tokens") or 0) + int(usage.get("completion_tokens") or 0)
             content = data["choices"][0]["message"]["content"]
         except (ValueError, KeyError, IndexError, TypeError, AttributeError):
             content = None
@@ -213,6 +217,7 @@ class LLMClient:
                 if rate_limited >= MAX_RATE_LIMIT_TRIES:
                     raise RateLimited(wait)
                 logger.warning("rate limited by the LLM service (try %d)", rate_limited)
+                self.rate_limit_waits += 1
                 self._sleep(min(wait, MAX_RATE_LIMIT_WAIT))
             elif response.status_code >= 500:
                 server_errors += 1

@@ -242,3 +242,10 @@ def test_dependency_reads_reasoning_effort_from_settings(monkeypatch) -> None:
     assert get_llm_client().reasoning_effort == "low"
     monkeypatch.setattr(get_settings(), "LLM_REASONING_EFFORT", "")
     assert get_llm_client().reasoning_effort is None
+
+
+def test_client_counts_tokens_and_rate_limit_waits(good, output_model) -> None:
+    script = Script(error(429, **{"retry-after": "1"}), ok("not json"), ok(good))
+    client = script.client()
+    call(client, output_model)
+    assert (client.tokens_used, client.rate_limit_waits) == (36, 1)  # both replies, 18 each

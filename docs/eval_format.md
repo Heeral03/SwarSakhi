@@ -43,6 +43,14 @@ A person writes them by hand. Use invented content only: the file is committed t
 | `expected_gaps` | Required fields for this day that were **not** said |
 | `labeled` | Optional. `false` means the answers are not written yet: the entry is skipped, with a note. After filling it, set `true` (or remove the key) |
 
+## Run the eval (from `backend/`)
+
+`.venv/bin/python -m eval.run_eval --compare` runs low and medium effort. Options: `--effort`,
+`--ids r01,r03`, `--no-cache`, `--sleep N` (default 20 s after an uncached call). It prints the
+token estimate first and stops above 120,000. It writes `docs/eval_results.md` and
+`eval/results/<time>.json`. Exit code 1 means invented values were found; 2 means it did not
+fully run.
+
 ## Checks
 
 - Each `sentence` must be found in `text` (same word matching as the app).

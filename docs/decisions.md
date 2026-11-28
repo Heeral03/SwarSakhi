@@ -609,3 +609,18 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     This updates item 170: a wrong half is now caught for text fields that have a span.
 178. **37 spans** were added to 7 draft labels (r03 has none). They are part of the draft to be
     reviewed.
+
+## P3 C2: runner and report
+
+179. **App changes for the eval only:** `extract` takes an optional `observer` (the model's raw
+    reply and whether it was cached), and the LLM client counts tokens and 429 waits. The
+    prompt, verifier and results are unchanged.
+180. **Runner.** Cache on by default (even if `.env` turns it off). The estimate assumes every
+    call is uncached. It sleeps before any call that follows an uncached one. A failed recap is
+    listed, left out of the totals, and the run exits 2 ("INCOMPLETE"); invented values exit 1.
+    Tokens are everything one recap used, retries included. Seconds include 429 waits.
+181. **Report verdicts:** correct, wrong, silent wrong, missed, silent missed. A text field that
+    meets metric 2 but cuts meaning gets "wrong" or "silent wrong", so verdict "correct" can be
+    lower than metric 2. Fields filled but never said have their own lines.
+182. **quote_not_found diagnosis** (`eval/quote_diff.py`): "chandrabindu or nukta", "script"
+    (another-script word left out or rewritten), or "other". It only describes; no folding.

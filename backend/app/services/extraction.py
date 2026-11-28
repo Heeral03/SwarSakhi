@@ -4,6 +4,7 @@ recap -> model returns a quote (and polarity) per field -> code derives values -
 verifier -> number warnings and clause snapping -> gap rules. Nothing is saved here.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -76,7 +77,8 @@ def _from_llm(answer: BaseModel, kind: str, is_polarity: bool) -> tuple[Extracte
 
 def _ask_model(
     recap_text: str, visit_day: int, client: ExtractionClient, rules: Rules
-) -> BaseModel:
+) -> tuple[BaseModel, bool]:
+    """The model's reply, and whether it came from the cache."""
     prompt = build_system_prompt(rules)
     output_model = build_llm_output_model(rules)
     use_cache = get_settings().LLM_CACHE
@@ -90,11 +92,11 @@ def _ask_model(
             reasoning_effort=client.reasoning_effort,
         )
         if (cached := llm_cache.read(key, output_model)) is not None:
-            return cached
+            return cached, True
     output = client.complete(prompt, build_user_message(recap_text), output_model)
     if use_cache:
         llm_cache.write(key, output)
-    return output
+    return output, False
 
 
 def _display_text(field: VerifiedField, kind: str, recap_text: str, rules: Rules) -> str:
@@ -114,7 +116,12 @@ def _sentence_text(field: VerifiedField, shown: str, recap_text: str) -> str:
 
 
 def extract(
-    recap_text: str, visit_day: int, client: ExtractionClient, rules: Rules | None = None
+    recap_text: str,
+    visit_day: int,
+    client: ExtractionClient,
+    rules: Rules | None = None,
+    *,
+    observer: Callable[[BaseModel, bool], None] | None = None,
 ) -> ExtractionResult:
     """Fill the form from the recap, verify every quote, and list the gaps.
 
@@ -123,12 +130,15 @@ def extract(
         visit_day: The HBNC visit day. Used for the gap rules.
         client: Anything with `.model` and `.complete()`.
         rules: Rules dict; rules/hbnc.yaml is loaded when None.
+        observer: Called with the model's reply and whether it was cached. For the eval.
 
     Raises:
         ExtractionError, RateLimited: from the client. No partial result is returned.
     """
     rules = load_rules() if rules is None else rules
-    llm_output = _ask_model(recap_text, visit_day, client, rules)
+    llm_output, cached = _ask_model(recap_text, visit_day, client, rules)
+    if observer:
+        observer(llm_output, cached)
     return _check_output(recap_text, visit_day, llm_output, rules)
 
 
