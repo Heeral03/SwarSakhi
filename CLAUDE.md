@@ -19,7 +19,7 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 
 ```
 backend/app/          main.py config.py db.py models.py schemas.py
-backend/app/routers/ households.py visits.py followups.py
+backend/app/routers/ households.py visits.py followups.py form.py
 backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
@@ -28,8 +28,8 @@ backend/scripts/      seed.py try_extract.py (manual test with the real LLM, inv
 backend/tests/        test_*.py
 backend/eval/         run_eval.py
 frontend/src/pages/     Home Recap Review Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard CopyBlock
-frontend/src/lib/       api.ts types.ts i18n.ts
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldMessages FieldEditor NumberChoices DemoNotice CopyBlock
+frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md
 ```
@@ -40,6 +40,8 @@ docs/                   product.md architecture.md decisions.md eval_format.md
 - `make backend`: run the API on http://localhost:8000.
 - `make frontend`: run the Vite dev server on http://localhost:5173.
 - `make test`: run pytest in `backend/`.
+- In `frontend/`: `npm test` (vitest), `npm run typecheck`, `npm run build`. A bare `tsc --noEmit` checks nothing.
+- `VITE_USE_MOCK=1 npm run dev`: canned recap check, no LLM quota. The backend must still run.
 - `make seed`: seed 8 fictional households (skipped if any exist).
 
 ## Safety rules (never break these)
@@ -71,7 +73,8 @@ docs/                   product.md architecture.md decisions.md eval_format.md
 - Tap targets at least 48px high. One main action per screen, full width at the bottom on mobile.
 - Content max width 480px, centred. Radius 12px. No heavy shadows.
 - No modals, no tables, no icon-only buttons. Every button has a text label. Icons are small and support the text.
-- Dictation box at least 40% of screen height. Placeholder: "Hold the Wispr key and speak. / Wispr dabakar boliye."
+- Dictation box at least 40% of screen height. Placeholder: "Boliye ya likhiye".
+- Every visible string goes through `t()` in `lib/i18n.ts`. Field labels go through `fieldLabel()`.
 - Transitions 150ms at most. Respect `prefers-reduced-motion`.
 - Colour contrast meets WCAG AA.
 

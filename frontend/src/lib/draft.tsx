@@ -4,6 +4,8 @@ import type { ExtractionResult } from './types';
 
 export interface Draft {
   householdId: number;
+  /** Set with the result, so the review screen always names the right baby. */
+  babyName: string;
   recapText: string;
   /** Null until checked, and again as soon as the recap text changes. */
   result: ExtractionResult | null;
@@ -14,7 +16,7 @@ export interface Draft {
 interface DraftStore {
   draft: Draft | null;
   setRecapText: (householdId: number, text: string) => void;
-  setResult: (householdId: number, recapText: string, result: ExtractionResult) => void;
+  setResult: (checked: Omit<Draft, 'edits'>) => void;
   setEdit: (fieldId: string, value: string) => void;
 }
 
@@ -25,11 +27,11 @@ export function DraftProvider({ children, initial = null }: { children: ReactNod
 
   // A draft belongs to one baby. Writing for another baby replaces it entirely.
   const setRecapText = useCallback((householdId: number, recapText: string) => {
-    setDraft({ householdId, recapText, result: null, edits: {} });
+    setDraft({ householdId, babyName: '', recapText, result: null, edits: {} });
   }, []);
 
-  const setResult = useCallback((householdId: number, recapText: string, result: ExtractionResult) => {
-    setDraft({ householdId, recapText, result, edits: {} });
+  const setResult = useCallback((checked: Omit<Draft, 'edits'>) => {
+    setDraft({ ...checked, edits: {} });
   }, []);
 
   const setEdit = useCallback((fieldId: string, value: string) => {

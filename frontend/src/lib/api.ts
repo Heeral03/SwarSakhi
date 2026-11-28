@@ -1,5 +1,5 @@
 import { mockExtract } from './mock';
-import type { ExtractionResult, HouseholdSummary } from './types';
+import type { ExtractionResult, FormField, HouseholdSummary } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
 
@@ -40,6 +40,8 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
 
 export const api = {
   households: () => apiFetch<HouseholdSummary[]>('/api/households'),
+
+  form: (visitDay: number) => apiFetch<FormField[]>(`/api/form?visit_day=${visitDay}`),
 
   extract: (recapText: string, visitDay: number, signal?: AbortSignal) =>
     USE_MOCK

@@ -269,3 +269,37 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     Possible fix, not applied: also flag when the quote itself covers several clauses and only
     some of them hold a no-word.
     Known false flag: a next sentence that starts with "Nahi" about something else.
+
+## P4: frontend (Home, Recap, Review)
+
+84. **New read endpoints.** `GET /api/households` (next unsaved visit from `scheduling.py`, sorted
+    overdue, due, later; a baby with every visit saved is left out) and `GET /api/form?visit_day=N`
+    (fields in `copy_blocks` order, the government-form order, with labels and `required`).
+    `/api/form` repeats the gap rules' "required" set for display; `gaps.py` is unchanged.
+    CORS now exposes `Retry-After`. No verification logic changed.
+85. **Field labels** come from the rules through the API, so field names are not listed again in
+    the UI. They pass through `fieldLabel()` in `i18n.ts`, which can override one per language.
+86. **Language.** `en` holds Hinglish where the brief gave Hinglish. `hi` is a copy of `en`
+    (TODO(verify)), including the keys that had Hindi text at setup.
+87. **"Aapne kaha:"** shows the recap sentence when it differs from the value (number fields),
+    otherwise the quote (text fields, whose value already is the sentence).
+88. **Card status order:** edited, check (any warning), cleared, required, empty, ok. A cleared
+    required field says "Nahi mila" plus "Ye zaroori hai", because it may have been said.
+    An unknown warning code still flags the card.
+89. **Summary count** includes flagged, missing-required and cleared fields the ASHA has not
+    edited. Empty optional fields are orange, as specified, but not counted.
+90. **Editing.** Any save marks "Aapne badla" and hides the old warnings, also when unchanged.
+    Saving a blank required field shows it as required again. Typed values are not validated, and
+    the draft keeps `polarity` and gaps as first returned. P5 must handle edits on save.
+91. **Draft.** In memory only, one baby at a time. Typing for another baby replaces it, so one
+    baby's recap is never shown for another. Changing the text drops the result and edits.
+    Leaving the recap screen cancels the request. Review without a result goes back to Recap.
+92. **Cancel** stops the browser waiting. The backend call still finishes and uses quota.
+93. **Mock mode** fakes only the recap check; households and form still come from the backend.
+    A banner says the result is canned. The canned data follows the brief's mix, so unlike the
+    real rules it has an empty always-required field with no gap (`mother_bleeding`).
+94. **Sample button** works only when the box is empty, so it cannot overwrite dictation.
+95. **Review route** is `/visit/:householdId/review`. No visit record exists until P5.
+96. **Test tools.** vitest, jsdom and Testing Library (dev only). `npm run typecheck` checks the
+    real tsconfig files; plain `tsc --noEmit` checks nothing with this solution-style config.
+97. **Home** no longer shows the setup "Connected" text; the header is the app name only.

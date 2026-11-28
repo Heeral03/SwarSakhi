@@ -158,6 +158,15 @@ class HouseholdSummary(BaseModel):
     due_state: DueState
 
 
+class FormField(BaseModel):
+    """One row of GET /api/form."""
+
+    id: str
+    label: str
+    kind: str  # "text" | "number"
+    required: bool  # for the requested visit day
+
+
 class HealthResponse(BaseModel):
     status: str
 

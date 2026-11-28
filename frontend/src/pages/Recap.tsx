@@ -33,7 +33,7 @@ export default function Recap() {
   const text = draft?.householdId === householdId ? draft.recapText : '';
   const household = households.data?.find((h) => h.id === householdId);
 
-  async function check(visitDay: number) {
+  async function check(visitDay: number, babyName: string) {
     const controller = new AbortController();
     request.current = controller;
     setWaiting(true);
@@ -41,7 +41,7 @@ export default function Recap() {
     try {
       const result = await api.extract(text, visitDay, controller.signal);
       if (controller.signal.aborted) return;
-      setResult(householdId, text, result);
+      setResult({ householdId, babyName, recapText: text, result });
       navigate(`/visit/${householdId}/review`);
     } catch (failure) {
       if (!controller.signal.aborted) setError(errorMessage(failure));
@@ -96,7 +96,7 @@ export default function Recap() {
             {error}
           </p>
         )}
-        <Button disabled={waiting || !text.trim()} onClick={() => check(household.next_visit_day)}>
+        <Button disabled={waiting || !text.trim()} onClick={() => check(household.next_visit_day, household.baby_name)}>
           {t('recap.check')}
         </Button>
         {waiting ? (

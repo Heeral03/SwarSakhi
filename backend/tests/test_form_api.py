@@ -1,0 +1,43 @@
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.routers.form import form_fields, get_rules
+
+
+def test_order_follows_copy_blocks_then_any_field_left_over(rules) -> None:
+    rules["copy_blocks"] = [
+        {"label": "One", "fields": ["cord", "baby_weight"]},
+        {"label": "Two", "fields": ["feeding"]},
+    ]
+    assert [f.id for f in form_fields(rules, 14)] == [
+        "cord", "baby_weight", "feeding", "baby_temperature", "baby_danger_signs", "mother_bleeding",
+    ]
+
+
+@pytest.mark.parametrize(("day", "required"), [(3, {"feeding", "cord", "baby_weight"}), (14, {"feeding", "cord"})])
+def test_required_depends_on_the_visit_day(rules, day, required) -> None:
+    rules["copy_blocks"] = []
+    assert {f.id for f in form_fields(rules, day) if f.required} == required
+
+
+def test_endpoint(rules) -> None:
+    rules["copy_blocks"] = [{"label": "One", "fields": ["cord"]}]
+    app.dependency_overrides[get_rules] = lambda: rules
+    try:
+        response = TestClient(app).get("/api/form", params={"visit_day": 14})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 200
+    assert response.json()[0] == {"id": "cord", "label": "Test cord", "kind": "text", "required": True}
+
+
+def test_real_rules_list_every_field_once() -> None:
+    body = TestClient(app).get("/api/form", params={"visit_day": 3}).json()
+    from app.schemas import FIELD_KEYS
+
+    assert sorted(f["id"] for f in body) == sorted(FIELD_KEYS)
+
+
+def test_visit_day_is_required() -> None:
+    assert TestClient(app).get("/api/form").status_code == 422

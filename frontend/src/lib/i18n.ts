@@ -40,6 +40,39 @@ const en = {
   'recap.errorFailed': 'Check nahi ho paya. Phir try karo.',
   'recap.notFound': 'Ye baby list me nahi hai.',
 
+  'review.summary': '{count} cheezein check karni hain',
+  'review.confirmLater': 'Confirm (agle step me)',
+  'review.formError': 'Form nahi mil paya.',
+
+  'field.youSaid': 'Aapne kaha:',
+  'field.noValue': '—',
+  'field.change': 'Badlo',
+  'field.inputLabel': '{label}: boliye ya likhiye',
+  'field.save': 'Save',
+  'field.cancel': 'Cancel',
+  'field.chooseNumber': 'Sahi number chuniye:',
+  'field.notSaid': 'Recap me ye nahi mila.',
+  'field.requiredHelp': 'Ye zaroori hai. Boliye ya likhiye.',
+  'field.reasonCode': 'Code: {code}',
+
+  // TODO(verify): an ASHA or Hindi speaker should check these sentences.
+  'warning.number_not_in_quote': 'Number aapke shabdon me nahi mila.',
+  'warning.multiple_numbers': 'Ek se zyada number mile. Sahi number chuniye.',
+  'warning.number_not_found': 'Number nahi mila. Number boliye ya likhiye.',
+  'warning.negation_next_to_quote': "Paas me 'nahi' jaisa shabd hai. Matlab check karo.",
+  'warning.negation_in_next_sentence': "Agla vakya 'nahi' jaise shabd se shuru hota hai.",
+  'warning.negation_in_other_clause': "Isi vakya ke doosre hisse me 'nahi' jaisa shabd hai.",
+  'warning.polarity_missing': 'Haan ya nahi saaf nahi hai. Check karo.',
+  'warning.polarity_absent_without_negation': "App ne 'nahi' samjha, par shabdon me 'nahi' nahi mila.",
+  'warning.polarity_present_with_negation': "App ne 'haan' samjha, par shabdon me 'nahi' hai.",
+  'warning.quote_in_multiple_sentences': 'Ye baat ek se zyada vakya me hai. Check karo.',
+  'warning.not_snapped': 'Poora vakya alag nahi ho paya. Recap se milaiye.',
+  'warning.unknown': 'Ise ek baar check karo.',
+
+  'cleared.no_quote': 'App aapke shabd nahi dikha paya, isliye khali rakha.',
+  'cleared.quote_too_short': 'Shabd bahut kam the, isliye khali rakha.',
+  'cleared.quote_not_found': 'App ke shabd recap me nahi mile, isliye khali rakha.',
+
   'output.title': 'Copy',
   'output.placeholder': 'Ye screen agle step me.',
   'week.title': 'Is hafte',
@@ -58,6 +91,14 @@ let currentLang: Lang = 'en';
 
 export function setLang(lang: Lang): void {
   currentLang = lang;
+}
+
+// Field names come from the rules file through GET /api/form, so they are not listed again
+// here. Add an entry only to replace a rules label in one language (for example Hindi).
+const fieldLabels: Record<Lang, Record<string, string | undefined>> = { en: {}, hi: {} };
+
+export function fieldLabel(id: string, rulesLabel: string, lang: Lang = currentLang): string {
+  return fieldLabels[lang][id] ?? rulesLabel;
 }
 
 /** Look up a string. `{name}` placeholders are filled from `params`. */

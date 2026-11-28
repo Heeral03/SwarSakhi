@@ -57,6 +57,14 @@ export interface Gap {
   message_key: string;
 }
 
+/** One row of GET /api/form, in government-form order. */
+export interface FormField {
+  id: string;
+  label: string;
+  kind: 'text' | 'number';
+  required: boolean;
+}
+
 /** POST /api/visits/extract */
 export interface ExtractionResult {
   visit_day: number;

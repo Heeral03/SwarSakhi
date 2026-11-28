@@ -46,7 +46,15 @@ Use invented text only. It is sent to the LLM provider. Replies are cached in `b
 ## Test
 
 ```bash
-make test
+make test                                   # backend
+cd frontend && npm test && npm run typecheck
+```
+
+## Demo without LLM quota
+
+```bash
+make backend                                # in one terminal
+cd frontend && VITE_USE_MOCK=1 npm run dev  # in another
 ```
 
 ## Layout

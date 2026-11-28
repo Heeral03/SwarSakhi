@@ -31,9 +31,9 @@ flowchart TD
 | Rules | `backend/app/rules/hbnc.yaml` | Visit days, required fields, copy block order |
 | Prompt | `backend/app/prompts/hbnc_extraction.md` | LLM instructions |
 | Services | `backend/app/services/` | extraction, llm_client, llm_cache, sentences, snapping, verifier, gaps, scheduling, output_blocks, audit |
-| API | `backend/app/routers/` | households, visits, followups |
+| API | `backend/app/routers/` | households, visits, followups, form |
 | Data | `backend/app/models.py` | SQLModel tables |
-| UI | `frontend/src/pages/` | Home, Recap, Review, Output, Week |
+| UI | `frontend/src/pages/` | Home, Recap, Review (built); Output, Week (placeholders) |
 
 ## Open items
 
