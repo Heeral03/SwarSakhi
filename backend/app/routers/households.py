@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.db import get_session
-from app.models import Asha, Household, Visit, utcnow
+from app.models import Asha, Household, utcnow
 from app.routers.deps import current_asha, owned_household
 from app.schemas import (
     BabyDetail,
@@ -14,9 +14,10 @@ from app.schemas import (
     DueState,
     EditBaby,
     HouseholdSummary,
+    RecordRow,
     RegisterBaby,
 )
-from app.services import registration
+from app.services import records, registration
 from app.services.rules import load_rules
 from app.services.scheduling import next_visit
 
@@ -49,9 +50,7 @@ def list_households(
     asha: Asha = Depends(current_asha),
 ) -> list[HouseholdSummary]:
     """Her babies, each with the next visit not yet saved. Overdue first, then due, then later."""
-    done: dict[int, set[int]] = {}
-    for visit in session.exec(select(Visit).where(Visit.status == "saved", Visit.asha_id == asha.id)):
-        done.setdefault(visit.household_id, set()).add(visit.visit_day)
+    done = records.saved_days(session, asha.id)
 
     summaries = []
     for home in session.exec(select(Household).where(Household.asha_id == asha.id)):
@@ -70,6 +69,17 @@ def list_households(
             )
         )
     return sorted(summaries, key=lambda s: (_ORDER[s.due_state], s.next_visit_due, s.id))
+
+
+# Before "/{household_id}", or "records" would be read as an id.
+@router.get("/records", response_model=list[RecordRow])
+def list_records(
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    asha: Asha = Depends(current_asha),
+) -> list[RecordRow]:
+    """Every one of her babies, including those with nothing left to do."""
+    return records.record_rows(session, asha.id, today, load_rules())
 
 
 @router.post("", response_model=BabyDetail, status_code=201)

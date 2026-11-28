@@ -797,3 +797,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 237. At the cap the API answers 429 with `{"code": "daily_cap"}`. The recap page shows the Hindi message and "नमूना रिकैप खोलो". Filling the sample text alone would hit the cap again, so the button opens the **built-in canned result** on the review page, with no call. It is marked with the demo notice and, if saved, recorded with `ai_source: mock`. Her typed words come back if she goes back.
 238. **Demo accounts** (`is_demo`) are locked for 1 minute after 5 wrong PINs; others, and unknown ids, for 10.
 
+## P7 0c: records list every baby
+
+239. `GET /api/households/records` returns all of the ASHA's babies. Status: **all_done** (every scheduled visit saved), else **over_42** (older than the last visit day, or registered too old), else **pending**. All done wins over age. A baby past 42 days that was not closed at registration keeps its next (late) visit, as Today does. Order: pending by due date, then over_42, then all done. Today's list is unchanged.
+

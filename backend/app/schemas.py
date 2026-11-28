@@ -217,6 +217,22 @@ class BabyDetail(BaseModel):
     visits: list[VisitStatus]
 
 
+RecordStatus = Literal["pending", "all_done", "over_42"]
+
+
+class RecordRow(BaseModel):
+    """One row of GET /api/households/records."""
+
+    id: int
+    mother_name: str
+    baby_name: str
+    twin_order: Optional[int]
+    age_days: int
+    status: RecordStatus
+    next_visit_day: Optional[int]
+    next_visit_due: Optional[date]
+
+
 class FormField(BaseModel):
     """One row of GET /api/form."""
 

@@ -1,0 +1,43 @@
+"""Everything saved for one ASHA's babies. Plain reads, no AI."""
+
+from datetime import date
+
+from sqlmodel import Session, select
+
+from app.models import Household, Visit
+from app.schemas import RecordRow
+from app.services.rules import Rules
+from app.services.scheduling import next_visit, visit_days
+
+_ORDER = {"pending": 0, "over_42": 1, "all_done": 2}
+
+
+def saved_days(session: Session, asha_id: int) -> dict[int, set[int]]:
+    """The visit days she has saved, by baby."""
+    found: dict[int, set[int]] = {}
+    for visit in session.exec(select(Visit).where(Visit.status == "saved", Visit.asha_id == asha_id)):
+        found.setdefault(visit.household_id, set()).add(visit.visit_day)
+    return found
+
+
+def record_rows(session: Session, asha_id: int, today: date, rules: Rules) -> list[RecordRow]:
+    """All her babies. "all_done": every visit saved. "over_42": past the last visit day with
+    visits not saved, or registered too old for any. "pending": visits still to come or late."""
+    done = saved_days(session, asha_id)
+    rows = []
+    for home in session.exec(select(Household).where(Household.asha_id == asha_id)):
+        age = (today - home.birth_date).days
+        coming = None
+        if home.hbnc_closed:
+            status = "over_42"
+        else:
+            coming = next_visit(home.delivery_type, home.birth_date, done.get(home.id, set()), today, rules)
+            last_day = max(visit_days(home.delivery_type, rules)) + rules["day_offset"]
+            status = "all_done" if coming is None else "over_42" if age > last_day else "pending"
+        rows.append(RecordRow(
+            id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
+            twin_order=home.twin_order, age_days=age, status=status,
+            next_visit_day=coming.visit_day if coming else None,
+            next_visit_due=coming.due_date if coming else None,
+        ))
+    return sorted(rows, key=lambda r: (_ORDER[r.status], r.next_visit_due or date.max, r.age_days, r.id))
