@@ -1,5 +1,5 @@
 import { Check, Mic, Pencil } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { t } from '../lib/i18n';
 import {
@@ -19,13 +19,15 @@ interface FieldCardProps extends CardInput {
   label: string;
   unit?: string;
   onFix: (fix: Fix) => void;
+  /** Always shown, above the card's buttons. It does not change what is left to do. */
+  note?: ReactNode;
 }
 
 /**
  * One form field with at most two buttons: yes/no answers, two numbers, or two actions.
  * (A missing required yes/no also has "not taken", or it could never be left empty.)
  */
-export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCardProps) {
+export default function FieldCard({ label, unit = '', onFix, note, ...input }: FieldCardProps) {
   const { field, kind, yesNo, fix } = input;
   const [editing, setEditing] = useState(false);
   const [pickFailed, setPickFailed] = useState(false);
@@ -132,6 +134,7 @@ export default function FieldCard({ label, unit = '', onFix, ...input }: FieldCa
       </div>
       <FieldValue input={input} answer={answer} unit={unit} />
       <FieldMessages {...input} />
+      {note}
       {actions}
       {pickFailed && <p role="alert" className="mt-2 text-attention-text">{t('field.numberCheckFailed')}</p>}
     </section>

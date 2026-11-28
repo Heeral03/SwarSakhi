@@ -64,6 +64,7 @@ and does it mean the same as the English? Words in {braces} are filled in by the
 | review.groupLook | Look at these first | पहले ये देखो |
 | review.groupFine | All fine ({count}) | सब ठीक है ({count}) |
 | review.groupUnsaid | Not said, optional ({count}) | नहीं बोला, ज़रूरी नहीं ({count}) |
+| review.dangerNote | Check that every danger sign you said is here. | जो भी खतरे के निशान आपने बोले, देखिए कि सब यहाँ हैं। |
 | saved.title | Saved | हो गया |
 | saved.nextVisit | Next visit | अगली विज़िट |
 | saved.noLaterVisit | No visit is planned after this one. | इसके बाद कोई विज़िट तय नहीं है। |

@@ -28,7 +28,7 @@ backend/scripts/      seed.py try_extract.py (manual test with the real LLM, inv
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py new_recap.py convert_labels.py
 frontend/src/pages/     Home Recap Review Saved Output Week
-frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
+frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md

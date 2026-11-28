@@ -690,3 +690,15 @@ Choices made during setup. Each one is the simplest option that fits the brief.
       mother_bleeding, same reply). In the other 6 the model's reply differs; one run cannot
       separate the effect of the new prompt from run-to-run variation.
     - r08 activity became silent wrong: "और जोर से रोता है" was dropped with no flag.
+
+## P3E A: danger-sign reminder on the Review screen (28 Nov 2026)
+
+192. The `baby_danger_signs` card always shows one reminder line (`review.dangerNote`, Hindi and
+    English) and the full recap, above its buttons. The recap box scrolls when long. The note
+    changes no flag, answer or count.
+193. **This card is never folded away.** A filled, unflagged answer (or an empty optional one)
+    would otherwise sit in a closed group, with the note hidden. It is placed under "Look at
+    these first" in every state. It stays grey or plain when it has no flag.
+194. **Open gap:** yes/no cards have only the yes and no buttons (plus "not taken" when a required
+    one is missing). If the reminder shows her a sign is missing, she has no way on this card to
+    type or dictate it. Not changed in P3E.

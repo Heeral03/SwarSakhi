@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import Collapsible from '../components/Collapsible';
+import DangerSignNote from '../components/DangerSignNote';
 import DemoNotice from '../components/DemoNotice';
 import FieldCard from '../components/FieldCard';
 import PageHeader from '../components/PageHeader';
@@ -13,6 +14,11 @@ import { t } from '../lib/i18n';
 import { groupOf, isBlocking, type CardGroup } from '../lib/review';
 import type { ExtractionResult } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
+
+const DANGER_SIGN_FIELD = 'baby_danger_signs';
+
+/** The danger-sign card is never folded away: she must see its note and the recap. */
+const placeOf = (card: Card): CardGroup => (card.id === DANGER_SIGN_FIELD ? 'attention' : groupOf(card.input));
 
 function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResult }) {
   const { setFix } = useDraft();
@@ -41,7 +47,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
     }
   }
 
-  const inGroup = (group: CardGroup) => cards?.filter((card) => groupOf(card.input) === group) ?? [];
+  const inGroup = (group: CardGroup) => cards?.filter((card) => placeOf(card) === group) ?? [];
   const attention = inGroup('attention');
   const fine = inGroup('fine');
   const unsaid = inGroup('unsaid');
@@ -55,6 +61,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
           unit={card.unit}
           {...card.input}
           onFix={(fix) => setFix(card.id, fix)}
+          note={card.id === DANGER_SIGN_FIELD ? <DangerSignNote recap={draft.recapText} /> : undefined}
         />
       ))}
     </div>

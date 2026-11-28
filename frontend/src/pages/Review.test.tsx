@@ -54,10 +54,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function open() {
+async function open(shown: Draft = draft) {
   render(
     <MemoryRouter initialEntries={['/visit/1/review']}>
-      <DraftProvider initial={draft}>
+      <DraftProvider initial={shown}>
         <Routes>
           <Route path="/visit/:householdId/review" element={<Review />} />
           <Route path="/saved/:visitId" element={<p>saved page</p>} />
@@ -275,3 +275,60 @@ test('a blocking card in a folded group keeps the group open', async () => {
     form.pop();
   }
 });
+
+// The danger-sign card holds one quote, so the whole recap is shown on it for her to compare.
+const RECAP = 'Baccha doodh nahi pee raha hai.\nSaans tez chal rahi hai.';
+const dangerRow: FormField = {
+  id: 'baby_danger_signs', label: 'Danger signs', kind: 'text', required: true, unit: '', yes_no: true,
+};
+const said: ExtractedField = {
+  ...empty('baby_danger_signs'), value: 'Koi khatre ka nishan nahi hai.', quote: 'nishan nahi hai',
+  display_text: 'Koi khatre ka nishan nahi hai.', sentence_text: 'Koi khatre ka nishan nahi hai.',
+  polarity: 'absent', status: 'verified_exact',
+};
+const states = {
+  filled: { field: said, gaps: [], required: true },
+  flagged: {
+    field: { ...said, polarity: 'present' as const, warnings: ['polarity_present_with_negation'] },
+    gaps: [{ field_key: 'baby_danger_signs', kind: 'needs_check' as const, message_key: 'gap.needs_check' }],
+    required: true,
+  },
+  empty: { field: empty('baby_danger_signs'), gaps: [], required: false },
+  'empty and required': {
+    field: empty('baby_danger_signs'),
+    gaps: [{ field_key: 'baby_danger_signs', kind: 'missing' as const, message_key: 'gap.missing' }],
+    required: true,
+  },
+};
+
+test.each(Object.entries(states))(
+  'the danger-sign card shows the note and the full recap when %s',
+  async (_name, state) => {
+    vi.mocked(api.form).mockResolvedValue([...form, { ...dangerRow, required: state.required }]);
+    const shown: Draft = {
+      ...draft,
+      recapText: RECAP,
+      result: {
+        ...draft.result!,
+        fields: [...draft.result!.fields, state.field],
+        gaps: [...draft.result!.gaps, ...state.gaps],
+      },
+    };
+    await open(shown);
+
+    const danger = screen.getByRole('region', { name: 'Danger signs' });
+    const note = within(danger).getByText(t('review.dangerNote'));
+    const recap = within(danger).getByTestId('full-recap');
+    expect(recap.textContent).toBe(RECAP); // every word and line break
+    expect(recap.className).toContain('overflow-y-auto');
+    expect(danger.querySelector('details')).toBeNull();
+    expect(note.closest('details')).toBeNull(); // not folded away in a group
+    for (const button of within(danger).getAllByRole('button')) {
+      expect(recap.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    expect(screen.getAllByText(t('review.dangerNote'))).toHaveLength(1); // no other card has it
+    // The note changes nothing about what is still left to do.
+    const left = 3 + state.gaps.length;
+    expect(screen.getByText(t('review.remaining', { count: left }))).toBeTruthy();
+  },
+);
