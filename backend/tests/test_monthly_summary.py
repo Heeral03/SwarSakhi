@@ -152,3 +152,32 @@ def test_the_route_defaults_to_this_month(api, session) -> None:
 @pytest.mark.parametrize("bad", ["2026-13", "2026-00", "2026-3", "03-2026", "2026-03-01", "x", ""])
 def test_a_bad_month_is_422(api, bad) -> None:
     assert api.get(URL, params={"month": bad}).status_code == 422
+
+
+# --- the visits of a month, to copy into the government app one by one ---
+
+VISITS_URL = "/api/reports/visits"
+
+
+def test_the_month_lists_its_saved_visits_newest_first_with_the_mother(api, session) -> None:
+    one, two = baby(session), baby(session)
+    visit(session, one, 3, "2026-03-02T06:00")
+    visit(session, two, 7, "2026-03-15T06:00")
+    visit(session, one, 7, "2026-02-10T06:00")
+    visit(session, one, 14, "2026-03-18T06:00", status="draft")
+    rows = api.get(VISITS_URL, params={"month": "2026-03"}).json()
+    assert [(r["household_id"], r["visit_day"], r["saved_on"]) for r in rows] == [
+        (two, 7, "2026-03-15"), (one, 3, "2026-03-02")]
+    assert set(rows[0]) == {"visit_id", "household_id", "visit_day", "saved_on", "mother_name", "baby_name", "twin_order"}
+    assert rows[0]["mother_name"] == "M"
+    assert len(rows) == count(session)["visits_done"]  # the list and the count agree
+
+
+def test_the_visit_list_defaults_to_this_month_and_holds_only_hers(api, session) -> None:
+    visit(session, baby(session, asha_id=2), 3, asha_id=2)
+    mine = baby(session)
+    visit(session, mine, 3)
+    visit(session, mine, 7, asha_id=2)
+    assert [(r["household_id"], r["visit_day"]) for r in api.get(VISITS_URL).json()] == [(mine, 3)]
+    assert api.get(VISITS_URL, params={"month": "2019-07"}).json() == []
+    assert api.get(VISITS_URL, params={"month": "x"}).status_code == 422

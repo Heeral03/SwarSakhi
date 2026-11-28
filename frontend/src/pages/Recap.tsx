@@ -1,9 +1,12 @@
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import Avatar from '../components/Avatar';
 import Button from '../components/Button';
 import DemoNotice from '../components/DemoNotice';
 import PageHeader from '../components/PageHeader';
 import SayList from '../components/SayList';
+import StepBar from '../components/StepBar';
 import { api, ApiError } from '../lib/api';
 import { useDraft } from '../lib/draft';
 import { SAMPLE_RECAP, sampleResult } from '../lib/mock';
@@ -84,7 +87,7 @@ export default function Recap() {
   if (!household) {
     return (
       <main>
-        <PageHeader title={t('recap.title')} backTo="/" />
+        <PageHeader title={t('recap.title')} backTo="/today" />
         {households.failed && (
           <div className="space-y-3">
             <p role="alert">{t('home.error')}</p>
@@ -100,12 +103,21 @@ export default function Recap() {
 
   return (
     <main>
-      <PageHeader
-        title={t('recap.title')}
-        // The baby's name stays on screen: a recap must not go to the wrong baby.
-        subtitle={`${babyName(household)} · ${t('home.visitDay', { day: household.next_visit_day })}`}
-        backTo="/"
-      />
+      <StepBar at={1} />
+      <PageHeader title={t('recap.title')} backTo="/today" />
+      {/* Whose house this is, kept in sight: a recap must not go to the wrong baby. */}
+      <div className="mb-3 flex items-center gap-3 rounded-card bg-soft p-3">
+        <Avatar name={household.mother_name} />
+        <div className="min-w-0 flex-1">
+          <p className="break-words font-bold">{babyName(household)}</p>
+          <p className="text-small text-primary">
+            {t('register.age', { days: household.age_days })} · {t('home.visitDay', { day: household.next_visit_day })}
+          </p>
+        </div>
+        <Link to={`/baby/${household.id}`} state={{ backTo: `/visit/${household.id}` }} className="inline-flex min-h-tap shrink-0 items-center px-1 text-small font-bold underline">
+          {t('recap.about')}
+        </Link>
+      </div>
       <DemoNotice />
       <SayList visitDay={household.next_visit_day} />
       <textarea
@@ -116,7 +128,7 @@ export default function Recap() {
         maxLength={MAX_RECAP_CHARS}
         readOnly={waiting}
         onChange={(event) => setRecapText(householdId, event.target.value)}
-        className="block min-h-[42vh] w-full resize-y rounded-card border border-border bg-surface p-4 text-base shadow-card placeholder:text-muted read-only:bg-surface"
+        className="block min-h-[42vh] w-full resize-y rounded-card border border-border bg-surface p-4 text-base shadow-card placeholder:text-muted read-only:bg-bg"
       />
       <div className="mt-4 space-y-3">
         {error && (
@@ -132,8 +144,9 @@ export default function Recap() {
             </Button>
           </div>
         )}
-        <Button disabled={waiting || !text.trim()} onClick={() => check(household.next_visit_day, babyName(household))}>
+        <Button className="min-h-[56px]" disabled={waiting || !text.trim()} onClick={() => check(household.next_visit_day, babyName(household))}>
           {t('recap.check')}
+          <ArrowRight aria-hidden="true" size={22} />
         </Button>
         {waiting ? (
           <>
@@ -141,14 +154,16 @@ export default function Recap() {
             <Button variant="secondary" onClick={cancel}>{t('recap.cancel')}</Button>
           </>
         ) : (
-          // Disabled once there is text, so a tap can never overwrite a real recap.
-          <Button
-            variant="secondary"
-            disabled={text !== ''}
-            onClick={() => setRecapText(householdId, SAMPLE_RECAP)}
-          >
-            {t('recap.sampleButton')}
-          </Button>
+          // Only while the box is empty, so a tap can never overwrite a real recap.
+          text === '' && (
+            <button
+              type="button"
+              onClick={() => setRecapText(householdId, SAMPLE_RECAP)}
+              className="mx-auto block min-h-tap px-3 text-small text-muted underline"
+            >
+              {t('recap.sampleButton')}
+            </button>
+          )
         )}
       </div>
     </main>

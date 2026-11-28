@@ -252,6 +252,18 @@ class SavedVisitRow(BaseModel):
     reviews_resolved: Optional[int]  # None for visits saved before this was kept
 
 
+class ReportVisit(BaseModel):
+    """One row of GET /api/reports/visits."""
+
+    visit_id: int
+    household_id: int
+    visit_day: int
+    saved_on: date
+    mother_name: str
+    baby_name: str
+    twin_order: Optional[int]
+
+
 class MonthlySummary(BaseModel):
     """GET /api/reports/monthly"""
 

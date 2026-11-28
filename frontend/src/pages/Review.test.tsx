@@ -54,7 +54,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function open(shown: Draft = draft) {
+async function open(shown: Draft = draft, first = 'Bleeding') {
   render(
     <MemoryRouter initialEntries={['/visit/1/review']}>
       <DraftProvider initial={shown}>
@@ -65,13 +65,13 @@ async function open(shown: Draft = draft) {
       </DraftProvider>
     </MemoryRouter>,
   );
-  await screen.findByRole('region', { name: 'Bleeding' });
+  await screen.findByRole('region', { name: first });
 }
 
 const card = (name: string) => within(screen.getByRole('region', { name }));
-/** The bottom button: "{n} बाकी" while disabled, "पक्का करो" when ready. */
-const confirm = () =>
-  screen.getByRole('button', { name: new RegExp(`${t('review.confirm')}|बाकी`) }) as HTMLButtonElement;
+const shownCards = () => screen.queryAllByRole('region').map((r) => r.getAttribute('aria-label'));
+const saveButton = () => screen.queryByRole('button', { name: t('review.confirm') }) as HTMLButtonElement | null;
+const topLine = () => screen.getByTestId('top-line').textContent;
 const click = (name: string, button: string) =>
   fireEvent.click(card(name).getByRole('button', { name: button }));
 function dictate(name: string, text: string) {
@@ -79,43 +79,79 @@ function dictate(name: string, text: string) {
   fireEvent.change(card(name).getByRole('textbox'), { target: { value: text } });
   fireEvent.click(card(name).getByRole('button', { name: t('field.save') }));
 }
+/** Answers the three doubts, in the order they are shown. */
+function resolveAll() {
+  click('Bleeding', t('yesno.absent'));
+  dictate('Cord', 'naal sookhi hai');
+  click('Temperature (°F)', t('field.notTaken'));
+}
+const list = () => within(screen.getByRole('list', { name: t('review.listTitle') }));
+const row = (name: string) => list().getByRole('button', { name: `${t('field.change')}: ${name}` });
+const openRow = (name: string) => fireEvent.click(screen.getByRole('button', { name: `${t('field.change')}: ${name}` }));
 
-test('Confirm stays disabled until every flag is resolved', async () => {
+test('one doubt is shown at a time, and Save appears only when none is left', async () => {
   await open();
-  expect(confirm().disabled).toBe(true);
-  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
+  expect(shownCards()).toEqual(['Bleeding']);
+  expect([topLine(), saveButton()]).toEqual([t('review.summary', { count: 3 }), null]);
 
   click('Bleeding', t('yesno.absent'));
-  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
-  dictate('Cord', 'naal sookhi hai');
-  expect(confirm().disabled).toBe(true);
-  click('Temperature (°F)', t('field.notTaken'));
+  expect(shownCards()).toEqual(['Cord']);
+  expect([topLine(), saveButton()]).toEqual([t('review.summary', { count: 2 }), null]);
 
-  expect(confirm().disabled).toBe(false);
-  expect(confirm().textContent).toBe(t('review.confirm'));
+  dictate('Cord', 'naal sookhi hai');
+  expect(shownCards()).toEqual(['Temperature (°F)']);
+  expect([topLine(), saveButton()]).toEqual([t('review.summaryOne'), null]);
+
+  click('Temperature (°F)', t('field.notTaken'));
+  expect(shownCards()).toEqual([]);
+  expect([topLine(), saveButton()!.disabled]).toEqual([t('review.allGood'), false]);
 });
 
-test('yes/no buttons change the big word and mark the card', async () => {
+test('the list before saving shows each value with her words, and folds what was not said', async () => {
   await open();
+  resolveAll();
+  expect(row('Bleeding').textContent).toContain(t('yesno.absent'));
+  expect(row('Bleeding').textContent).toContain('Maa ko zyada bleeding nahi hai.'); // the cut word stays visible
+  expect(row('Cord').textContent).toContain('naal sookhi hai');
+  expect(row('Temperature (°F)').textContent).toContain(t('field.notTaken'));
+  expect(row('Feeding').textContent).toContain('Doodh pee raha hai.');
+  const unsaid = screen.getByText(t('review.groupUnsaid', { count: 1 })).closest('details') as HTMLDetailsElement;
+  expect(unsaid.open).toBe(false);
+  expect(unsaid.textContent).toContain('Eyes');
+});
+
+test('tapping a row opens that one card, and Back to the list returns', async () => {
+  await open();
+  resolveAll();
+  openRow('Bleeding');
+  expect(shownCards()).toEqual(['Bleeding']);
+  expect(saveButton()).toBeNull(); // one thing at a time
   const word = () => card('Bleeding').getByTestId('yes-no-word').textContent;
   expect(word()).toBe(t('yesno.absent'));
-
   click('Bleeding', t('yesno.present'));
-
   expect(word()).toBe(t('yesno.present'));
   expect(card('Bleeding').getByText(t('pill.edited'))).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: t('review.done') }));
+  expect(row('Bleeding').textContent).toContain(t('yesno.present'));
 });
 
+test('something not said can be opened and filled from the list', async () => {
+  await open();
+  resolveAll();
+  openRow('Eyes');
+  expect(card('Eyes').getAllByRole('button').map((b) => b.textContent)).toEqual([t('field.speak')]);
+  expect(card('Eyes').getByText(t('pill.empty'))).toBeTruthy();
+  dictate('Eyes', 'aankhen saaf');
+  fireEvent.click(screen.getByRole('button', { name: t('review.done') }));
+  expect(row('Eyes').textContent).toContain('aankhen saaf');
+});
 
 test('Not taken resolves a missing required field, and Correct is not offered for it', async () => {
   await open();
+  click('Bleeding', t('yesno.absent'));
   expect(card('Cord').queryByRole('button', { name: t('field.accept') })).toBeNull();
-
   click('Cord', t('field.notTaken'));
-
-  expect(card('Cord').getByText(t('field.notTaken'))).toBeTruthy();
-  expect(card('Cord').queryByRole('textbox')).toBeNull();
-  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
+  expect(topLine()).toBe(t('review.summaryOne'));
 });
 
 test('a dictated number is read by the backend, and is refused when there is none', async () => {
@@ -123,19 +159,21 @@ test('a dictated number is read by the backend, and is refused when there is non
     .mockResolvedValueOnce({ numbers: [], checks: {} })
     .mockResolvedValueOnce({ numbers: ['98', '6'], checks: { '98': [], '6': [] } });
   await open();
+  click('Bleeding', t('yesno.absent'));
+  click('Cord', t('field.notTaken'));
 
   dictate('Temperature (°F)', 'bukhar nahi hai');
   await waitFor(() => expect(card('Temperature (°F)').getByText(t('field.numberNotFound'))).toBeTruthy());
-  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
+  expect(saveButton()).toBeNull();
 
   dictate('Temperature (°F)', '98 point 6');
   // Two numbers: the app asks, it never picks.
   const choice = await waitFor(() => card('Temperature (°F)').getByRole('button', { name: '98' }));
-  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
+  expect(saveButton()).toBeNull();
   fireEvent.click(choice);
 
-  expect(card('Temperature (°F)').getByTestId('value').textContent).toBe('98 °F');
-  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
+  expect(row('Temperature (°F)').textContent).toContain('98 °F');
+  expect(saveButton()!.disabled).toBe(false);
   expect(parse).toHaveBeenLastCalledWith('98 point 6', 'temp');
 });
 
@@ -147,7 +185,7 @@ test('Confirm sends the resolved fields and opens the saved page', async () => {
   click('Bleeding', t('yesno.absent'));
   dictate('Cord', 'naal sookhi hai');
   click('Temperature (°F)', t('field.notTaken'));
-  fireEvent.click(confirm());
+  fireEvent.click(saveButton()!);
 
   await screen.findByText('saved page');
   const body = send.mock.calls[0][0];
@@ -169,14 +207,14 @@ test('a failed save keeps the screen and what she did', async () => {
   click('Bleeding', t('yesno.absent'));
   click('Cord', t('field.notTaken'));
   click('Temperature (°F)', t('field.notTaken'));
-  fireEvent.click(confirm());
+  fireEvent.click(saveButton()!);
 
   await screen.findByText(t('review.saveError'));
-  expect(card('Bleeding').getByText(t('pill.edited'))).toBeTruthy();
-  expect(confirm().disabled).toBe(false);
+  expect(row('Bleeding').textContent).toContain(t('yesno.absent'));
+  expect(saveButton()!.disabled).toBe(false);
 });
 
-test('a dictated number with a warning stays orange until Correct', async () => {
+test('a dictated number with a warning stays on screen until Correct', async () => {
   vi.spyOn(api, 'parseNumber').mockResolvedValue({
     numbers: ['37'], checks: { '37': ['unit_mismatch', 'number_out_of_range'] },
   });
@@ -190,90 +228,40 @@ test('a dictated number with a warning stays orange until Correct', async () => 
   expect(card('Temperature (°F)').getByText(t('warning.number_out_of_range'))).toBeTruthy();
   expect(card('Temperature (°F)').getByTestId('value').textContent).toBe('37 °F'); // never converted
   expect(card('Temperature (°F)').queryByRole('textbox')).toBeNull();
-  expect(confirm().disabled).toBe(true);
+  expect(saveButton()).toBeNull();
 
   click('Temperature (°F)', t('field.accept'));
-  expect(confirm().disabled).toBe(false);
-  fireEvent.click(confirm());
+  expect(saveButton()!.disabled).toBe(false);
+  fireEvent.click(saveButton()!);
   await waitFor(() => expect(send).toHaveBeenCalled());
   expect(send.mock.calls[0][0].fields.find((f) => f.id === 'temp')?.acknowledged).toBe(true);
 });
 
-test('a doubtful yes/no offers only Yes and No', async () => {
-  await open();
-  const names = card('Bleeding').getAllByRole('button').map((b) => b.textContent);
-  expect(names).toEqual([t('yesno.present'), t('yesno.absent')]);
-  expect(screen.getByText(t('review.remaining', { count: 3 }))).toBeTruthy();
-
-  click('Bleeding', t('yesno.present'));
-  expect(card('Bleeding').getByTestId('yes-no-word').textContent).toBe(t('yesno.present'));
-  expect(screen.getByText(t('review.remaining', { count: 2 }))).toBeTruthy();
-});
-
-const details = (title: string) => screen.getByText(title).closest('details') as HTMLDetailsElement;
-const buttons = (name: string) => card(name).getAllByRole('button').map((b) => b.textContent);
-
-test('cards are grouped, and the two other groups start closed', async () => {
-  await open();
-  const first = screen.getByRole('region', { name: t('review.groupLook') });
-  expect(within(first).getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual([
-    'Bleeding', 'Cord', 'Temperature (°F)',
-  ]);
-  const fine = details(t('review.groupFine', { count: 1 }));
-  const unsaid = details(t('review.groupUnsaid', { count: 1 }));
-  expect([fine.open, unsaid.open]).toEqual([false, false]);
-  expect(unsaid.contains(screen.getByRole('region', { name: 'Eyes' }))).toBe(true);
-});
-
-test('an empty optional card is grey with one button, "speak"', async () => {
-  await open();
-  expect(buttons('Eyes')).toEqual([t('field.speak')]);
-  expect(card('Eyes').getByText(t('pill.empty'))).toBeTruthy();
-  expect(screen.getByRole('region', { name: 'Eyes' }).className).not.toContain('attention');
-});
-
-test('flagged and missing cards have at most two buttons', async () => {
-  await open();
-  expect(buttons('Cord')).toEqual([t('field.speak'), t('field.notTaken')]);
-  expect(buttons('Temperature (°F)')).toEqual([t('field.speak'), t('field.notTaken')]);
-  expect(buttons('Bleeding')).toHaveLength(2);
-});
-
-test('the top line and the bottom button follow what is left', async () => {
-  await open();
-  const top = () => screen.getByTestId('top-line').textContent;
-  const bar = () => screen.getByRole('button', { name: new RegExp(`${t('review.confirm')}|बाकी`) }) as HTMLButtonElement;
-  expect(top()).toBe(t('review.summary', { count: 3 }));
-  expect([bar().textContent, bar().disabled]).toEqual([t('review.remaining', { count: 3 }), true]);
-
-  click('Bleeding', t('yesno.absent'));
-  click('Cord', t('field.notTaken'));
-  expect(top()).toBe(t('review.summaryOne'));
-  click('Temperature (°F)', t('field.notTaken'));
-
-  expect(top()).toBe(t('review.allGood'));
-  expect([bar().textContent, bar().disabled]).toEqual([t('review.confirm'), false]);
-});
-
-test('a complete change inside a folded group does not force it open', async () => {
-  await open();
-  const fine = details(t('review.groupFine', { count: 1 }));
-  click('Feeding', t('field.change'));
-  dictate('Feeding', '');
-  expect(fine.open).toBe(false); // blank on an optional field is complete
-});
-
-test('a blocking card in a folded group keeps the group open', async () => {
+test('a card opened from the list cannot be left while it needs an answer', async () => {
   vi.spyOn(api, 'parseNumber').mockResolvedValue({ numbers: ['99'], checks: { '99': ['number_out_of_range'] } });
   form.push({ id: 'mtemp', label: 'Mother temp', kind: 'number', required: false, unit: '', yes_no: false });
   try {
     await open();
-    const unsaid = details(t('review.groupUnsaid', { count: 2 }));
+    resolveAll();
+    openRow('Mother temp');
     dictate('Mother temp', '99');
-    await waitFor(() => expect(unsaid.open).toBe(true));
+    await waitFor(() => expect(card('Mother temp').getByText(t('warning.number_out_of_range'))).toBeTruthy());
+    expect((screen.getByRole('button', { name: t('review.done') }) as HTMLButtonElement).disabled).toBe(true);
+    expect(saveButton()).toBeNull();
+    click('Mother temp', t('field.accept'));
+    expect((screen.getByRole('button', { name: t('review.done') }) as HTMLButtonElement).disabled).toBe(false);
   } finally {
     form.pop();
   }
+});
+
+test('every doubt offers at most two answers', async () => {
+  await open();
+  expect(card('Bleeding').getAllByRole('button').map((b) => b.textContent)).toEqual([t('yesno.present'), t('yesno.absent')]);
+  click('Bleeding', t('yesno.absent'));
+  expect(card('Cord').getAllByRole('button').map((b) => b.textContent)).toEqual([t('field.speak'), t('field.notTaken')]);
+  click('Cord', t('field.notTaken'));
+  expect(card('Temperature (°F)').getAllByRole('button').map((b) => b.textContent)).toEqual([t('field.speak'), t('field.notTaken')]);
 });
 
 // The danger-sign card holds one quote, so the whole recap is shown on it for her to compare.
@@ -304,7 +292,7 @@ const states = {
 test.each(Object.entries(states))(
   'the danger-sign card shows the note and the full recap when %s',
   async (_name, state) => {
-    vi.mocked(api.form).mockResolvedValue([...form, { ...dangerRow, required: state.required }]);
+    vi.mocked(api.form).mockResolvedValue([{ ...dangerRow, required: state.required }, ...form]);
     const shown: Draft = {
       ...draft,
       recapText: RECAP,
@@ -314,7 +302,7 @@ test.each(Object.entries(states))(
         gaps: [...draft.result!.gaps, ...state.gaps],
       },
     };
-    await open(shown);
+    await open(shown, 'Danger signs'); // it is first in this form
 
     const danger = screen.getByRole('region', { name: 'Danger signs' });
     const note = within(danger).getByText(t('review.dangerNote'));
@@ -322,13 +310,22 @@ test.each(Object.entries(states))(
     expect(recap.textContent).toBe(RECAP); // every word and line break
     expect(recap.className).toContain('overflow-y-auto');
     expect(danger.querySelector('details')).toBeNull();
-    expect(note.closest('details')).toBeNull(); // not folded away in a group
+    expect(note.closest('details')).toBeNull(); // not folded away
     for (const button of within(danger).getAllByRole('button')) {
       expect(recap.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-    expect(screen.getAllByText(t('review.dangerNote'))).toHaveLength(1); // no other card has it
-    // The note changes nothing about what is still left to do.
-    const left = 3 + state.gaps.length;
-    expect(screen.getByText(t('review.remaining', { count: left }))).toBeTruthy();
+    expect(screen.getAllByText(t('review.dangerNote'))).toHaveLength(1);
+    // Flagged or not, this card waits for her, and there is no Save until she moves on.
+    expect(screen.getByTestId('top-line').textContent).toBe(t('review.summary', { count: 4 }));
+    expect(saveButton()).toBeNull();
   },
 );
+
+test('with no doubt at all, Save still waits until she has passed the danger-sign card', async () => {
+  vi.mocked(api.form).mockResolvedValue([dangerRow]);
+  const clean: Draft = { ...draft, recapText: RECAP, result: { visit_day: 3, fields: [said], gaps: [] } };
+  await open(clean, 'Danger signs');
+  expect(saveButton()).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: t('review.next') }));
+  expect(saveButton()!.disabled).toBe(false);
+});

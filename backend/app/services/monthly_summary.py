@@ -9,7 +9,7 @@ from datetime import date, tzinfo
 from sqlmodel import Session, select
 
 from app.models import Household, Visit, VisitField
-from app.schemas import MonthlySummary
+from app.schemas import MonthlySummary, ReportVisit
 from app.services.extraction import DANGER_SIGN_FIELD
 from app.services.records import local_time, saved_days
 from app.services.rules import Rules
@@ -26,18 +26,40 @@ def _overdue_now(session: Session, asha_id: int, homes: list[Household], today: 
     )
 
 
+def _in_month(
+    session: Session, asha_id: int, mine: set[int], month: str, zone: tzinfo | None
+) -> list[Visit]:
+    """Her saved visits of her own babies whose local saved date falls in `month`."""
+    query = select(Visit).where(Visit.asha_id == asha_id, Visit.status == "saved")
+    return [
+        visit for visit in session.exec(query)
+        if visit.household_id in mine and local_time(visit.saved_at, zone).strftime("%Y-%m") == month
+    ]
+
+
+def month_visits(
+    session: Session, asha_id: int, month: str, zone: tzinfo | None = None
+) -> list[ReportVisit]:
+    """The visits behind the month's count, newest first, so each can be opened and copied."""
+    homes = {h.id: h for h in session.exec(select(Household).where(Household.asha_id == asha_id))}
+    visits = _in_month(session, asha_id, set(homes), month, zone)
+    return [
+        ReportVisit(
+            visit_id=v.id, household_id=v.household_id, visit_day=v.visit_day,
+            saved_on=local_time(v.saved_at, zone).date(), mother_name=homes[v.household_id].mother_name,
+            baby_name=homes[v.household_id].baby_name, twin_order=homes[v.household_id].twin_order,
+        )
+        for v in sorted(visits, key=lambda v: (v.saved_at, v.id), reverse=True)
+    ]
+
+
 def monthly_summary(
     session: Session, asha_id: int, month: str, today: date, rules: Rules, zone: tzinfo | None = None
 ) -> MonthlySummary:
     """Counts for `month` ("YYYY-MM"), by the local date each visit was saved. `overdue_now`
     is as of `today`, whatever the month. A month with nothing in it gives zeros."""
     homes = session.exec(select(Household).where(Household.asha_id == asha_id)).all()
-    mine = {home.id for home in homes}
-    query = select(Visit).where(Visit.asha_id == asha_id, Visit.status == "saved")
-    visits = [
-        visit for visit in session.exec(query)
-        if visit.household_id in mine and local_time(visit.saved_at, zone).strftime("%Y-%m") == month
-    ]
+    visits = _in_month(session, asha_id, {home.id for home in homes}, month, zone)
     danger, not_taken = set(), set()
     ids = [visit.id for visit in visits]
     for field in session.exec(select(VisitField).where(VisitField.visit_id.in_(ids))):

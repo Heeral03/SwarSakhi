@@ -41,10 +41,6 @@ export default function Baby() {
   const { data, failed, reload } = useLoad(load);
   useEffect(() => window.scrollTo(0, 0), []);
 
-  const next = data?.visits.find((visit) => visit.state !== 'done');
-  const canStart = next?.state === 'due_today' || next?.state === 'overdue';
-  const anyDone = data?.visits.some((visit) => visit.state === 'done');
-
   if (!justSaved && data) {
     return (
       <main>
@@ -64,11 +60,7 @@ export default function Baby() {
       )}
       {data && (
         <>
-          <SavedBanner place={t('cat.babies')}>
-            <Button variant="secondary" onClick={() => navigate(`/baby/${householdId}`, { replace: true })}>
-              {t('saved.seeDetails')}
-            </Button>
-          </SavedBanner>
+          <SavedBanner place={t('cat.babies')} />
           <About baby={data} />
           {data.hbnc_closed ? (
             <p className="mt-3 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
@@ -93,14 +85,12 @@ export default function Baby() {
         </>
       )}
       <div className="mt-4 space-y-3">
-        {canStart && (
-          <Button onClick={() => navigate(`/visit/${householdId}`)}>
-            {t(anyDone ? 'baby.visit' : 'baby.firstVisit')}
+        <Button className="min-h-[56px]" onClick={() => navigate('/')}>{t('baby.backToday')}</Button>
+        {data && (
+          <Button variant="secondary" onClick={() => navigate(`/baby/${householdId}`, { replace: true })}>
+            {t('saved.seeDetails')}
           </Button>
         )}
-        <Button variant={canStart ? 'secondary' : 'primary'} onClick={() => navigate('/')}>
-          {t('baby.backToday')}
-        </Button>
       </div>
     </main>
   );

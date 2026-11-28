@@ -42,6 +42,17 @@ export interface SavedVisitRow {
   reviews_resolved: number | null;
 }
 
+/** One row of GET /api/reports/visits: a saved visit of the month. */
+export interface ReportVisit {
+  visit_id: number;
+  household_id: number;
+  visit_day: number;
+  saved_on: string; // YYYY-MM-DD
+  mother_name: string;
+  baby_name: string;
+  twin_order: number | null;
+}
+
 /** GET /api/reports/monthly. Plain counts. */
 export interface MonthlySummary {
   month: string; // YYYY-MM

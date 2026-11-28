@@ -51,6 +51,7 @@ beforeEach(() => {
   vi.spyOn(api, 'logout').mockResolvedValue(undefined);
   vi.spyOn(api, 'demoAccounts').mockResolvedValue([]);
   vi.spyOn(api, 'babyVisits').mockResolvedValue([]);
+  vi.spyOn(api, 'babyEntries').mockResolvedValue([]);
 });
 afterEach(() => {
   cleanup();
@@ -89,26 +90,30 @@ function fillRequired(days = 3, mother = 'मीरा') {
 }
 const saving = (result: BabyDetail = detail()) => vi.spyOn(api, 'register').mockResolvedValue(result);
 
-test('Today always has a big button to add a baby, with the babies above it', async () => {
+test('a new baby is added from one place: Home, then Add new', async () => {
   await open('/');
-  await screen.findByText('गीता');
-  tap(t('home.addBaby'));
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t('menu.add')}`) }));
+  expect(where).toBe('/add');
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${t('add.baby')}`) }));
   expect(where).toBe('/register');
 });
 
-test('the button is there even when the list did not load', async () => {
+test('Add new is there even when the visits did not load', async () => {
   vi.mocked(api.households).mockRejectedValue(new Error('offline'));
   await open('/');
-  await screen.findByText(t('home.error'));
-  expect(screen.getByRole('button', { name: t('home.addBaby') })).toBeTruthy();
+  expect(screen.getByRole('button', { name: new RegExp(`^${t('menu.add')}`) })).toBeTruthy();
 });
 
-test('the fields are on one page in the asked order, with the village filled in', async () => {
+test('the needed fields come first; the rest is folded under More, with the village filled in', async () => {
   await open();
   const labels: TranslationKey[] = [
-    'register.mother', 'register.babyName', 'register.sex', 'register.birthDate', 'register.place',
-    'register.village', 'register.note',
+    'register.mother', 'register.birthDate', 'register.place', 'register.more',
+    'register.babyName', 'register.sex', 'register.village', 'register.note',
   ];
+  const more = screen.getByText(t('register.more')).closest('details') as HTMLDetailsElement;
+  expect(more.open).toBe(false);
+  for (const key of labels.slice(0, 3)) expect(more.contains(screen.getByText(t(key)))).toBe(false);
+  for (const key of labels.slice(4)) expect(more.contains(screen.getByText(t(key)))).toBe(true);
   const nodes = labels.map((key) => screen.getByText(t(key)));
   nodes.slice(1).forEach((node, i) => {
     expect(nodes[i].compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -265,7 +270,7 @@ test('switching language keeps what she has filled in, and logout drops it', asy
   expect(box('register.mother').value).toBe('');
 });
 
-test('the confirmation page names the baby and lists every visit date', async () => {
+test('the confirmation page says saved, lists every visit date, and offers one way on', async () => {
   await open(CONFIRMATION);
   await screen.findByText(t('baby.of', { mother: 'मीरा' }), { exact: false });
   const visits = within(screen.getByRole('list', { name: t('baby.visits') })).getAllByRole('listitem');
@@ -275,23 +280,22 @@ test('the confirmation page names the baby and lists every visit date', async ()
     expect.stringContaining('दिन 7: 7 दिस'),
   ]);
   expect(visits[0].textContent).toContain(t('pill.overdue'));
+  expect(screen.getByTestId('saved-banner').textContent).toContain(t('saved.findIt', { place: t('cat.babies') }));
   expect(screen.queryByRole('dialog')).toBeNull();
-  tap(t('baby.firstVisit'));
-  expect(where).toBe('/visit/9');
-});
-
-test('with nothing due yet there is only the way back to Today', async () => {
-  vi.mocked(api.baby).mockResolvedValue(
-    detail({ visits: [{ visit_day: 3, due_date: '2026-12-03', state: 'upcoming' }] }),
-  );
-  await open(CONFIRMATION);
-  await screen.findByRole('list', { name: t('baby.visits') });
-  expect(screen.queryByRole('button', { name: t('baby.firstVisit') })).toBeNull();
+  // No second way to start a visit: that is done from Today's visits.
+  expect(screen.queryByRole('button', { name: /विज़िट बोलो/ })).toBeNull();
   tap(t('baby.backToday'));
   expect(where).toBe('/');
 });
 
-test('after a visit is saved the button no longer says first visit', async () => {
+test('from the confirmation page she can also see what was saved', async () => {
+  await open(CONFIRMATION);
+  await screen.findByRole('list', { name: t('baby.visits') });
+  tap(t('saved.seeDetails'));
+  await screen.findByRole('region', { name: t('saved.details') });
+});
+
+test('a visit already saved is marked done in the dates', async () => {
   vi.mocked(api.baby).mockResolvedValue(detail({
     visits: [
       { visit_day: 1, due_date: '2026-12-01', state: 'done' },
@@ -299,8 +303,7 @@ test('after a visit is saved the button no longer says first visit', async () =>
     ],
   }));
   await open(CONFIRMATION);
-  await screen.findByRole('button', { name: t('baby.visit') });
-  expect(screen.getByText(t('pill.done'))).toBeTruthy();
+  await screen.findByText(t('pill.done'));
 });
 
 test('a baby too old for visits shows the note and no dates', async () => {
@@ -308,7 +311,6 @@ test('a baby too old for visits shows the note and no dates', async () => {
   await open(CONFIRMATION);
   await screen.findByText(t('register.over42'));
   expect(screen.queryByRole('list', { name: t('baby.visits') })).toBeNull();
-  expect(screen.queryByRole('button', { name: t('baby.firstVisit') })).toBeNull();
 });
 
 test('a baby that is not hers says it could not be found', async () => {
@@ -372,12 +374,13 @@ test('a duplicate also says how to add a twin', async () => {
 
 test('twins are told apart on Today and on their own page', async () => {
   vi.mocked(api.households).mockResolvedValue([{ ...row, id: 4, twin_order: 1 }, { ...row, id: 5, twin_order: 2 }]);
-  await open('/');
+  await open('/today');
   await screen.findByText('गीता (जुड़वाँ 1)');
   expect(screen.getByText('गीता (जुड़वाँ 2)')).toBeTruthy();
   cleanup();
   vi.mocked(api.baby).mockResolvedValue(detail({ baby_name: 'मुन्नी', twin_order: 2 }));
   vi.spyOn(api, 'babyVisits').mockResolvedValue([]);
+  vi.spyOn(api, 'babyEntries').mockResolvedValue([]);
   await open('/baby/9');
   await screen.findByRole('heading', { name: 'मुन्नी (जुड़वाँ 2)' });
 });

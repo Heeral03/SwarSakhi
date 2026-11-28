@@ -81,8 +81,10 @@ const tap = (polarity: 'present' | 'absent') =>
   fireEvent.click(danger().getByRole('button', { name: t(`yesno.${polarity}`) }));
 const word = () => danger().getByTestId('yes-no-word').textContent;
 const pressed = () => danger().queryAllByRole('button', { pressed: true }).map((b) => b.textContent);
+/** The way off the danger-sign card: "next" the first time, "back to the list" after that. */
 const confirm = () =>
-  screen.getByRole('button', { name: new RegExp(`${t('review.confirm')}|बाकी`) }) as HTMLButtonElement;
+  screen.getByRole('button', { name: new RegExp(`^(${t('review.next')}|${t('review.done')})$`) }) as HTMLButtonElement;
+const saveButton = () => screen.getByRole('button', { name: t('review.confirm') }) as HTMLButtonElement;
 const lines = () => danger().queryAllByTestId('added-sign').map((li) => li.textContent);
 const sending = () =>
   vi.spyOn(api, 'confirm').mockResolvedValue({
@@ -90,18 +92,21 @@ const sending = () =>
   });
 async function send(spy: ReturnType<typeof sending>) {
   fireEvent.click(confirm());
+  fireEvent.click(saveButton());
   await waitFor(() => expect(spy).toHaveBeenCalled());
   return spy.mock.calls[0][0];
 }
+
+const openRow = (name: string) => fireEvent.click(screen.getByRole('button', { name: `${t('field.change')}: ${name}` }));
 
 test('only the danger-sign card has the box to add a sign', async () => {
   await open();
   expect(box()).toBeTruthy();
   expect(box().placeholder).toBe(t('recap.placeholder'));
-  expect(screen.getAllByRole('textbox')).toHaveLength(1);
-  for (const name of ['Bleeding', 'Cord']) {
-    expect(within(region(name)).queryByRole('button', { name: t('sign.add') })).toBeNull();
-  }
+  fireEvent.click(confirm());
+  openRow('Bleeding');
+  expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+  expect(screen.queryByRole('button', { name: t('sign.add') })).toBeNull();
 });
 
 test('an added sign is trimmed, shown as added by her, and clears the box', async () => {
@@ -218,14 +223,17 @@ test('adding a sign undoes an earlier "not taken"', async () => {
   expect(body.fields[0]).toMatchObject({ source: 'dictated_fix', polarity: 'present', value: null });
 });
 
-test('the other cards do not change when a sign is added or removed', async () => {
+test('the other answers do not change when a sign is added or removed', async () => {
   await open();
-  const others = () => ['Bleeding', 'Cord'].map((name) => region(name).outerHTML);
+  fireEvent.click(confirm());
+  const others = () => screen.getByRole('button', { name: `${t('field.change')}: Bleeding` }).outerHTML;
   const before = others();
+  openRow('Danger signs');
   add('Saans tez chal rahi hai');
-  expect(others()).toEqual(before);
   remove('Saans tez chal rahi hai');
-  expect(others()).toEqual(before);
+  tap('present');
+  fireEvent.click(confirm());
+  expect(others()).toBe(before);
 });
 
 test('Confirm sends the signs and what she added and removed, for this field only', async () => {

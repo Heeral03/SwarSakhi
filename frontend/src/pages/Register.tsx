@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '../components/Button';
 import Choices from '../components/Choices';
+import Collapsible from '../components/Collapsible';
 import MotherChooser, { askedAbout } from '../components/MotherChooser';
 import PageHeader from '../components/PageHeader';
 import { api, ApiError } from '../lib/api';
@@ -41,8 +42,7 @@ function Reason({ id, problem }: { id: string; problem?: Problem }) {
 
 export default function Register() {
   const navigate = useNavigate();
-  const arrived = useLocation().state as { backTo?: string; mother?: { id: number; name: string; village: string } } | null;
-  const from = arrived?.backTo ?? '/';
+  const from = (useLocation().state as { backTo?: string } | null)?.backTo ?? '/add';
   const { state } = useAuth();
   const { registration: form, setRegistration } = useDraft();
   const [saving, setSaving] = useState(false);
@@ -53,21 +53,13 @@ export default function Register() {
   const [asked, setAsked] = useState<MotherBrief[] | null>(null);
   useEffect(() => window.scrollTo(0, 0), []);
 
-  // From a mother's profile the form starts with her. Opened any other way, it is not hers.
-  // (The check keeps what is typed when the language switch redraws the page.)
-  useEffect(() => {
-    const mother = arrived?.mother;
-    if (mother && form.motherId !== mother.id) {
-      setRegistration({ ...EMPTY_REGISTRATION, motherName: mother.name, motherId: mother.id, village: mother.village });
-    } else if (!mother && form.motherId !== null) setRegistration(EMPTY_REGISTRATION);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const today = todayIso();
   const village = form.village ?? (state.status === 'in' ? state.asha.village_or_ward : '');
   const problems = { ...refused, ...formProblems(form, today) };
   const ready = Object.keys(problems).length === 0;
   const age = ageInDays(form.birthDate, today);
+  const needsMore =
+    form.twin || duplicate !== null || (['babyName', 'twinOrder', 'village', 'note'] as const).some((key) => problems[key]);
 
   function change(update: Partial<RegisterForm>) {
     setRegistration({ ...form, ...update });
@@ -89,7 +81,7 @@ export default function Register() {
         mother_name: form.motherName, baby_name: form.babyName, baby_sex: form.sex ?? 'not_told',
         birth_date: form.birthDate, delivery_place: form.place!, village, family_note: form.note,
         twin: form.twin, twin_order: form.twin ? form.twinOrder : null,
-        ...(form.motherId ? { mother_id: form.motherId } : {}), ...choice,
+        ...choice,
       });
       setRegistration(EMPTY_REGISTRATION);
       // Replaced, so "back" does not return to the form.
@@ -128,15 +120,14 @@ export default function Register() {
   ) {
     const problem = problems[field];
     const described = [`${field}-hint`, problem ? `${field}-reason` : ''].join(' ').trim();
-    const fromProfile = field === 'motherName' && form.motherId !== null;
     const shared = {
-      id: field, value, readOnly: saving || fromProfile, className: inputClass, 'aria-describedby': described, ...asSpoken,
+      id: field, value, readOnly: saving, className: inputClass, 'aria-describedby': described, ...asSpoken,
     };
     return (
       <div>
         <label htmlFor={field} className="block font-semibold">{t(label)}</label>
         <p id={`${field}-hint`} className="text-small text-muted">
-          {t(fromProfile ? 'mother.fromProfile' : 'register.speak')}
+          {t('register.speak')}
           {extra}
         </p>
         {field === 'note' ? (
@@ -154,15 +145,6 @@ export default function Register() {
       <PageHeader title={t('register.title')} backTo={from} />
       <fieldset disabled={saving} className="min-w-0 space-y-4">
         {textBox('motherName', 'register.mother', form.motherName, (motherName) => change({ motherName }))}
-        {textBox('babyName', 'register.babyName', form.babyName, (babyName) => change({ babyName }))}
-        <div role="group" aria-labelledby="sex-label">
-          <p id="sex-label" className="font-semibold">{t('register.sex')}</p>
-          <Choices
-            options={(['girl', 'boy', 'not_told'] as const).map((v) => ({ value: v, label: t(`sex.${v}`) }))}
-            picked={form.sex}
-            onPick={(sex) => change({ sex })}
-          />
-        </div>
         <div>
           <label htmlFor="birthDate" className="block font-semibold">{t('register.birthDate')}</label>
           <input
@@ -181,6 +163,27 @@ export default function Register() {
             </p>
           )}
           <Reason id="birthDate-reason" problem={problems.birthDate} />
+        </div>
+        <div role="group" aria-labelledby="place-label">
+          <p id="place-label" className="font-semibold">{t('register.place')}</p>
+          <Choices
+            options={(['home', 'institution'] as const).map((v) => ({ value: v, label: t(`place.${v}`) }))}
+            picked={form.place}
+            onPick={(place) => change({ place })}
+          />
+          <Reason id="place-reason" problem={problems.place} />
+        </div>
+        {/* The rest is optional. It opens by itself when something in it needs her. */}
+        <Collapsible title={t('register.more')} forceOpen={needsMore}>
+          <div className="space-y-4 px-2">
+        {textBox('babyName', 'register.babyName', form.babyName, (babyName) => change({ babyName }))}
+        <div role="group" aria-labelledby="sex-label">
+          <p id="sex-label" className="font-semibold">{t('register.sex')}</p>
+          <Choices
+            options={(['girl', 'boy', 'not_told'] as const).map((v) => ({ value: v, label: t(`sex.${v}`) }))}
+            picked={form.sex}
+            onPick={(sex) => change({ sex })}
+          />
         </div>
         <div>
           {/* The whole row is the tap target. */}
@@ -205,18 +208,11 @@ export default function Register() {
             </div>
           )}
         </div>
-        <div role="group" aria-labelledby="place-label">
-          <p id="place-label" className="font-semibold">{t('register.place')}</p>
-          <Choices
-            options={(['home', 'institution'] as const).map((v) => ({ value: v, label: t(`place.${v}`) }))}
-            picked={form.place}
-            onPick={(place) => change({ place })}
-          />
-          <Reason id="place-reason" problem={problems.place} />
-        </div>
         {textBox('village', 'register.village', village, (next) => change({ village: next }))}
         {textBox('note', 'register.note', form.note, (note) => change({ note }),
           <span className="block">{t('register.noNumbers')}</span>)}
+          </div>
+        </Collapsible>
       </fieldset>
       {duplicate !== null && (
         <div role="alert" className="mt-4 space-y-2 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">

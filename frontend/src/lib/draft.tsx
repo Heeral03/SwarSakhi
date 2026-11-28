@@ -19,6 +19,8 @@ export interface Draft {
   /** The built-in sample is open: `result` is made up, and `typed` holds her own words. */
   sample?: boolean;
   typed?: string;
+  /** She has looked at the danger-sign step on the check page and moved on. */
+  dangerSeen?: boolean;
 }
 
 interface DraftStore {
@@ -29,6 +31,7 @@ interface DraftStore {
   /** With `fix`, the danger-sign answer changes in the same step as the signs. */
   setSigns: (signs: Signs, fix?: Fix) => void;
   clear: () => void;
+  markDangerSeen: () => void;
   /** The half-filled new-baby form, kept so switching language does not empty it. */
   registration: RegisterForm;
   setRegistration: (form: RegisterForm) => void;
@@ -61,11 +64,12 @@ export function DraftProvider({ children, initial = null }: { children: ReactNod
   }, []);
 
   const clear = useCallback(() => setDraft(null), []);
+  const markDangerSeen = useCallback(() => setDraft((current) => current && { ...current, dangerSeen: true }), []);
   const [registration, setRegistration] = useState<RegisterForm>(EMPTY_REGISTRATION);
 
   const store = useMemo(
-    () => ({ draft, setRecapText, setResult, setFix, setSigns, clear, registration, setRegistration }),
-    [draft, setRecapText, setResult, setFix, setSigns, clear, registration],
+    () => ({ draft, setRecapText, setResult, setFix, setSigns, clear, markDangerSeen, registration, setRegistration }),
+    [draft, setRecapText, setResult, setFix, setSigns, clear, markDangerSeen, registration],
   );
   return <DraftContext.Provider value={store}>{children}</DraftContext.Provider>;
 }

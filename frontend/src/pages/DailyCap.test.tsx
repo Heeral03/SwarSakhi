@@ -92,14 +92,18 @@ test('a saved sample is sent as made up, not as an AI answer', async () => {
   fireEvent.click(screen.getByRole('button', { name: t('recap.openSample') }));
   await screen.findByRole('heading', { name: t('review.title') });
 
-  // Resolve every flag the sample has.
+  // Answer each card as it comes, until the list with Save appears.
   fireEvent.click(await screen.findByRole('button', { name: '3.2' }));
-  for (const name of [t('field.accept')]) {
-    for (const button of screen.queryAllByRole('button', { name })) fireEvent.click(button);
+  const save = () => screen.queryByRole('button', { name: t('review.confirm') }) as HTMLButtonElement | null;
+  const answer = () =>
+    screen.queryByRole('button', { name: t('field.accept') }) ?? screen.queryByRole('button', { name: t('review.next') });
+  for (let i = 0; i < 10 && !save(); i++) {
+    // The number pick is checked by the server, so the next card arrives a moment later.
+    await waitFor(() => expect(save() ?? answer()).toBeTruthy());
+    if (!save()) fireEvent.click(answer()!);
   }
-  const confirm = () => screen.getByRole('button', { name: new RegExp(`${t('review.confirm')}|बाकी`) }) as HTMLButtonElement;
-  await waitFor(() => expect(confirm().disabled).toBe(false));
-  fireEvent.click(confirm());
+  await waitFor(() => expect(save()?.disabled).toBe(false));
+  fireEvent.click(save()!);
 
   await waitFor(() => expect(send).toHaveBeenCalled());
   expect(send.mock.calls[0][0].ai_source).toBe('mock');

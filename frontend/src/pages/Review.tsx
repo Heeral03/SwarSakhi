@@ -1,3 +1,4 @@
+import { ArrowRight, Check } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import AddedSigns from '../components/AddedSigns';
@@ -7,35 +8,47 @@ import DangerSignNote from '../components/DangerSignNote';
 import DemoNotice from '../components/DemoNotice';
 import FieldCard from '../components/FieldCard';
 import PageHeader from '../components/PageHeader';
+import ReviewList, { hasSomething } from '../components/ReviewList';
+import StepBar from '../components/StepBar';
 import { api, ApiError, USE_MOCK } from '../lib/api';
 import { buildCards, type Card } from '../lib/cards';
 import { buildConfirmRequest } from '../lib/confirm';
 import { useDraft, type Draft } from '../lib/draft';
 import { t } from '../lib/i18n';
-import { DANGER_SIGN_FIELD, groupOf, isBlocking, type CardGroup } from '../lib/review';
+import { DANGER_SIGN_FIELD, isBlocking } from '../lib/review';
 import type { ExtractionResult } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
-/** The danger-sign card is never folded away: she must see its note and the recap. */
-const placeOf = (card: Card): CardGroup => (card.id === DANGER_SIGN_FIELD ? 'attention' : groupOf(card.input));
-
+/**
+ * Checking, one thing at a time. Each doubt gets its own screen with big answers; when none
+ * is left, a short list of everything, and one Save button.
+ *
+ * The danger-sign card is always one of those screens, flagged or not, so she never saves
+ * without seeing the reminder and her whole recap beside it.
+ */
 function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResult }) {
-  const { setFix, setSigns } = useDraft();
+  const { setFix, setSigns, markDangerSeen } = useDraft();
   const loadForm = useCallback(() => api.form(result.visit_day), [result.visit_day]);
   const form = useLoad(loadForm);
-  useEffect(() => window.scrollTo(0, 0), []);
 
   const cards = form.data ? buildCards(form.data, result, draft.fixes, draft.signs) : null;
-  const left = cards?.filter((card) => isBlocking(card.input)).length ?? 0;
+  const waiting = (card: Card) =>
+    isBlocking(card.input) || (card.id === DANGER_SIGN_FIELD && !draft.dangerSeen);
+  const queue = cards?.filter(waiting) ?? [];
+  const [openId, setOpenId] = useState<string | null>(null);
+  // A card she chose from the list, else the next one waiting for her.
+  const shown = cards?.find((card) => card.id === openId) ?? queue[0] ?? null;
+  useEffect(() => window.scrollTo(0, 0), [shown?.id]);
+
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function confirm(shown: Card[]) {
+  async function confirm(all: Card[]) {
     setSaving(true);
     setError(null);
     try {
-      const request = buildConfirmRequest(draft, result, shown, USE_MOCK || draft.sample ? 'mock' : 'llm');
+      const request = buildConfirmRequest(draft, result, all, USE_MOCK || draft.sample ? 'mock' : 'llm');
       const saved = await api.confirm(request);
       navigate(`/saved/${saved.visit_id}`, { replace: true });
     } catch (failure) {
@@ -46,14 +59,13 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
     }
   }
 
-  const inGroup = (group: CardGroup) => cards?.filter((card) => placeOf(card) === group) ?? [];
-  const attention = inGroup('attention');
-  const fine = inGroup('fine');
-  const unsaid = inGroup('unsaid');
-  const blocked = (list: Card[]) => list.some((card) => isBlocking(card.input));
-  const show = (list: Card[]) => (
-    <div className="space-y-2">
-      {list.map((card) => (
+  /** One card on the whole screen. */
+  function focus(card: Card) {
+    const isDanger = card.id === DANGER_SIGN_FIELD;
+    const done = !isBlocking(card.input);
+    const opened = card.id === openId;
+    return (
+      <>
         <FieldCard
           key={card.id}
           label={card.label}
@@ -61,7 +73,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
           {...card.input}
           onFix={(fix) => setFix(card.id, fix)}
           note={
-            card.id === DANGER_SIGN_FIELD ? (
+            isDanger ? (
               <>
                 <DangerSignNote recap={draft.recapText} />
                 <AddedSigns input={card.input} onChange={setSigns} />
@@ -69,12 +81,29 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
             ) : undefined
           }
         />
-      ))}
-    </div>
-  );
+        {(opened || isDanger) && (
+          <Button
+            className="mt-3 min-h-[56px]"
+            disabled={!done}
+            onClick={() => {
+              if (isDanger) markDangerSeen();
+              setOpenId(null);
+            }}
+          >
+            {t(opened ? 'review.done' : 'review.next')}
+            <ArrowRight aria-hidden="true" size={20} />
+          </Button>
+        )}
+      </>
+    );
+  }
+
+  const filled = cards?.filter((card) => hasSomething(card.input)) ?? [];
+  const unsaid = cards?.filter((card) => !hasSomething(card.input)) ?? [];
 
   return (
     <main>
+      <StepBar at={2} />
       <PageHeader
         title={t('review.title')}
         subtitle={`${draft.babyName} · ${t('home.visitDay', { day: result.visit_day })}`}
@@ -93,45 +122,46 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
           <p
             data-testid="top-line"
             className={`mb-3 rounded-card border px-3 py-2 font-semibold ${
-              left > 0 ? 'border-attention bg-attention-bg text-attention-text' : 'border-primary text-primary'
+              queue.length > 0
+                ? 'border-attention bg-attention-bg text-attention-text'
+                : 'border-primary bg-soft text-primary'
             }`}
           >
-            {left === 0 ? t('review.allGood') : t(left === 1 ? 'review.summaryOne' : 'review.summary', { count: left })}
+            {queue.length === 0
+              ? t('review.allGood')
+              : t(queue.length === 1 ? 'review.summaryOne' : 'review.summary', { count: queue.length })}
           </p>
           {/* Nothing can be changed while the save is on its way. */}
-          <fieldset disabled={saving} className="min-w-0 space-y-3">
-            {attention.length > 0 && (
-              <section aria-label={t('review.groupLook')}>
-                <h2 className="mb-2">{t('review.groupLook')}</h2>
-                {show(attention)}
-              </section>
-            )}
-            {fine.length > 0 && (
-              <Collapsible title={t('review.groupFine', { count: fine.length })} forceOpen={blocked(fine)}>
-                {show(fine)}
-              </Collapsible>
-            )}
-            {unsaid.length > 0 && (
-              <Collapsible
-                title={t('review.groupUnsaid', { count: unsaid.length })}
-                forceOpen={blocked(unsaid)}
-                className="bg-surface text-muted"
-              >
-                {show(unsaid)}
-              </Collapsible>
+          <fieldset disabled={saving} className="min-w-0">
+            {shown ? (
+              focus(shown)
+            ) : (
+              <>
+                <h2 className="mb-2">{t('review.listTitle')}</h2>
+                <ReviewList label={t('review.listTitle')} cards={filled} onOpen={setOpenId} />
+                {unsaid.length > 0 && (
+                  <div className="mt-3">
+                    <Collapsible title={t('review.groupUnsaid', { count: unsaid.length })}>
+                      <ReviewList label={t('review.groupUnsaid', { count: unsaid.length })} cards={unsaid} onOpen={setOpenId} />
+                    </Collapsible>
+                  </div>
+                )}
+              </>
             )}
           </fieldset>
-          {/* Sticky, and part of the page flow, so at the end it sits below the last card. */}
-          <div className="sticky bottom-0 -mx-4 mt-4 space-y-2 border-t border-border bg-bg px-4 py-3">
-            {error && (
-              <p role="alert" className="rounded-card border border-attention bg-attention-bg p-2 text-attention-text">
-                {error}
-              </p>
-            )}
-            <Button disabled={left > 0 || saving} onClick={() => confirm(cards)}>
-              {saving ? t('review.saving') : left > 0 ? t('review.remaining', { count: left }) : t('review.confirm')}
-            </Button>
-          </div>
+          {!shown && (
+            <div className="sticky bottom-0 -mx-4 mt-4 space-y-2 border-t border-border bg-bg px-4 py-3">
+              {error && (
+                <p role="alert" className="rounded-card border border-attention bg-attention-bg p-2 text-attention-text">
+                  {error}
+                </p>
+              )}
+              <Button className="min-h-[56px]" disabled={queue.length > 0 || saving} onClick={() => confirm(cards)}>
+                <Check aria-hidden="true" size={22} />
+                {t(saving ? 'review.saving' : 'review.confirm')}
+              </Button>
+            </div>
+          )}
         </>
       )}
     </main>

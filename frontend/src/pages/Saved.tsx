@@ -1,9 +1,10 @@
-import { CircleCheck, Copy, FileText, Home as HomeIcon } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import DemoNotice from '../components/DemoNotice';
 import StatusPill, { type PillStatus } from '../components/StatusPill';
+import StepBar from '../components/StepBar';
 import { api } from '../lib/api';
 import { useDraft } from '../lib/draft';
 import { formatDate } from '../lib/format';
@@ -34,28 +35,28 @@ export default function Saved() {
 
   return (
     <main>
-      <h1 className="mb-3 flex flex-col items-center gap-1 pt-2 text-center">
+      <StepBar at={3} />
+      <h1 className="mb-3 flex flex-col items-center gap-1 pt-4 text-center">
         <CircleCheck aria-hidden="true" size={72} className="text-primary" />
-        {t('saved.title')}
+        {t('saved.banner')}
       </h1>
       <DemoNotice />
       {!data && !failed && <p className="text-muted">{t('loading')}</p>}
       {failed && (
         <div className="mb-3 space-y-3">
           <p role="alert">{t('saved.loadError')}</p>
-          <Button onClick={reload}>{t('retry')}</Button>
+          <Button variant="secondary" onClick={reload}>{t('retry')}</Button>
         </div>
       )}
       {data && (
-        <section className="space-y-2 rounded-card border border-border bg-surface p-4">
-          <p className="break-words text-muted">
+        <section className="space-y-2 rounded-card bg-soft p-4 text-center">
+          <p className="break-words font-bold">
             {babyName(data)} · {t('home.visitDay', { day: data.visit_day })}
           </p>
           {data.next_visit_date && data.next_visit_day !== null ? (
             <>
-              <p className="font-semibold">{t('saved.nextVisit')}</p>
-              <p className="text-[32px] font-bold leading-normal">{formatDate(data.next_visit_date)}</p>
-              <p>{t('home.visitDay', { day: data.next_visit_day })}</p>
+              <p className="text-primary">{t('saved.nextVisit')}</p>
+              <p className="text-[32px] font-bold leading-normal text-primary">{formatDate(data.next_visit_date)}</p>
               {data.next_visit_state && <StatusPill status={NEXT_PILL[data.next_visit_state]} />}
             </>
           ) : (
@@ -63,22 +64,9 @@ export default function Saved() {
           )}
         </section>
       )}
-      <p className="mt-3 rounded-card bg-soft px-3 py-2 text-center text-small text-primary">
-        {t('saved.findIt', { place: t('cat.babies') })}
-      </p>
-      <div className="mt-4 space-y-3">
-        <Button onClick={() => navigate(`/visit/${visitId}/output`)}>
-          <Copy aria-hidden="true" size={18} />
-          {t('saved.copyBlocks')}
-        </Button>
-        <Button variant="secondary" onClick={() => navigate(`/record/visit/${visitId}`)}>
-          <FileText aria-hidden="true" size={18} />
-          {t('saved.seeDetails')}
-        </Button>
-        <Button variant="secondary" onClick={() => navigate('/')}>
-          <HomeIcon aria-hidden="true" size={18} />
-          {t('saved.home')}
-        </Button>
+      <div className="mt-5 space-y-3">
+        <Button className="min-h-[56px]" onClick={() => navigate('/today')}>{t('saved.nextHouse')}</Button>
+        <Button variant="secondary" onClick={() => navigate(`/record/visit/${visitId}`)}>{t('saved.seeAndCopy')}</Button>
       </div>
     </main>
   );

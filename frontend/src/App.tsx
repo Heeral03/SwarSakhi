@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Button from './components/Button';
-import TabBar, { tabFor } from './components/TabBar';
 import TopBar from './components/TopBar';
 import { useAuth } from './lib/auth';
 import { getLang, setLang, t, type Lang } from './lib/i18n';
+import AddNew from './pages/AddNew';
 import Baby from './pages/Baby';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -15,9 +15,8 @@ import Records from './pages/Records';
 import Register from './pages/Register';
 import Report from './pages/Report';
 import Review from './pages/Review';
-import Output from './pages/Output';
-import Week from './pages/Week';
 import Saved from './pages/Saved';
+import Today from './pages/Today';
 import VisitRecord from './pages/VisitRecord';
 
 /** Where a logged-out visitor was heading. */
@@ -62,9 +61,9 @@ function Screens() {
       <Route path="/" element={<Home />} />
       <Route path="/visit/:householdId" element={<Recap />} />
       <Route path="/visit/:householdId/review" element={<Review />} />
-      <Route path="/visit/:visitId/output" element={<Output />} />
       <Route path="/saved/:visitId" element={<Saved />} />
-      <Route path="/week" element={<Week />} />
+      <Route path="/today" element={<Today />} />
+      <Route path="/add" element={<AddNew />} />
       <Route path="/register" element={<Register />} />
       <Route path="/baby/:householdId" element={<Baby />} />
       <Route path="/records" element={<Records />} />
@@ -78,9 +77,6 @@ function Screens() {
 
 export default function App() {
   const [lang, setShownLang] = useState<Lang>(getLang);
-  const { state } = useAuth();
-  const { pathname } = useLocation();
-  const tab = state.status === 'in' ? tabFor(pathname) : null;
 
   useEffect(() => {
     document.documentElement.lang = lang; // also sets the Hindi font size (index.css)
@@ -93,14 +89,12 @@ export default function App() {
   }
 
   return (
-    // --tabbar is how far a page's own bottom bar must sit above the tabs.
-    <div className={`mx-auto min-h-screen max-w-content px-4 ${tab ? '[--tabbar:73px]' : ''}`}>
+    <div className="mx-auto min-h-screen max-w-content px-4">
       <TopBar onToggle={toggle} />
       {/* The key redraws the screen in the new language. The draft lives above and is kept. */}
-      <div key={lang} className={tab ? 'pb-[calc(var(--tabbar)+24px)]' : 'pb-6'}>
+      <div key={lang} className="pb-6">
         <Screens />
       </div>
-      {tab && <TabBar active={tab} />}
     </div>
   );
 }

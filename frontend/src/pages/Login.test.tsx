@@ -24,6 +24,8 @@ function Spy() {
 
 beforeEach(() => {
   vi.spyOn(api, 'mothers').mockResolvedValue([]);
+  vi.spyOn(api, 'reportVisits').mockResolvedValue([]);
+  vi.spyOn(api, 'monthly').mockReturnValue(new Promise(() => {}));
   vi.spyOn(api, 'records').mockResolvedValue([]);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(api, 'me').mockRejectedValue(new ApiError(401));
@@ -64,7 +66,7 @@ async function logIn(account = ASHA) {
   await screen.findByRole('button', { name: t('top.logout') });
 }
 
-test.each(['/', '/visit/1', '/visit/1/review', '/saved/3', '/visit/3/output', '/week', '/register', '/baby/2'])(
+test.each(['/', '/visit/1', '/visit/1/review', '/saved/3', '/record/visit/3', '/today', '/register', '/baby/2'])(
   'without a session %s goes to the login screen',
   async (path) => {
     const households = vi.mocked(api.households);
@@ -180,16 +182,16 @@ async function expireOn(path: string) {
 
 test('when the session ends she logs in again and is back where she was, draft kept', async () => {
   vi.spyOn(api, 'login').mockResolvedValue(ASHA);
-  await expireOn('/week');
+  await expireOn('/report');
   expect(draftText).toBe('meri baat');
   await logIn(ASHA);
-  await waitFor(() => expect(where).toBe('/week'));
+  await waitFor(() => expect(where).toBe('/report'));
   expect(draftText).toBe('meri baat');
 });
 
 test('if another ASHA logs in after that, the draft and the page are dropped', async () => {
   vi.spyOn(api, 'login').mockResolvedValue(OTHER);
-  await expireOn('/week');
+  await expireOn('/report');
   await logIn(OTHER);
   await waitFor(() => expect(where).toBe('/'));
   expect(draftText).toBeUndefined();

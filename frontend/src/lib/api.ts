@@ -1,6 +1,6 @@
 import { mockExtract } from './mock';
 import type {
-  BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
+  BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ReportVisit, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
   HouseholdSummary, Me, MonthlySummary, RecordRow, RegisterBaby, SavedVisit, SavedVisitRow, VisitOutput,
 } from './types';
 
@@ -98,6 +98,8 @@ export const api = {
     apiFetch<CareEntry>(`/api/households/${householdId}/entries`, { method: 'POST', body: JSON.stringify(entry) }),
 
   babyVisits: (householdId: number) => apiFetch<SavedVisitRow[]>(`/api/households/${householdId}/visits`),
+
+  reportVisits: (month: string) => apiFetch<ReportVisit[]>(`/api/reports/visits?month=${month}`),
 
   monthly: (month: string) => apiFetch<MonthlySummary>(`/api/reports/monthly?month=${month}`),
 
