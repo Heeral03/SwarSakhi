@@ -75,6 +75,10 @@ cd frontend && VITE_USE_MOCK=1 npm run dev  # in another
 
 See `CLAUDE.md` (folder map) and `docs/architecture.md`.
 
+## Known limits
+
+See [docs/known_limits.md](docs/known_limits.md).
+
 ## Notes
 
 - Mock data only. Do not add real patient data.

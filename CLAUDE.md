@@ -31,7 +31,7 @@ frontend/src/pages/     Home Recap Review Saved Output Week
 frontend/src/components/ Button PageHeader StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote DemoNotice CopyBlock CopyButton FollowUpList Collapsible SayList LanguageBar
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts
 frontend/src/styles/    index.css
-docs/                   product.md architecture.md decisions.md eval_format.md
+docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md
 ```
 
 ## Commands
