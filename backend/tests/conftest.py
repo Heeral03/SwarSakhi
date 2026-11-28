@@ -75,6 +75,7 @@ def rules() -> dict:
         "required_by_visit_day": {"baby_weight": [3, 7]},
         "negation_words": ["nahi", "nai", "na", "no", "not", "Without", "नहीं", "ना", "मत"],
         "negation_window": 3,
+        "clause_breaks": ["aur", "lekin", "par", "but", "and"],
         "polarity_fields": ["baby_danger_signs", "mother_bleeding"],
     }
 

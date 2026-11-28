@@ -233,7 +233,7 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     not an accuracy comparison. Completion tokens vary between runs.
 76. **P2 test changed.** `test_text_value_always_equals_the_quote` is now
     `test_text_value_is_the_sentence_that_holds_the_quote`.
-77. **Open gaps (confirmed by an offline probe with the real rules).** Each has no warning:
+77. **(Partly closed in P2c) Open gaps (confirmed by an offline probe with the real rules).** Each has no warning:
     - polarity "absent" is wrong, but a "nahi" about something else is in the same sentence
       ("bukhar nahi hai, bleeding zyada hai"). Before P2b this was flagged;
     - dictation puts a full stop before the negation ("doodh pee raha. Nahi hai."), so the value
@@ -243,3 +243,29 @@ Choices made during setup. Each one is the simplest option that fits the brief.
     Possible fixes, not applied because they change the specified rules: end the polarity check
     at commas as well, and flag a sentence whose next sentence starts with a negation word.
     A very long sentence also snaps whole when the recap has 2 or more boundaries.
+
+## P2c: two flag-only checks for polarity fields
+
+78. **Flag only, polarity fields only, any polarity.** Neither check clears a field or changes an
+    existing one. Both live in `verifier.py` and look at every place the quote occurs. Snapping
+    keeps both warnings. Existing checks do not split at commas.
+79. **`negation_in_next_sentence`.** The first word of the sentence right after the quote's last
+    sentence is in `negation_words`.
+80. **`negation_in_other_clause`.** Clauses end at "," and at a whole word in `clause_breaks`
+    (and at a sentence end). The break word belongs to no clause. A quote that covers several
+    clauses owns all of them. The warning means a no-word sits in a clause the quote does not touch.
+81. **`clause_breaks`.** In the rules: aur, lekin, par, but, and. TODO(verify). A missing key, an
+    empty list, a non-text entry, or an entry that is not exactly one word raises an error.
+    "par" also means "on" in Hinglish, which can cause extra flags.
+82. **Warning codes.** The frontend lists none yet, so nothing was added to `types.ts`. Both give
+    a `needs_check` gap through the existing rule.
+83. **Open gaps (confirmed by an offline probe with the real rules).** No flag for:
+    - the model quoting the whole two-clause sentence with a wrong "absent": the quote owns both
+      clauses. Real runs so far often quoted whole sentences, so this case is likely;
+    - clauses joined by "और" with no comma (not in `clause_breaks`);
+    - a word before the no-word in the next sentence ("Bilkul nahi.");
+    - an abbreviation before "bilkul nahi";
+    - two clauses with no comma and no clause word.
+    Possible fix, not applied: also flag when the quote itself covers several clauses and only
+    some of them hold a no-word.
+    Known false flag: a next sentence that starts with "Nahi" about something else.

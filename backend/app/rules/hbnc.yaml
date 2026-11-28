@@ -84,6 +84,16 @@ negation_words:
 # A whole number, 1 or more. Wider catches more, and also raises more false flags.
 negation_window: 3
 
+# Words that end a clause, as commas do. For polarity fields, a negation word in the same
+# sentence but in another clause than the quote is flagged. One word per entry.
+# TODO(verify) a Hindi speaker should review this list (Devanagari forms and missing words).
+clause_breaks:
+  - "aur"
+  - "lekin"
+  - "par"
+  - "but"
+  - "and"
+
 # Fields where the model also says "present" or "absent", so code can cross-check the quote.
 # TODO(verify) whether this is the right set of fields.
 polarity_fields:

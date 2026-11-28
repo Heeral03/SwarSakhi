@@ -23,6 +23,9 @@ from app.services.sentences import split_sentences
 
 MIN_QUOTE_CHARS = 3
 NEGATION_WARNING = "negation_next_to_quote"
+# Polarity fields only. Snapping keeps these two: it does not recompute them.
+NEXT_SENTENCE_WARNING = "negation_in_next_sentence"
+OTHER_CLAUSE_WARNING = "negation_in_other_clause"
 POLARITY_WARNINGS = (
     "polarity_missing",
     "polarity_absent_without_negation",
@@ -69,6 +72,19 @@ def _negation_window(rules: Rules) -> int:
     return window
 
 
+def _clause_breaks(rules: Rules) -> set[str]:
+    if "clause_breaks" not in rules:
+        raise KeyError("clause_breaks is missing from the rules")
+    words = rules["clause_breaks"]
+    if not (isinstance(words, list) and words and all(isinstance(word, str) for word in words)):
+        raise ValueError("clause_breaks must be a list of words")
+    breaks = {normalize(word) for word in words}
+    # Matching is word by word, so an entry of zero or several words would never match.
+    if any(len(word.split()) != 1 for word in breaks):
+        raise ValueError("each clause_breaks entry must be exactly one word")
+    return breaks
+
+
 def _polarity_fields(rules: Rules) -> set[str]:
     fields = set(rules["polarity_fields"])
     if unknown := fields - set(FIELD_KEYS):
@@ -111,6 +127,48 @@ def polarity_warnings(polarity: Polarity | None, tokens: list[str], negations: s
     return []
 
 
+def _clause_ids(sentences: list[str], breaks: set[str]) -> list[int | None]:
+    """A clause number for each token of the sentences, or None for a break word.
+
+    Clauses end at a comma, at a break word and at a sentence end.
+    """
+    ids: list[int | None] = []
+    clause = 0
+    for sentence in sentences:
+        for piece in unicodedata.normalize("NFKC", sentence).split(","):
+            for token in normalize(piece).split():
+                if token in breaks:
+                    ids.append(None)
+                    clause += 1
+                else:
+                    ids.append(clause)
+            clause += 1
+    return ids
+
+
+def _negation_in_other_clause(
+    raw_text: str, recap: TokenizedRecap, start: int, end: int, negations: set[str], breaks: set[str]
+) -> bool:
+    """Is there a no-word in the quote's sentence(s), in a clause the quote does not touch?"""
+    first, last = recap.sentence_of[start], recap.sentence_of[end - 1]
+    sentences = [raw_text[a:b] for a, b in recap.spans[first : last + 1]]
+    ids = _clause_ids(sentences, breaks)
+    offset = recap.sentence_of.index(first)  # recap position of ids[0]
+    quoted = range(start - offset, end - offset)
+    own = {ids[i] for i in quoted} - {None}
+    return any(
+        recap.tokens[offset + i] in negations and i not in quoted and clause not in own
+        for i, clause in enumerate(ids)
+    )
+
+
+def _next_sentence_starts_with_negation(recap: TokenizedRecap, end: int, negations: set[str]) -> bool:
+    after = recap.sentence_of[end - 1] + 1
+    if after >= len(recap.spans):
+        return False
+    return recap.tokens[recap.sentence_of.index(after)] in negations
+
+
 def _cleared(reason: ClearReason) -> VerifiedField:
     return VerifiedField(status="cleared", reason=reason)
 
@@ -142,6 +200,7 @@ def verify_field(
     negations = negation_words(rules)
     window = _negation_window(rules)
     polarity_fields = _polarity_fields(rules)
+    breaks = _clause_breaks(rules)
 
     if field.value is None or not field.value.strip():
         return VerifiedField(status="empty")
@@ -183,6 +242,15 @@ def verify_field(
 
     if field_key in polarity_fields:
         warnings.extend(polarity_warnings(field.polarity, quote_tokens, negations))
+        # Flag only, whatever the polarity says: the no-word may or may not belong here.
+        places = [(start, start + len(quote_tokens)) for start in starts]
+        if any(
+            _negation_in_other_clause(raw_text, recap, start, end, negations, breaks)
+            for start, end in places
+        ):
+            warnings.append(OTHER_CLAUSE_WARNING)
+        if any(_next_sentence_starts_with_negation(recap, end, negations) for _, end in places):
+            warnings.append(NEXT_SENTENCE_WARNING)
 
     return VerifiedField(
         value=field.value, quote=field.quote, status="verified_exact", warnings=warnings
