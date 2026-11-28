@@ -22,7 +22,7 @@ class ExtractedField(BaseModel):
     id: Optional[str] = None
     value: Optional[str] = None
     quote: Optional[str] = None
-    # API result only: the recap sentence to show. Falls back to the quote when not snapped.
+    # API result only: the recap clause or sentence to show. The quote when not snapped.
     display_text: Optional[str] = None
     # Set only for the polarity fields in the rules file: is the thing there or not?
     polarity: Optional[Polarity] = None

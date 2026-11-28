@@ -303,3 +303,32 @@ Choices made during setup. Each one is the simplest option that fits the brief.
 96. **Test tools.** vitest, jsdom and Testing Library (dev only). `npm run typecheck` checks the
     real tsconfig files; plain `tsc --noEmit` checks nothing with this solution-style config.
 97. **Home** no longer shows the setup "Connected" text; the header is the app name only.
+
+## P2d: snap text values to the clause
+
+99. **Clause cut** (changes items 69, 70 and 72). Inside the quote's sentence, clauses end at
+    commas and at `clause_breaks` words. The text runs from the start to the end of the clause(s)
+    the quote touches, and always holds the whole quote. A comma directly between two digits
+    ("2,5") is not a break. P2c's own clause splitting and warnings are unchanged in code.
+100. **Whole sentence instead** when: the quote crosses sentences; the cut would keep every word
+    (so end punctuation stays); fewer than 2 words would be left; or a symbol (such as "№") stops
+    words being matched to their place. A "?" right after a clause is kept.
+101. **Fillers.** Break words fall outside the clause. `clause_fillers` (haan, हां, हाँ) are
+    dropped from the start of a clause, never from inside the quote. TODO(verify).
+102. **New break words** और, लेकिन, पर were not in the rules before. TODO(verify). They also feed
+    P2c, so Hindi-script sentences joined by them can now get `negation_in_other_clause`. More
+    break words can only add that warning, not remove it.
+103. **Negation check on the clause** (reading of "run the checks on the clause"). A no-word within
+    `negation_window` words outside the shown text, in the same sentence, gives
+    `negation_next_to_quote` on any text field. Without this, cutting at a clause could drop a
+    "nahi" with no warning on fields that are not yes/no. Polarity is checked on the clause.
+104. **P2c test changes.** Two end-to-end tests expected the whole sentence as the value; they now
+    expect the clause. Their warning assertions are unchanged.
+105. **Open gaps (confirmed by an offline probe with the real rules).** No flag for:
+    - the model's quote covering both facts: the value keeps both (the quote is never cut);
+    - a no-word past the window ("doodh pee raha hai, par achhe se nahi");
+    - a cut qualifier with no no-word ("... lekin bahut kam", "... aur kam se kam");
+    - "par"/"पर" meaning "on" ("naal par laali hai" becomes "laali hai").
+    The review screen now shows the clause, not the full sentence, so the ASHA cannot see the cut
+    words there. Possible fix, not applied: send the full sentence as a separate field and show it
+    on the card; drop "par" and "पर" from `clause_breaks`.

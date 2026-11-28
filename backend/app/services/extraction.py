@@ -1,7 +1,7 @@
 """Extractive LLM extraction. The model selects spans; code writes every value.
 
 recap -> model returns a quote (and polarity) per field -> code derives values ->
-verifier -> number warnings and sentence snapping -> gap rules. Nothing is saved here.
+verifier -> number warnings and clause snapping -> gap rules. Nothing is saved here.
 """
 
 import re
@@ -23,7 +23,7 @@ from app.services import llm_cache
 from app.services.gaps import find_gaps
 from app.services.llm_client import ExtractionClient
 from app.services.rules import Rules, field_specs, load_rules
-from app.services.snapping import can_snap, quote_passages, snap_text_field
+from app.services.snapping import can_snap, distinct_text, quote_passages, snap_text_field
 from app.services.verifier import normalize, verify_extraction
 
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "hbnc_extraction.md"
@@ -102,13 +102,13 @@ def _ask_model(
     return output
 
 
-def _display_text(field: VerifiedField, kind: str, recap_text: str) -> str:
-    """The sentence to show. For a number field the value stays the number."""
+def _display_text(field: VerifiedField, kind: str, recap_text: str, rules: Rules) -> str:
+    """The clause to show. For a number field the value stays the number."""
     if not can_snap(recap_text):
         return field.quote
     if kind == "text":
-        return field.value  # already the sentence
-    return " ".join(passage.text for passage in quote_passages(field.quote, recap_text))
+        return field.value  # already the clause
+    return distinct_text(quote_passages(field.quote, recap_text, rules))
 
 
 def extract(
@@ -174,7 +174,7 @@ def extract(
                 id=spec.id,
                 # A cleared or empty field carries nothing the model claimed.
                 polarity=candidates[spec.id].polarity if survived else None,
-                display_text=_display_text(checked, spec.kind, recap_text) if survived else None,
+                display_text=_display_text(checked, spec.kind, recap_text, rules) if survived else None,
                 **checked.model_dump(),
             )
         )

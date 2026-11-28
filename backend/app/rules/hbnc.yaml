@@ -84,8 +84,8 @@ negation_words:
 # A whole number, 1 or more. Wider catches more, and also raises more false flags.
 negation_window: 3
 
-# Words that end a clause, as commas do. For polarity fields, a negation word in the same
-# sentence but in another clause than the quote is flagged. One word per entry.
+# Words that end a clause, as commas do. A text value is cut at these. For polarity fields,
+# a negation word in the same sentence but in another clause is flagged. One word per entry.
 # TODO(verify) a Hindi speaker should review this list (Devanagari forms and missing words).
 clause_breaks:
   - "aur"
@@ -93,6 +93,18 @@ clause_breaks:
   - "par"
   - "but"
   - "and"
+  # TODO(verify) added in P2d. "पर" and "par" can also mean "on" ("naal par laali").
+  - "और"
+  - "लेकिन"
+  - "पर"
+
+# Filler words dropped from the start of a clause when it is shown. One word per entry.
+# Never dropped if the model's quote includes them.
+# TODO(verify) "haan" also means "yes"; a Hindi speaker should confirm it is safe to drop.
+clause_fillers:
+  - "haan"
+  - "हां"
+  - "हाँ"
 
 # Fields where the model also says "present" or "absent", so code can cross-check the quote.
 # TODO(verify) whether this is the right set of fields.

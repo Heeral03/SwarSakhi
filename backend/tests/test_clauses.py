@@ -45,7 +45,7 @@ def test_negation_in_another_clause_warns_for_any_polarity(one, polarity) -> Non
     field, gaps = one("bleeding zyada hai", FEVER_AND_BLEEDING, polarity=polarity)
     assert OTHER_CLAUSE in field.warnings
     assert NEXT_SENTENCE not in field.warnings
-    assert (field.status, field.value, field.quote) == ("verified_exact", FEVER_AND_BLEEDING, "bleeding zyada hai")
+    assert (field.status, field.value, field.quote) == ("verified_exact", "bleeding zyada hai", "bleeding zyada hai")
     assert gaps == [("mother_bleeding", "needs_check")]
 
 
@@ -91,7 +91,7 @@ def test_devanagari(one) -> None:
     sentence = "माँ को बुखार नहीं है, ब्लीडिंग ज़्यादा है।"
     field, gaps = one("ब्लीडिंग ज़्यादा है", sentence, polarity="present")
     assert OTHER_CLAUSE in field.warnings
-    assert field.value == sentence
+    assert field.value == "ब्लीडिंग ज़्यादा है"
     assert gaps == [("mother_bleeding", "needs_check")]
 
 

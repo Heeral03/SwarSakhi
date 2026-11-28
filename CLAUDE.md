@@ -47,7 +47,7 @@ docs/                   product.md architecture.md decisions.md eval_format.md
 ## Safety rules (never break these)
 
 - The AI selects spans; it does not write. It returns a quote (and polarity). Code derives every value.
-  A text value is the recap sentence that holds the quote, copied word for word.
+  A text value is the recap clause (or sentence) that holds the quote, copied word for word.
 - The form's field list lives only in `fields` in `rules/hbnc.yaml`.
 - Never log the recap text, the API key, or LLM response bodies.
 - No medical advice, no diagnosis, no risk score, no inference. Record and flag only.

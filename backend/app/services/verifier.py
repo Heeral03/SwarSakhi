@@ -62,7 +62,7 @@ def negation_words(rules: Rules) -> set[str]:
     return {normalize(word) for word in words}
 
 
-def _negation_window(rules: Rules) -> int:
+def negation_window(rules: Rules) -> int:
     if "negation_window" not in rules:
         raise KeyError("negation_window is missing from the rules")
     window = rules["negation_window"]
@@ -72,17 +72,25 @@ def _negation_window(rules: Rules) -> int:
     return window
 
 
-def _clause_breaks(rules: Rules) -> set[str]:
-    if "clause_breaks" not in rules:
-        raise KeyError("clause_breaks is missing from the rules")
-    words = rules["clause_breaks"]
+def _word_list(rules: Rules, key: str) -> set[str]:
+    if key not in rules:
+        raise KeyError(f"{key} is missing from the rules")
+    words = rules[key]
     if not (isinstance(words, list) and words and all(isinstance(word, str) for word in words)):
-        raise ValueError("clause_breaks must be a list of words")
-    breaks = {normalize(word) for word in words}
+        raise ValueError(f"{key} must be a list of words")
+    normalized = {normalize(word) for word in words}
     # Matching is word by word, so an entry of zero or several words would never match.
-    if any(len(word.split()) != 1 for word in breaks):
-        raise ValueError("each clause_breaks entry must be exactly one word")
-    return breaks
+    if any(len(word.split()) != 1 for word in normalized):
+        raise ValueError(f"each {key} entry must be exactly one word")
+    return normalized
+
+
+def clause_breaks(rules: Rules) -> set[str]:
+    return _word_list(rules, "clause_breaks")
+
+
+def clause_fillers(rules: Rules) -> set[str]:
+    return _word_list(rules, "clause_fillers")
 
 
 def _polarity_fields(rules: Rules) -> set[str]:
@@ -162,6 +170,18 @@ def _negation_in_other_clause(
     )
 
 
+def negation_beside(
+    recap: TokenizedRecap, start: int, end: int, window: int, negations: set[str]
+) -> bool:
+    """Is there a no-word within `window` tokens outside recap.tokens[start:end], same sentence?"""
+    first, last = recap.sentence_of[start], recap.sentence_of[end - 1]
+    before = (i for i in range(max(0, start - window), start) if recap.sentence_of[i] == first)
+    after = (
+        i for i in range(end, min(len(recap.tokens), end + window)) if recap.sentence_of[i] == last
+    )
+    return any(recap.tokens[i] in negations for i in (*before, *after))
+
+
 def _next_sentence_starts_with_negation(recap: TokenizedRecap, end: int, negations: set[str]) -> bool:
     after = recap.sentence_of[end - 1] + 1
     if after >= len(recap.spans):
@@ -198,9 +218,9 @@ def verify_field(
     """
     rules = load_rules() if rules is None else rules
     negations = negation_words(rules)
-    window = _negation_window(rules)
+    window = negation_window(rules)
     polarity_fields = _polarity_fields(rules)
-    breaks = _clause_breaks(rules)
+    breaks = clause_breaks(rules)
 
     if field.value is None or not field.value.strip():
         return VerifiedField(status="empty")
@@ -223,21 +243,10 @@ def verify_field(
         warnings.append("number_not_in_quote")
 
     # Tokens just outside the quote, at every place it occurs, within the same sentence.
-    neighbours = set()
-    for start in starts:
-        end = start + len(quote_tokens)
-        first, last = recap.sentence_of[start], recap.sentence_of[end - 1]
-        neighbours.update(
-            recap.tokens[i]
-            for i in range(max(0, start - window), start)
-            if recap.sentence_of[i] == first
-        )
-        neighbours.update(
-            recap.tokens[i]
-            for i in range(end, min(len(recap.tokens), end + window))
-            if recap.sentence_of[i] == last
-        )
-    if neighbours & negations:
+    if any(
+        negation_beside(recap, start, start + len(quote_tokens), window, negations)
+        for start in starts
+    ):
         warnings.append(NEGATION_WARNING)
 
     if field_key in polarity_fields:
