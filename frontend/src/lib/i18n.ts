@@ -76,7 +76,7 @@ const en = {
   'home.visitDay': 'Visit day {day}',
   'home.mother': 'Mother: {name}',
   'home.error': 'Could not get the list.',
-  'home.empty': 'No visits now.',
+  'home.empty': 'No visits are waiting. If there is a new baby, add it.',
 
   'back': 'Back',
   'demo.notice': 'Demo: this answer is made up. It did not come from your words.',
@@ -264,7 +264,7 @@ const hi: Record<TranslationKey, string> = {
   'home.visitDay': 'विज़िट दिन {day}',
   'home.mother': 'माँ: {name}',
   'home.error': 'सूची नहीं मिली।',
-  'home.empty': 'अभी कोई विज़िट नहीं है।',
+  'home.empty': 'अभी कोई विज़िट बाकी नहीं है। नया बच्चा हो तो जोड़ो।',
 
   'back': 'पीछे',
   'demo.notice': 'डेमो: यह नकली जवाब है, आपकी बात से नहीं बना।',

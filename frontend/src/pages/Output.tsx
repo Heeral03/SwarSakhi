@@ -9,6 +9,7 @@ import FollowUpList from '../components/FollowUpList';
 import PageHeader from '../components/PageHeader';
 import { api } from '../lib/api';
 import { getLang, t } from '../lib/i18n';
+import { babyName } from '../lib/register';
 import { useLoad } from '../lib/useLoad';
 
 export default function Output() {
@@ -23,7 +24,7 @@ export default function Output() {
   return (
     <main>
       <PageHeader
-        title={data?.baby_name ?? t('output.title')}
+        title={data ? babyName(data) : t('output.title')}
         subtitle={data && t('home.visitDay', { day: data.visit_day })}
         backTo={`/saved/${visitId}`}
       />

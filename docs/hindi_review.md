@@ -25,7 +25,7 @@ and does it mean the same as the English? Words in {braces} are filled in by the
 | home.visitDay | Visit day {day} | विज़िट दिन {day} |
 | home.mother | Mother: {name} | माँ: {name} |
 | home.error | Could not get the list. | सूची नहीं मिली। |
-| home.empty | No visits now. | अभी कोई विज़िट नहीं है। |
+| home.empty | No visits are waiting. If there is a new baby, add it. | अभी कोई विज़िट बाकी नहीं है। नया बच्चा हो तो जोड़ो। |
 | back | Back | पीछे |
 | demo.notice | Demo: this answer is made up. It did not come from your words. | डेमो: यह नकली जवाब है, आपकी बात से नहीं बना। |
 | recap.title | Say today's visit | आज की विज़िट बोलो |

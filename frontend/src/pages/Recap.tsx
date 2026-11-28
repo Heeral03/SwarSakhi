@@ -7,6 +7,7 @@ import SayList from '../components/SayList';
 import { api, ApiError } from '../lib/api';
 import { useDraft } from '../lib/draft';
 import { SAMPLE_RECAP } from '../lib/mock';
+import { babyName } from '../lib/register';
 import { t } from '../lib/i18n';
 import { useLoad } from '../lib/useLoad';
 
@@ -35,7 +36,7 @@ export default function Recap() {
   const text = draft?.householdId === householdId ? draft.recapText : '';
   const household = households.data?.find((h) => h.id === householdId);
 
-  async function check(visitDay: number, babyName: string) {
+  async function check(visitDay: number, name: string) {
     const controller = new AbortController();
     request.current = controller;
     setWaiting(true);
@@ -43,7 +44,7 @@ export default function Recap() {
     try {
       const result = await api.extract(text, visitDay, controller.signal);
       if (controller.signal.aborted) return;
-      setResult({ householdId, babyName, recapText: text, result });
+      setResult({ householdId, babyName: name, recapText: text, result });
       navigate(`/visit/${householdId}/review`);
     } catch (failure) {
       if (!controller.signal.aborted) setError(errorMessage(failure));
@@ -79,7 +80,7 @@ export default function Recap() {
       <PageHeader
         title={t('recap.title')}
         // The baby's name stays on screen: a recap must not go to the wrong baby.
-        subtitle={`${household.baby_name} · ${t('home.visitDay', { day: household.next_visit_day })}`}
+        subtitle={`${babyName(household)} · ${t('home.visitDay', { day: household.next_visit_day })}`}
         backTo="/"
       />
       <DemoNotice />
@@ -100,7 +101,7 @@ export default function Recap() {
             {error}
           </p>
         )}
-        <Button disabled={waiting || !text.trim()} onClick={() => check(household.next_visit_day, household.baby_name)}>
+        <Button disabled={waiting || !text.trim()} onClick={() => check(household.next_visit_day, babyName(household))}>
           {t('recap.check')}
         </Button>
         {waiting ? (

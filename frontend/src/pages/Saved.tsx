@@ -8,6 +8,7 @@ import { api } from '../lib/api';
 import { useDraft } from '../lib/draft';
 import { formatDate } from '../lib/format';
 import { t } from '../lib/i18n';
+import { babyName } from '../lib/register';
 import type { SavedVisit } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
@@ -48,7 +49,7 @@ export default function Saved() {
       {data && (
         <section className="space-y-2 rounded-card border border-border bg-surface p-4">
           <p className="break-words text-muted">
-            {data.baby_name} · {t('home.visitDay', { day: data.visit_day })}
+            {babyName(data)} · {t('home.visitDay', { day: data.visit_day })}
           </p>
           {data.next_visit_date && data.next_visit_day !== null ? (
             <>
