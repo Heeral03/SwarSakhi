@@ -21,6 +21,11 @@ from app.services.rules import FieldSpec, Rules, field_specs
 
 TEXT: dict[str, dict[str, str]] = {
     "hi": {
+        "na": "लागू नहीं",
+        "unit.meals": "बार",
+        "unit.pads": "पैड",
+        "check.danger": "आपने खतरे के निशान 'नहीं' चुना था, पर यहाँ 'हाँ' है। जाँचो।",
+        "check.number": "{label}: {number}। यह संख्या जाँचो।",
         "title.summary": "आपने क्या बोला",
         "not_said": "नहीं बोला",
         "more_one": "{count} और बात ‘बच्चे का इतिहास’ में है",
@@ -90,6 +95,11 @@ TEXT: dict[str, dict[str, str]] = {
         "note.month": "आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है",
     },
     "en": {
+        "na": "Does not apply",
+        "unit.meals": "times",
+        "unit.pads": "pads",
+        "check.danger": "You chose ‘No’ for danger signs, but here it is ‘Yes’. Please check.",
+        "check.number": "{label}: {number}. Please check this number.",
         "title.summary": "What you said",
         "not_said": "Not said",
         "more_one": "{count} more item is in ‘Baby's history’",
@@ -192,6 +202,16 @@ def baby_name(session: Session, home: Household, lang: Lang) -> str:
 
 def quoted(words: str, tag: str | None = None) -> str:
     return f"“{words}”" + (f" ({tag})" if tag else "")
+
+
+def answer_words(row, value: str | None, lang: Lang) -> str | None:
+    """An answer she entered for a form row, as shown. Her text is not translated."""
+    if value is None or row.answer_type == "text":
+        return value
+    if row.answer_type == "number":
+        unit = {"a_meals": "unit.meals", "a_pads": "unit.pads"}.get(row.key)
+        return f"{value} {say(lang, unit)}" if unit else value
+    return say(lang, value)
 
 
 @dataclass(frozen=True)

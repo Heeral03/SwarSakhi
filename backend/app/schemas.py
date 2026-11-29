@@ -609,6 +609,39 @@ class SummaryCard(BaseModel):
     more_note: Optional[str] = None
 
 
+AnswerType = Literal["number", "yes_no", "yes_no_na", "text"]
+
+
+class StillToFill(BaseModel):
+    """A form row the app does not hold and she has not answered."""
+
+    key: str
+    label: str
+    type: AnswerType
+
+
+class FormQuestion(StillToFill):
+    """One question she can answer, with the answer she gave, if any."""
+
+    group: str  # the form's heading over the row
+    unit: Optional[str] = None  # the word after a number
+    answer: Optional[str] = None  # as stored: yes, no, na, a number or text
+    answer_words: Optional[str] = None  # the same in the chosen language
+
+
+class FormAnswerIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    key: str = Field(max_length=40)
+    value: Optional[str] = Field(default=None, max_length=1000)  # None or "": not asked
+
+
+class FormAnswerSaved(BaseModel):
+    key: str
+    value: Optional[str]
+    warnings: list[str] = Field(default_factory=list)
+
+
 class VisitRecords(BaseModel):
     """GET /api/visits/{id}/records"""
 
@@ -616,6 +649,11 @@ class VisitRecords(BaseModel):
     saved_on: Day
     summary: SummaryCard
     blocks: list[RecordBlock]
+    still_to_fill: list[StillToFill]
+    ask_now: list[str]  # the keys of the short list not yet answered
+    questions: list[FormQuestion]  # every answerable row, in the same order
+    extra_note: Optional[str] = None
+    checks: list[str] = Field(default_factory=list)  # plain lines for her to look at
 
 
 class LoginRequest(BaseModel):

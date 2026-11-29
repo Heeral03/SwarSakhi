@@ -368,12 +368,40 @@ export interface SummaryCard {
   more_note: string | null;
 }
 
+/** A form row the app does not hold and she has not answered. */
+export interface StillToFill {
+  key: string;
+  label: string;
+  type: 'number' | 'yes_no' | 'yes_no_na' | 'text';
+}
+
+/** One question she can answer, with her answer if she gave one. */
+export interface FormQuestion extends StillToFill {
+  /** The form's heading over the row. */
+  group: string;
+  unit: string | null;
+  answer: string | null;
+  answer_words: string | null;
+}
+
+export interface FormAnswerSaved {
+  key: string;
+  value: string | null;
+  warnings: string[];
+}
+
 /** GET /api/visits/{id}/records */
 export interface VisitRecords {
   visit_id: number;
   saved_on: string; // YYYY-MM-DD
   summary: SummaryCard;
   blocks: RecordBlock[];
+  still_to_fill: StillToFill[];
+  /** The keys of the short list not yet answered. */
+  ask_now: string[];
+  questions: FormQuestion[];
+  extra_note: string | null;
+  checks: string[];
 }
 
 /** GET /api/visits/{id}/output */

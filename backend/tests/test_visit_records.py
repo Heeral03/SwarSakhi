@@ -608,6 +608,12 @@ def test_the_screen_tests_use_what_the_server_really_sends(session) -> None:
     home.name_hi, home.name_en = "मुन्नी", "Munni"
     session.add(home)
     row = visit(session, home, fields={**FULL, "cord": said("naal sookhi hai")})
+    row.form_answers = json.dumps([
+        {"key": "a_meals", "value": "3", "unit": "meals", "by": "asha", "time": "2026-03-10T06:05:00+00:00"},
+        {"key": "c_pustules", "value": "no", "by": "asha", "time": "2026-03-10T06:06:00+00:00"},
+    ])
+    session.add(row)
+    session.commit()
     now = {lang: visit_records(session, row, home, TODAY, load_rules(), IST, lang=lang).model_dump(mode="json")
            for lang in ("hi", "en")}
     text = json.dumps(now, ensure_ascii=False, indent=1) + "\n"

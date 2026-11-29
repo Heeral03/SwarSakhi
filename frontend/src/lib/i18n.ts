@@ -80,6 +80,28 @@ const en = {
   'result.saved': 'Day {day} · Saved',
   'result.copySummary': 'Copy the summary',
   'result.moreRecords': 'More records ({count})',
+  'left.title': 'Still to do',
+  'left.one': '1 question left',
+  'left.count': '{count} questions left',
+  'left.moreOne': '1 more question left',
+  'left.more': '{count} more questions left',
+  'left.done': 'All filled in',
+  'left.answer': 'Answer',
+  'left.all': 'Show all questions',
+  'q.yes': 'Yes',
+  'q.no': 'No',
+  'q.na': 'Does not apply',
+  'q.notAsked': 'Not asked',
+  'q.next': 'Next',
+  'q.stop': 'Enough for now',
+  'q.before': 'Earlier answer: {answer}',
+  'q.number': 'Number',
+  'q.extra': 'Anything else to add? Speak or type',
+  'q.failed': 'The answer was not saved. Try again.',
+  'q.notNumber': 'Type a number only.',
+  'q.tooLong': 'Too long. Keep it within 200 letters.',
+  'q.checkNumber': 'Check this number. If it is right, press the button again.',
+  'q.loadError': 'Could not get the questions.',
   'five.ready': 'Ready',
   'five.draft': 'Draft',
   'five.empty': 'There is nothing to write here.',
@@ -483,6 +505,28 @@ const hi: Record<TranslationKey, string> = {
   'result.saved': 'दिन {day} · सेव हो गई', // TODO(verify) Hindi
   'result.copySummary': 'सारांश कॉपी करो', // TODO(verify) Hindi
   'result.moreRecords': 'और रिकॉर्ड ({count})', // TODO(verify) Hindi
+  'left.title': 'अभी बाकी', // TODO(verify) Hindi
+  'left.one': '1 सवाल बाकी', // TODO(verify) Hindi
+  'left.count': '{count} सवाल बाकी', // TODO(verify) Hindi
+  'left.moreOne': '1 और सवाल बाकी', // TODO(verify) Hindi
+  'left.more': '{count} और सवाल बाकी', // TODO(verify) Hindi
+  'left.done': 'सब भर गया', // TODO(verify) Hindi
+  'left.answer': 'जवाब दो', // TODO(verify) Hindi
+  'left.all': 'सब सवाल दिखाओ', // TODO(verify) Hindi
+  'q.yes': 'हाँ', // TODO(verify) Hindi
+  'q.no': 'नहीं', // TODO(verify) Hindi
+  'q.na': 'लागू नहीं', // TODO(verify) Hindi
+  'q.notAsked': 'नहीं पूछा', // TODO(verify) Hindi
+  'q.next': 'आगे', // TODO(verify) Hindi
+  'q.stop': 'अभी के लिए बस', // TODO(verify) Hindi
+  'q.before': 'पहले का जवाब: {answer}', // TODO(verify) Hindi
+  'q.number': 'संख्या', // TODO(verify) Hindi
+  'q.extra': 'और कुछ जोड़ना है? बोलो या लिखो', // TODO(verify) Hindi
+  'q.failed': 'जवाब सेव नहीं हुआ। दोबारा कोशिश करो।', // TODO(verify) Hindi
+  'q.notNumber': 'सिर्फ़ संख्या लिखो।', // TODO(verify) Hindi
+  'q.tooLong': 'बहुत लंबा है। 200 अक्षर के अंदर रखो।', // TODO(verify) Hindi
+  'q.checkNumber': 'यह संख्या जाँचो। सही हो तो बटन फिर दबाओ।', // TODO(verify) Hindi
+  'q.loadError': 'सवाल नहीं मिले।', // TODO(verify) Hindi
   'five.ready': 'तैयार', // TODO(verify) Hindi
   'five.draft': 'मसौदा', // TODO(verify) Hindi
   'five.empty': 'इसमें लिखने को कुछ नहीं है।', // TODO(verify) Hindi

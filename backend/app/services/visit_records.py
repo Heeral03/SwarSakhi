@@ -13,11 +13,21 @@ from datetime import date, tzinfo
 from sqlmodel import Session, select
 
 from app.models import FollowUp, Household, Visit
-from app.schemas import RecordBlock, RecordLine, RecordSection, SummaryCard, VisitRecords
-from app.services.annexure import load_form
+from app.config import get_settings
+from app.schemas import (
+    FormQuestion,
+    RecordBlock,
+    RecordLine,
+    RecordSection,
+    StillToFill,
+    SummaryCard,
+    VisitRecords,
+)
+from app.services.annexure import EXTRA_NOTE, Form, FormRow, load_form
+from app.services.form_answers import UNITS, answerable, answers_of, warnings_for
 from app.services.extraction import DANGER_SIGN_FIELD
 from app.services.monthly_summary import monthly_summary
-from app.services.record_words import Lang, Saved, Value, baby_name, long_date, month_name, quoted, say
+from app.services.record_words import Lang, Saved, Value, answer_words, baby_name, long_date, month_name, quoted, say
 from app.services.records import local_time
 from app.services.rules import Rules
 from app.services.visits import visit_after
@@ -97,6 +107,43 @@ def _summary(saved: Saved) -> SummaryCard:
         title=say(saved.lang, "title.summary"), lines=lines, more=more, more_note=note,
         text=copy_text([RecordSection(lines=lines)]),
     )
+
+
+def _in_asking_order(form: Form) -> list[FormRow]:
+    """Form order. While there is a limit, the rows marked Demo come first."""
+    demo_first = get_settings().FORM_QUESTION_LIMIT > 0
+    return sorted(answerable(form), key=lambda row: (demo_first and not row.demo, row.number))
+
+
+def _questions(form: Form, answers: dict, lang: Lang) -> list[FormQuestion]:
+    found = []
+    for row in _in_asking_order(form):
+        value = answers.get(row.key, {}).get("value")
+        found.append(FormQuestion(
+            key=row.key, type=row.answer_type, group=say(lang, f"group.{row.group}"),
+            label=row.label_hi if lang == "hi" else row.label_en,
+            unit=say(lang, f"unit.{UNITS[row.key]}") if row.key in UNITS else None,
+            answer=value, answer_words=answer_words(row, value, lang),
+        ))
+    return found
+
+
+def _checks(saved: Saved, form: Form, answers: dict) -> list[str]:
+    """Things for her to look at. Nothing is changed and nothing is judged."""
+    lang, lines = saved.lang, []
+    danger = saved.rows.get(DANGER_SIGN_FIELD)
+    one_says_yes = any(
+        row.group == "D" and not row.is_action and answers.get(row.key, {}).get("value") == "yes"
+        for row in answerable(form)
+    )
+    if one_says_yes and danger is not None and danger.source != "skipped" and danger.polarity == "absent":
+        lines.append(say(lang, "check.danger"))
+    for row in answerable(form):
+        value = answers.get(row.key, {}).get("value")
+        if row.answer_type == "number" and warnings_for(row.key, value):
+            label = row.label_hi if lang == "hi" else row.label_en
+            lines.append(say(lang, "check.number", label=label, number=value))
+    return lines
 
 
 def _due_words(coming, today: date, lang: Lang) -> str:
@@ -185,9 +232,14 @@ def visit_records(
     session: Session, visit: Visit, home: Household, today: date, rules: Rules,
     zone: tzinfo | None = None, *, lang: Lang = "hi",
 ) -> VisitRecords:
-    """The summary and the other records, always in this order. Call only after checking the
-    visit is hers."""
-    load_form(rules)  # an unusable form file is an error here too
+    """The summary, the other records and the form questions. Call only after checking the
+    visit is hers. Raises FormFormatError when the form's format file cannot be used."""
+    form = load_form(rules)
+    answers = answers_of(visit)
+    questions = _questions(form, answers, lang)
+    limit = get_settings().FORM_QUESTION_LIMIT
+    unanswered = [question for question in questions if question.answer is None]
+    short = {question.key for question in (questions[:limit] if limit > 0 else questions)}
     saved = Saved(session, visit, rules, lang)
     saved_on = local_time(visit.saved_at, zone).date()
     coming = visit_after(session, home, visit.visit_day, today, rules)
@@ -195,6 +247,11 @@ def visit_records(
         visit_id=visit.id,
         saved_on=saved_on,
         summary=_summary(saved),
+        still_to_fill=[StillToFill(**q.model_dump(include={"key", "label", "type"})) for q in unanswered],
+        ask_now=[question.key for question in unanswered if question.key in short],
+        questions=questions,
+        extra_note=answers.get(EXTRA_NOTE, {}).get("value"),
+        checks=_checks(saved, form, answers),
         blocks=[
             _diary_line(session, saved, home, visit, saved_on, today, coming),
             _history_entry(saved, home, visit, saved_on),

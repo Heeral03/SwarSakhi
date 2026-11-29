@@ -10,6 +10,7 @@ import Home from './pages/Home';
 import Login from './pages/Login';
 import Mother from './pages/Mother';
 import MotherNew from './pages/MotherNew';
+import Questions from './pages/Questions';
 import Recap from './pages/Recap';
 import Records from './pages/Records';
 import Register from './pages/Register';
@@ -68,6 +69,7 @@ function Screens() {
       <Route path="/visit/:householdId/review" element={<Review />} />
       <Route path="/saved/:visitId" element={<OldSaved />} />
       <Route path="/visit/:visitId/records" element={<VisitResult />} />
+      <Route path="/visit/:visitId/questions" element={<Questions />} />
       <Route path="/today" element={<Today />} />
       <Route path="/add" element={<AddNew />} />
       <Route path="/register" element={<Register />} />

@@ -6,6 +6,7 @@ import CopyButton from '../components/CopyButton';
 import DemoNotice from '../components/DemoNotice';
 import PdfButton from '../components/PdfButton';
 import RecordCard from '../components/RecordCard';
+import StillToFill from '../components/StillToFill';
 import SummaryCard from '../components/SummaryCard';
 import { api } from '../lib/api';
 import { useDraft } from '../lib/draft';
@@ -91,6 +92,7 @@ export default function VisitResult() {
       {!failed && data && found && (
         <>
           <SummaryCard summary={found.summary} />
+          <StillToFill visitId={visitId} records={found} />
           <div className="mt-4 space-y-3">
             <PdfButton householdId={data.household_id} variant="primary" />
             <CopyButton variant="secondary" text={found.summary.text} label={t('result.copySummary')} />

@@ -1,7 +1,7 @@
 import { getLang } from './i18n';
 import { mockExtract } from './mock';
 import type {
-  BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ReportVisit, TodayView, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
+  BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ReportVisit, TodayView, FormAnswerSaved, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
   HouseholdSummary, Me, MonthlySummary, RecordRow, RegisterBaby, SavedVisit, SavedVisitRow, VisitOutput, VisitRecords,
 } from './types';
 
@@ -128,6 +128,12 @@ export const api = {
 
   visitRecords: (visitId: number, lang: 'en' | 'hi') =>
     apiFetch<VisitRecords>(`/api/visits/${visitId}/records?lang=${lang}`),
+
+  /** One form question she answers herself. A null value means "not asked". */
+  formAnswer: (visitId: number, key: string, value: string | null) =>
+    apiFetch<FormAnswerSaved>(`/api/visits/${visitId}/form-answers`, {
+      method: 'POST', body: JSON.stringify({ key, value }),
+    }),
 
   /** The home visit form as a file. Not JSON, so it does not go through apiFetch. */
   formPdf: async (householdId: number, lang: 'en' | 'hi') => {

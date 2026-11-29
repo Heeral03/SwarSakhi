@@ -3,7 +3,7 @@
 import logging
 import math
 
-from datetime import date
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
@@ -12,17 +12,20 @@ from sqlmodel import Session, select
 from app.db import get_session
 from app.models import Asha, Household, Visit
 from app.routers.deps import current_asha, owned_household, owned_visit
-from app.routers.households import get_today
+from app.routers.households import get_now, get_today
 from app.schemas import (
     ConfirmRequest,
     ConfirmResponse,
     ExtractionResult,
     ExtractRequest,
+    FormAnswerIn,
+    FormAnswerSaved,
     SavedVisit,
     VisitOutput,
     VisitRecords,
 )
-from app.services.annexure import FormFormatError
+from app.services.annexure import FormFormatError, load_form
+from app.services.form_answers import BadAnswer, set_answer, warnings_for
 from app.services.confirm import check_confirmation
 from app.services.daily_cap import CappedClient, DailyCapReached
 from app.services.extraction import extract
@@ -138,3 +141,23 @@ def get_records(
     except FormFormatError as exc:
         logger.error("visit records: %s", exc)  # about the format file only
         raise HTTPException(status_code=503, detail={"code": "form_format"}) from None
+
+
+@router.post("/{visit_id}/form-answers", response_model=FormAnswerSaved)
+def save_form_answer(
+    visit_id: int,
+    request: FormAnswerIn,
+    session: Session = Depends(get_session),
+    now: datetime = Depends(get_now),
+    asha: Asha = Depends(current_asha),
+) -> FormAnswerSaved:
+    """One form question she answered herself, or cleared. No AI. No saved field changes."""
+    visit, _home = owned_visit(session, asha, visit_id)
+    try:
+        value = set_answer(session, visit, load_form(load_rules()), request.key, request.value, now)
+    except BadAnswer as error:
+        raise HTTPException(status_code=422, detail=error.detail) from None
+    except FormFormatError as exc:
+        logger.error("form answers: %s", exc)  # about the format file only
+        raise HTTPException(status_code=503, detail={"code": "form_format"}) from None
+    return FormAnswerSaved(key=request.key, value=value, warnings=warnings_for(request.key, value))

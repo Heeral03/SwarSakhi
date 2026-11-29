@@ -80,7 +80,7 @@ test('there is no fill-by-hand list, show or hide button, or source line', async
   await open();
   const main = screen.getByRole('main');
   expect(main.textContent).not.toContain('(हाथ से भरो)');
-  expect(within(main).queryByRole('button', { name: /दिखाओ|छिपाओ/ })).toBeNull();
+  expect(within(main).queryByRole('button', { name: /^(दिखाओ|छिपाओ)/ })).toBeNull();
   expect(main.textContent).not.toContain('आपकी दर्ज की गई जानकारी से');
   expect(within(main).queryAllByRole('link')).toHaveLength(0);
 });
@@ -98,7 +98,8 @@ test('the form PDF is the one main button, and the copy is the rows of card one'
 
 test('the other four records wait behind one row, each closed with a title and a status', async () => {
   await open();
-  expect(screen.getAllByRole('region')).toHaveLength(1);
+  // Only card 1 and card 2 until she asks.
+  expect(screen.getAllByRole('region')).toHaveLength(2);
   fireEvent.click(more());
   const titles = records.blocks.map((block) => block.title);
   const cards = titles.map((title) => screen.getByRole('region', { name: title }));

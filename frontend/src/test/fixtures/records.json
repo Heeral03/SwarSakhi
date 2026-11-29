@@ -410,7 +410,274 @@
     "note": "आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है",
     "link": null
    }
-  ]
+  ],
+  "still_to_fill": [
+   {
+    "key": "a_pads",
+    "label": "रक्तस्राव, दिन में कितने पैड बदलती है",
+    "type": "number"
+   },
+   {
+    "key": "a_crying",
+    "label": "क्या बच्चा लगातार रो रहा है या दिन में 6 बार से कम पेशाब कर रहा है",
+    "type": "yes_no"
+   },
+   {
+    "key": "c_jaundice",
+    "label": "आँखों या त्वचा में पीलापन (पीलिया)",
+    "type": "yes_no"
+   },
+   {
+    "key": "a_warm",
+    "label": "ठंड के मौसम में क्या बच्चे को गरम रखा जा रहा है (माँ के पास, कपड़े पहनाकर और ठीक से लपेटकर)",
+    "type": "yes_no_na"
+   },
+   {
+    "key": "b_discharge",
+    "label": "बदबूदार स्राव और 100°F (37.8°C) से ज़्यादा बुखार",
+    "type": "yes_no"
+   },
+   {
+    "key": "b_speech_fits",
+    "label": "क्या माँ अजीब तरह से बोल रही है या उसे दौरे पड़ रहे हैं",
+    "type": "yes_no"
+   },
+   {
+    "key": "b_milk",
+    "label": "प्रसव के बाद से दूध नहीं आया या माँ को दूध कम लगता है",
+    "type": "yes_no"
+   },
+   {
+    "key": "b_breast",
+    "label": "निप्पल में दरार / स्तनों में दर्द और/या भारीपन",
+    "type": "yes_no"
+   },
+   {
+    "key": "c_skin_fold",
+    "label": "त्वचा की सिलवट (जाँघ/बगल/कूल्हे) में दरार या लाली",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_limp",
+    "label": "सभी हाथ-पैर ढीले",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_feeding_less",
+    "label": "दूध पीना कम / बंद",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_cry_weak",
+    "label": "रोना कमज़ोर / बंद",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_abdomen_vomit",
+    "label": "पेट फूला हुआ या \"माँ कहती है कि बच्चा बार-बार उल्टी करता है\"",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_cold_or_fever",
+    "label": "माँ कहती है \"बच्चा छूने पर ठंडा है\" या बच्चे का तापमान 99°F (37.2°C) से ऊपर",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_chest_indrawing",
+    "label": "छाती का अंदर धँसना",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_umbilicus_pus",
+    "label": "नाभि पर मवाद",
+    "type": "yes_no"
+   },
+   {
+    "key": "action_taken",
+    "label": "आशा की कार्रवाई / क्या किया गया",
+    "type": "text"
+   }
+  ],
+  "ask_now": [
+   "a_pads",
+   "a_crying",
+   "c_jaundice"
+  ],
+  "questions": [
+   {
+    "key": "a_meals",
+    "label": "24 घंटे में माँ कितनी बार पूरा खाना खाती है",
+    "type": "number",
+    "group": "माँ से पूछो",
+    "unit": "बार",
+    "answer": "3",
+    "answer_words": "3 बार"
+   },
+   {
+    "key": "a_pads",
+    "label": "रक्तस्राव, दिन में कितने पैड बदलती है",
+    "type": "number",
+    "group": "माँ से पूछो",
+    "unit": "पैड",
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "a_crying",
+    "label": "क्या बच्चा लगातार रो रहा है या दिन में 6 बार से कम पेशाब कर रहा है",
+    "type": "yes_no",
+    "group": "माँ से पूछो",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "c_pustules",
+    "label": "त्वचा पर मवाद भरे दाने",
+    "type": "yes_no",
+    "group": "बच्चे की जाँच",
+    "unit": null,
+    "answer": "no",
+    "answer_words": "नहीं"
+   },
+   {
+    "key": "c_jaundice",
+    "label": "आँखों या त्वचा में पीलापन (पीलिया)",
+    "type": "yes_no",
+    "group": "बच्चे की जाँच",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "a_warm",
+    "label": "ठंड के मौसम में क्या बच्चे को गरम रखा जा रहा है (माँ के पास, कपड़े पहनाकर और ठीक से लपेटकर)",
+    "type": "yes_no_na",
+    "group": "माँ से पूछो",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_discharge",
+    "label": "बदबूदार स्राव और 100°F (37.8°C) से ज़्यादा बुखार",
+    "type": "yes_no",
+    "group": "माँ की जाँच",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_speech_fits",
+    "label": "क्या माँ अजीब तरह से बोल रही है या उसे दौरे पड़ रहे हैं",
+    "type": "yes_no",
+    "group": "माँ की जाँच",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_milk",
+    "label": "प्रसव के बाद से दूध नहीं आया या माँ को दूध कम लगता है",
+    "type": "yes_no",
+    "group": "माँ की जाँच",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_breast",
+    "label": "निप्पल में दरार / स्तनों में दर्द और/या भारीपन",
+    "type": "yes_no",
+    "group": "माँ की जाँच",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "c_skin_fold",
+    "label": "त्वचा की सिलवट (जाँघ/बगल/कूल्हे) में दरार या लाली",
+    "type": "yes_no",
+    "group": "बच्चे की जाँच",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_limp",
+    "label": "सभी हाथ-पैर ढीले",
+    "type": "yes_no",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_feeding_less",
+    "label": "दूध पीना कम / बंद",
+    "type": "yes_no",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_cry_weak",
+    "label": "रोना कमज़ोर / बंद",
+    "type": "yes_no",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_abdomen_vomit",
+    "label": "पेट फूला हुआ या \"माँ कहती है कि बच्चा बार-बार उल्टी करता है\"",
+    "type": "yes_no",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_cold_or_fever",
+    "label": "माँ कहती है \"बच्चा छूने पर ठंडा है\" या बच्चे का तापमान 99°F (37.2°C) से ऊपर",
+    "type": "yes_no",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_chest_indrawing",
+    "label": "छाती का अंदर धँसना",
+    "type": "yes_no",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_umbilicus_pus",
+    "label": "नाभि पर मवाद",
+    "type": "yes_no",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "action_taken",
+    "label": "आशा की कार्रवाई / क्या किया गया",
+    "type": "text",
+    "group": "संक्रमण के संकेत और आगे का काम",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   }
+  ],
+  "extra_note": null,
+  "checks": []
  },
  "en": {
   "visit_id": 1,
@@ -823,6 +1090,273 @@
     "note": "Count as of today · not a government report",
     "link": null
    }
-  ]
+  ],
+  "still_to_fill": [
+   {
+    "key": "a_pads",
+    "label": "Bleeding, how many pads are changed in a day",
+    "type": "number"
+   },
+   {
+    "key": "a_crying",
+    "label": "Is baby crying incessantly or passing urine less than 6 times a day",
+    "type": "yes_no"
+   },
+   {
+    "key": "c_jaundice",
+    "label": "Yellowness in eyes or skin (jaundice)",
+    "type": "yes_no"
+   },
+   {
+    "key": "a_warm",
+    "label": "During the cold season is the baby being kept warm (near mother, clothed and wrapped properly)",
+    "type": "yes_no_na"
+   },
+   {
+    "key": "b_discharge",
+    "label": "Foul-smelling discharge and fever more than 100°F (37.8°C)",
+    "type": "yes_no"
+   },
+   {
+    "key": "b_speech_fits",
+    "label": "Is mother speaking abnormally or having fits",
+    "type": "yes_no"
+   },
+   {
+    "key": "b_milk",
+    "label": "No milk since delivery or perceives breast milk to be less",
+    "type": "yes_no"
+   },
+   {
+    "key": "b_breast",
+    "label": "Cracked nipples / painful and/or engorged breast",
+    "type": "yes_no"
+   },
+   {
+    "key": "c_skin_fold",
+    "label": "Cracks or redness on the skin fold (thigh/axilla/buttock)",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_limp",
+    "label": "All limbs limp",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_feeding_less",
+    "label": "Feeding less / stopped",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_cry_weak",
+    "label": "Cry weak / stopped",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_abdomen_vomit",
+    "label": "Distended abdomen or \"mother says baby vomits often\"",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_cold_or_fever",
+    "label": "Mother says \"baby is cold to touch\" or baby's temperature above 99°F (37.2°C)",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_chest_indrawing",
+    "label": "Chest indrawing",
+    "type": "yes_no"
+   },
+   {
+    "key": "d_umbilicus_pus",
+    "label": "Pus on umbilicus",
+    "type": "yes_no"
+   },
+   {
+    "key": "action_taken",
+    "label": "Action by the ASHA / Action taken",
+    "type": "text"
+   }
+  ],
+  "ask_now": [
+   "a_pads",
+   "a_crying",
+   "c_jaundice"
+  ],
+  "questions": [
+   {
+    "key": "a_meals",
+    "label": "No. of times mother takes full meal in 24 hrs",
+    "type": "number",
+    "group": "Ask the mother",
+    "unit": "times",
+    "answer": "3",
+    "answer_words": "3 times"
+   },
+   {
+    "key": "a_pads",
+    "label": "Bleeding, how many pads are changed in a day",
+    "type": "number",
+    "group": "Ask the mother",
+    "unit": "pads",
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "a_crying",
+    "label": "Is baby crying incessantly or passing urine less than 6 times a day",
+    "type": "yes_no",
+    "group": "Ask the mother",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "c_pustules",
+    "label": "Skin, pus-filled pustules",
+    "type": "yes_no",
+    "group": "Examination of baby",
+    "unit": null,
+    "answer": "no",
+    "answer_words": "No"
+   },
+   {
+    "key": "c_jaundice",
+    "label": "Yellowness in eyes or skin (jaundice)",
+    "type": "yes_no",
+    "group": "Examination of baby",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "a_warm",
+    "label": "During the cold season is the baby being kept warm (near mother, clothed and wrapped properly)",
+    "type": "yes_no_na",
+    "group": "Ask the mother",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_discharge",
+    "label": "Foul-smelling discharge and fever more than 100°F (37.8°C)",
+    "type": "yes_no",
+    "group": "Examination of mother",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_speech_fits",
+    "label": "Is mother speaking abnormally or having fits",
+    "type": "yes_no",
+    "group": "Examination of mother",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_milk",
+    "label": "No milk since delivery or perceives breast milk to be less",
+    "type": "yes_no",
+    "group": "Examination of mother",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "b_breast",
+    "label": "Cracked nipples / painful and/or engorged breast",
+    "type": "yes_no",
+    "group": "Examination of mother",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "c_skin_fold",
+    "label": "Cracks or redness on the skin fold (thigh/axilla/buttock)",
+    "type": "yes_no",
+    "group": "Examination of baby",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_limp",
+    "label": "All limbs limp",
+    "type": "yes_no",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_feeding_less",
+    "label": "Feeding less / stopped",
+    "type": "yes_no",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_cry_weak",
+    "label": "Cry weak / stopped",
+    "type": "yes_no",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_abdomen_vomit",
+    "label": "Distended abdomen or \"mother says baby vomits often\"",
+    "type": "yes_no",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_cold_or_fever",
+    "label": "Mother says \"baby is cold to touch\" or baby's temperature above 99°F (37.2°C)",
+    "type": "yes_no",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_chest_indrawing",
+    "label": "Chest indrawing",
+    "type": "yes_no",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "d_umbilicus_pus",
+    "label": "Pus on umbilicus",
+    "type": "yes_no",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   },
+   {
+    "key": "action_taken",
+    "label": "Action by the ASHA / Action taken",
+    "type": "text",
+    "group": "Signs of sepsis and follow-up",
+    "unit": null,
+    "answer": null,
+    "answer_words": null
+   }
+  ],
+  "extra_note": null,
+  "checks": []
  }
 }

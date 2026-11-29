@@ -127,6 +127,9 @@ class Visit(SQLModel, table=True):
     is_mock: Optional[bool] = None  # P7: from a canned result (sample or demo data). Empty = older.
     created_at: datetime = Field(default_factory=utcnow)
     saved_at: Optional[datetime] = None
+    # Added in P13: form questions the ASHA answered herself, a JSON list of
+    # {key, value, by: "asha", time}. Never AI-extracted; see services/form_answers.py.
+    form_answers: Optional[str] = None
 
 
 class VisitField(SQLModel, table=True):
