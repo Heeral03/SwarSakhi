@@ -517,6 +517,26 @@ class VisitOutput(BaseModel):
     follow_ups: list[FollowUpItem]
 
 
+class RecordBlock(BaseModel):
+    """One of the five records made from a saved visit."""
+
+    key: Literal["form_line", "diary_line", "history_entry", "next_visit", "monthly_effect"]
+    title_hi: str
+    status: Literal["generated", "draft"]
+    text: Optional[str]
+    sources: list[str]  # the saved field keys whose values are in the text
+    copyable: bool  # only when there is text
+    note_hi: Optional[str] = None  # what has not been checked, or what the text depends on
+    link: Optional[str] = None  # an existing screen of the app
+
+
+class VisitRecords(BaseModel):
+    """GET /api/visits/{id}/records"""
+
+    visit_id: int
+    blocks: list[RecordBlock]
+
+
 class LoginRequest(BaseModel):
     asha_id: int = Field(ge=1, le=2**31)
     # Not limited here on purpose: anything that is not the PIN is simply a wrong PIN.

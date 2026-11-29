@@ -54,12 +54,17 @@ def month_visits(
 
 
 def monthly_summary(
-    session: Session, asha_id: int, month: str, today: date, rules: Rules, zone: tzinfo | None = None
+    session: Session, asha_id: int, month: str, today: date, rules: Rules, zone: tzinfo | None = None,
+    *, exclude_visit_id: int | None = None,
 ) -> MonthlySummary:
     """Counts for `month` ("YYYY-MM"), by the local date each visit was saved. `overdue_now`
-    is as of `today`, whatever the month. A month with nothing in it gives zeros."""
+    is as of `today`, whatever the month. A month with nothing in it gives zeros.
+
+    `exclude_visit_id` leaves one visit out of the month's counts, to show what it added.
+    It does not change overdue_now."""
     homes = session.exec(select(Household).where(Household.asha_id == asha_id)).all()
     visits = _in_month(session, asha_id, {home.id for home in homes}, month, zone)
+    visits = [visit for visit in visits if visit.id != exclude_visit_id]
     danger, not_taken = set(), set()
     ids = [visit.id for visit in visits]
     for field in session.exec(select(VisitField).where(VisitField.visit_id.in_(ids))):

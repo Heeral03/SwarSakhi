@@ -20,7 +20,9 @@ from app.schemas import (
     ExtractRequest,
     SavedVisit,
     VisitOutput,
+    VisitRecords,
 )
+from app.services.annexure import FormFormatError
 from app.services.confirm import check_confirmation
 from app.services.daily_cap import CappedClient, DailyCapReached
 from app.services.extraction import extract
@@ -28,6 +30,7 @@ from app.services.llm_client import ExtractionClient, ExtractionError, RateLimit
 from app.services.output_blocks import Lang
 from app.services.rules import load_rules
 from app.services.scheduling import visit_days
+from app.services.visit_records import visit_records
 from app.services.visits import read_visit, save_visit, visit_output
 
 logger = logging.getLogger(__name__)
@@ -116,3 +119,19 @@ def get_output(
 ) -> VisitOutput:
     visit, home = owned_visit(session, asha, visit_id)
     return visit_output(session, visit, home, today, load_rules(), lang)
+
+
+@router.get("/{visit_id}/records", response_model=VisitRecords)
+def get_records(
+    visit_id: int,
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    asha: Asha = Depends(current_asha),
+) -> VisitRecords:
+    """Five views of one saved visit. Reads only."""
+    visit, home = owned_visit(session, asha, visit_id)
+    try:
+        return visit_records(session, visit, home, today, load_rules())
+    except FormFormatError as exc:
+        logger.error("visit records: %s", exc)  # about the format file only
+        raise HTTPException(status_code=503, detail={"code": "form_format"}) from None
