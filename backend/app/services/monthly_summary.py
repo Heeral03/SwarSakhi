@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 from app.models import Household, Visit, VisitField
 from app.schemas import MonthlySummary, ReportVisit
 from app.services.extraction import DANGER_SIGN_FIELD
+from app.services.names import Lang, household_names
 from app.services.records import local_time, saved_days
 from app.services.rules import Rules
 from app.services.scheduling import due_visits
@@ -38,7 +39,7 @@ def _in_month(
 
 
 def month_visits(
-    session: Session, asha_id: int, month: str, zone: tzinfo | None = None
+    session: Session, asha_id: int, month: str, zone: tzinfo | None = None, lang: Lang = "hi"
 ) -> list[ReportVisit]:
     """The visits behind the month's count, newest first, so each can be opened and copied."""
     homes = {h.id: h for h in session.exec(select(Household).where(Household.asha_id == asha_id))}
@@ -48,6 +49,7 @@ def month_visits(
             visit_id=v.id, household_id=v.household_id, visit_day=v.visit_day,
             saved_on=local_time(v.saved_at, zone).date(), mother_name=homes[v.household_id].mother_name,
             baby_name=homes[v.household_id].baby_name, twin_order=homes[v.household_id].twin_order,
+            **household_names(session, homes[v.household_id], lang),
         )
         for v in sorted(visits, key=lambda v: (v.saved_at, v.id), reverse=True)
     ]

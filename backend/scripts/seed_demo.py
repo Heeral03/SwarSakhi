@@ -13,7 +13,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlmodel import Session, select
 
 from app.db import create_db_and_tables, engine
-from app.demo import HISTORY_MOTHERS, PREGNANT_MOTHERS
+from app.demo import ENGLISH, HISTORY_MOTHERS, PREGNANT_MOTHERS
 from app.models import Asha, Household, Mother, Visit
 from app.routers.form import form_fields
 from app.schemas import (
@@ -108,7 +108,8 @@ def _demo_baby(session: Session, asha: Asha, mother: str, born: date, today: dat
         return made
     # A new profile even if she has a real woman of this name: demo data never joins hers.
     request = RegisterBaby(
-        mother_name=mother, birth_date=born, delivery_place="institution", family_note=NOTE, new_mother=True
+        mother_name=mother, mother_name_other=ENGLISH[mother], birth_date=born, delivery_place="institution",
+        family_note=NOTE, new_mother=True,
     )
     try:
         return registration.register(session, asha, request, today, datetime.now(timezone.utc))
@@ -131,7 +132,10 @@ def _demo_pregnancies(session: Session, asha: Asha, names: tuple[str, ...], toda
         if session.exec(query).first():
             continue
         now = datetime.now(timezone.utc)
-        request = RegisterPregnancy(name=name, note=NOTE, edd=today + timedelta(days=45 + 60 * number), new_mother=True)
+        request = RegisterPregnancy(
+            name=name, name_other=ENGLISH[name], note=NOTE, edd=today + timedelta(days=45 + 60 * number),
+            new_mother=True,
+        )
         woman = mothers.register_pregnancy(session, asha, request, today, now)
         for ago, text in ((35, "डेमो: पहली ANC विज़िट लिखी"), (6, "डेमो: कार्ड देखा")):
             entry = MotherEntry(kind="anc", entry_date=today - timedelta(days=ago), note=text)

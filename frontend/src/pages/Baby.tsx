@@ -8,7 +8,7 @@ import StatusPill, { type PillStatus } from '../components/StatusPill';
 import { api } from '../lib/api';
 import { formatDate, formatShortDate } from '../lib/format';
 import { t } from '../lib/i18n';
-import { babyName } from '../lib/register';
+import { babyName, motherName, villageName } from '../lib/register';
 import type { BabyDetail, VisitState } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
@@ -21,9 +21,9 @@ function About({ baby }: { baby: BabyDetail }) {
   return (
     <div className="break-words rounded-card border border-border bg-surface p-3">
       <p className="font-semibold">{babyName(baby)}</p>
-      <p>{t('home.mother', { name: baby.mother_name })}</p>
+      <p>{t('home.mother', { name: motherName(baby) })}</p>
       <p>{t('baby.born', { date: formatDate(baby.birth_date) })} · {t(`place.${baby.delivery_place}`)}</p>
-      <p>{t(`sex.${baby.baby_sex}`)} · {baby.village}</p>
+      <p>{t(`sex.${baby.baby_sex}`)} · {villageName(baby)}</p>
       {baby.family_note && <p className="mt-1 whitespace-pre-wrap text-small text-muted">{baby.family_note}</p>}
     </div>
   );

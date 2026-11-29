@@ -236,6 +236,8 @@ const en = {
   'register.title': 'Add a new baby',
   'register.mother': 'Mother\'s name',
   'register.babyName': 'Baby\'s name (optional)',
+  'register.otherScript': 'Name in the other script (optional)',
+  'register.babyOtherScript': 'Baby\'s name in the other script (optional)',
   'register.sex': 'Girl or boy',
   'sex.girl': 'Girl',
   'sex.boy': 'Boy',
@@ -621,6 +623,8 @@ const hi: Record<TranslationKey, string> = {
   'register.title': 'नया बच्चा जोड़ो',
   'register.mother': 'माँ का नाम',
   'register.babyName': 'बच्चे का नाम (चाहो तो)',
+  'register.otherScript': 'दूसरी लिपि में नाम (चाहो तो)', // TODO(verify) Hindi
+  'register.babyOtherScript': 'दूसरी लिपि में बच्चे का नाम (चाहो तो)', // TODO(verify) Hindi
   'register.sex': 'लड़की या लड़का',
   'sex.girl': 'लड़की',
   'sex.boy': 'लड़का',

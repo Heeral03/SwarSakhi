@@ -8,7 +8,7 @@ import StatusPill, { type PillStatus } from '../components/StatusPill';
 import { api } from '../lib/api';
 import { formatDate, formatShortDate } from '../lib/format';
 import { t } from '../lib/i18n';
-import { babyName, babyWord, motherTitle } from '../lib/register';
+import { babyGiven, babyName, babyWord, motherTitle, womanName, womanVillage } from '../lib/register';
 import type { MotherRow, RecordRow, RecordStatus } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
@@ -34,17 +34,17 @@ export default function Records() {
   const source = showing === 'mothers' ? mothers : babies;
   // Newest saved first (ids only grow), so what she just added is at the top.
   const newest = (a: { id: number }, b: { id: number }) => b.id - a.id;
-  const shownMothers = mothers.data?.filter((m) => contains([m.name], wanted)).sort(newest) ?? [];
+  const shownMothers = mothers.data?.filter((m) => contains([womanName(m), m.name], wanted)).sort(newest) ?? [];
   // The shown name (with a twin number), the given name and the mother's name.
   const shownBabies =
-    babies.data?.filter((b) => contains([motherTitle(b), babyName(b), b.baby_name, b.mother_name], wanted)).sort(newest) ?? [];
+    babies.data?.filter((b) => contains([motherTitle(b), babyName(b), babyGiven(b), b.baby_name, b.mother_name], wanted)).sort(newest) ?? [];
   const nothingFound = (showing === 'mothers' ? shownMothers : shownBabies).length === 0;
   const counted = (label: string, count?: number) => (count === undefined ? label : `${label} (${count})`);
 
   const motherCard = (mother: MotherRow) => (
     <li key={mother.id}>
-      <PersonCard name={mother.name} chip={<StatusPill status={mother.status} />} onClick={() => navigate(`/mother/${mother.id}`)}>
-        <span className="block break-words text-small text-muted">{mother.village}</span>
+      <PersonCard name={womanName(mother)} chip={<StatusPill status={mother.status} />} onClick={() => navigate(`/mother/${mother.id}`)}>
+        <span className="block break-words text-small text-muted">{womanVillage(mother)}</span>
         {mother.edd && (
           <span className="block text-small font-semibold text-primary">{t('records.edd', { date: formatDate(mother.edd) })}</span>
         )}

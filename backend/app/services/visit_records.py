@@ -133,7 +133,7 @@ def _due_words(coming, today: date, lang: Lang) -> str:
 
 
 def _diary_line(
-    saved: Saved, home: Household, visit: Visit, saved_on: date, today: date, coming
+    session: Session, saved: Saved, home: Household, visit: Visit, saved_on: date, today: date, coming
 ) -> RecordBlock:
     lang = saved.lang
     danger = saved.danger_answer()
@@ -142,7 +142,7 @@ def _diary_line(
         following = f"{say(lang, 'visit_day', day=coming.visit_day)}, {_due_words(coming, today, lang)}"
     lines = [
         _line(say(lang, "date"), long_date(saved_on, lang)),
-        _line(say(lang, "baby"), baby_name(home, lang)),
+        _line(say(lang, "baby"), baby_name(session, home, lang)),
         _line(say(lang, "day"), str(visit.visit_day)),
         _field_line(saved, say(lang, "weight"), "baby_weight"),
         _field_line(saved, say(lang, "temperature"), "baby_temperature"),
@@ -224,7 +224,7 @@ def visit_records(
         visit_id=visit.id,
         blocks=[
             _form_line(saved, form, visit.visit_day),
-            _diary_line(saved, home, visit, saved_on, today, coming),
+            _diary_line(session, saved, home, visit, saved_on, today, coming),
             _history_entry(saved, home, visit, saved_on),
             _next_visit(session, saved, home, saved_on, today, coming),
             _monthly_effect(session, saved, visit, saved_on, today, zone),

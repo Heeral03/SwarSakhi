@@ -1,7 +1,25 @@
 // Mirrors backend/app/schemas.py. Keep in sync by hand.
 
+/** The names to show, in the language asked for. The other fields stay as stored. */
+export interface HomeNames {
+  /** The baby's given name in that language. */
+  display_name?: string;
+  mother_display_name?: string;
+  display_village?: string;
+}
+
+/** The same for a woman or an ASHA. */
+export interface PlaceNames {
+  display_name?: string;
+  display_village?: string;
+}
+
 /** The logged-in ASHA. */
-export interface Me {
+export interface Me extends PlaceNames {
+  name_hi?: string | null;
+  name_en?: string | null;
+  village_hi?: string | null;
+  village_en?: string | null;
   asha_id: number;
   name: string;
   village_or_ward: string;
@@ -18,7 +36,7 @@ export type DueState = 'overdue' | 'due' | 'later';
 export type RecordStatus = 'pending' | 'all_done' | 'over_42';
 
 /** One row of GET /api/households/records: every one of her babies. */
-export interface RecordRow {
+export interface RecordRow extends HomeNames {
   id: number;
   mother_name: string;
   baby_name: string;
@@ -43,7 +61,7 @@ export interface SavedVisitRow {
 }
 
 /** One row of GET /api/reports/visits: a saved visit of the month. */
-export interface ReportVisit {
+export interface ReportVisit extends HomeNames {
   visit_id: number;
   household_id: number;
   visit_day: number;
@@ -65,7 +83,7 @@ export interface MonthlySummary {
 }
 
 /** One row of GET /api/households. */
-export interface HouseholdSummary {
+export interface HouseholdSummary extends HomeNames {
   id: number;
   mother_name: string;
   baby_name: string;
@@ -87,6 +105,9 @@ export type DeliveryPlace = 'home' | 'institution';
 export interface RegisterBaby {
   mother_name: string;
   baby_name: string;
+  /** The same names in the other script, if she typed them. */
+  mother_name_other?: string;
+  baby_name_other?: string;
   baby_sex: BabySex;
   birth_date: string; // YYYY-MM-DD
   delivery_place: DeliveryPlace;
@@ -102,7 +123,9 @@ export interface RegisterBaby {
 }
 
 /** One baby with the whole visit schedule. */
-export interface BabyDetail extends Omit<RegisterBaby, 'twin' | 'twin_order' | 'mother_id' | 'new_mother'> {
+export interface BabyDetail extends
+  Omit<RegisterBaby, 'twin' | 'twin_order' | 'mother_id' | 'new_mother' | 'mother_name_other' | 'baby_name_other'>,
+  HomeNames {
   id: number;
   mother_id?: number | null;
   twin_order: number | null;
@@ -231,7 +254,7 @@ export interface SavedField {
 }
 
 /** GET /api/visits/{id} */
-export interface SavedVisit {
+export interface SavedVisit extends HomeNames {
   id: number;
   household_id: number;
   mother_name: string;
@@ -310,7 +333,7 @@ export interface VisitRecords {
 }
 
 /** GET /api/visits/{id}/output */
-export interface VisitOutput {
+export interface VisitOutput extends HomeNames {
   visit_id: number;
   household_id: number;
   mother_name: string;
@@ -331,7 +354,7 @@ export interface ExtractionResult {
 export type MotherStatus = 'pregnant' | 'mother';
 
 /** One row of GET /api/mothers. */
-export interface MotherRow {
+export interface MotherRow extends PlaceNames {
   id: number;
   name: string;
   village: string;
@@ -363,7 +386,7 @@ export interface CareEntry {
   pregnancy_id?: number | null;
 }
 
-export interface MotherVisit {
+export interface MotherVisit extends HomeNames {
   visit_id: number;
   household_id: number;
   visit_day: number;
@@ -372,7 +395,7 @@ export interface MotherVisit {
   twin_order: number | null;
 }
 
-export interface MotherDetail {
+export interface MotherDetail extends PlaceNames {
   id: number;
   name: string;
   village: string;
@@ -385,7 +408,7 @@ export interface MotherDetail {
 }
 
 /** Sent back when a name is already on the list, so she can say which woman it is. */
-export interface MotherBrief {
+export interface MotherBrief extends PlaceNames {
   id: number;
   name: string;
   village: string;
@@ -395,6 +418,7 @@ export interface MotherBrief {
 
 export interface RegisterPregnancy {
   name: string;
+  name_other?: string;
   village: string;
   note: string;
   edd: string | null;

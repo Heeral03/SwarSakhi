@@ -10,16 +10,14 @@ import json
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date
-from typing import Literal
 
 from sqlmodel import Session, select
 
 from app.models import Household, Visit, VisitField
 from app.services.extraction import DANGER_SIGN_FIELD
+from app.services.names import Lang, household_names
 from app.services.output_blocks import words_agree
 from app.services.rules import FieldSpec, Rules, field_specs
-
-Lang = Literal["hi", "en"]
 
 TEXT: dict[str, dict[str, str]] = {
     "hi": {
@@ -190,8 +188,9 @@ def month_name(value: date, lang: Lang) -> str:
     return f"{_MONTHS[lang][value.month - 1]} {value.year}"
 
 
-def baby_name(home: Household, lang: Lang) -> str:
-    name = home.baby_name or say(lang, "baby_of", mother=home.mother_name)
+def baby_name(session: Session, home: Household, lang: Lang) -> str:
+    names = household_names(session, home, lang)
+    name = names["display_name"] or say(lang, "baby_of", mother=names["mother_display_name"])
     return say(lang, "twin", name=name, order=home.twin_order) if home.twin_order else name
 
 

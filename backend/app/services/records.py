@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 
 from app.models import Household, Visit, VisitField
 from app.schemas import RecordRow, SavedVisitRow
+from app.services.names import Lang, household_names
 from app.services.rules import Rules
 from app.services.scheduling import next_visit, visit_days
 
@@ -20,7 +21,9 @@ def saved_days(session: Session, asha_id: int) -> dict[int, set[int]]:
     return found
 
 
-def record_rows(session: Session, asha_id: int, today: date, rules: Rules) -> list[RecordRow]:
+def record_rows(
+    session: Session, asha_id: int, today: date, rules: Rules, lang: Lang = "hi"
+) -> list[RecordRow]:
     """All her babies. "all_done": every visit saved. "over_42": past the last visit day with
     visits not saved, or registered too old for any. "pending": visits still to come or late."""
     done = saved_days(session, asha_id)
@@ -37,6 +40,7 @@ def record_rows(session: Session, asha_id: int, today: date, rules: Rules) -> li
         rows.append(RecordRow(
             id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
             twin_order=home.twin_order, mother_id=home.mother_id, baby_sex=home.baby_sex,
+            **household_names(session, home, lang),
             birth_date=home.birth_date, age_days=age, status=status,
             next_visit_day=coming.visit_day if coming else None,
             next_visit_due=coming.due_date if coming else None,

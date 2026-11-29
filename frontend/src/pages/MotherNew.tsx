@@ -7,7 +7,7 @@ import PageHeader from '../components/PageHeader';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { t, type TranslationKey } from '../lib/i18n';
-import { addDays, MAX_NAME, MAX_NOTE, textProblem, todayIso } from '../lib/register';
+import { addDays, ashaVillage, MAX_NAME, MAX_NOTE, textProblem, todayIso } from '../lib/register';
 import type { MotherBrief } from '../lib/types';
 
 const box = 'mt-1 block w-full min-w-0 rounded-card border border-border bg-surface p-3 text-base';
@@ -19,6 +19,7 @@ export default function MotherNew() {
   const { state } = useAuth();
   const from = (useLocation().state as { backTo?: string } | null)?.backTo ?? '/add';
   const [name, setName] = useState('');
+  const [nameOther, setNameOther] = useState('');
   const [village, setVillage] = useState<string | null>(null);
   const [edd, setEdd] = useState('');
   const [note, setNote] = useState('');
@@ -30,9 +31,12 @@ export default function MotherNew() {
   useEffect(() => window.scrollTo(0, 0), []);
 
   const shownVillage = village ?? (state.status === 'in' ? state.asha.village_or_ward : '');
+  // Untouched, the box shows her village in the chosen language; the stored spelling is sent.
+  const villageBox = village ?? (state.status === 'in' ? ashaVillage(state.asha) : '');
   const nameProblem = name.trim() ? textProblem(name, MAX_NAME) : { key: 'register.needMother' as const };
   const noteProblem = textProblem(note, MAX_NOTE);
-  const ready = !nameProblem && !noteProblem && !textProblem(shownVillage, MAX_NAME);
+  const otherProblem = textProblem(nameOther, MAX_NAME);
+  const ready = !nameProblem && !otherProblem && !noteProblem && !textProblem(shownVillage, MAX_NAME);
   const today = todayIso();
 
   function edited() {
@@ -48,7 +52,7 @@ export default function MotherNew() {
     setAsked(null);
     try {
       const mother = await api.registerPregnancy({
-        name, village: shownVillage, note, edd: edd || null, ...choice,
+        name, village: shownVillage, note, edd: edd || null, ...(nameOther.trim() ? { name_other: nameOther } : {}), ...choice,
       });
       navigate(`/mother/${mother.id}`, { replace: true, state: { justSaved: true } });
     } catch (error) {
@@ -76,6 +80,11 @@ export default function MotherNew() {
           {nameProblem && <p className="mt-1 text-small text-attention-text">{t(nameProblem.key, 'max' in nameProblem ? { max: nameProblem.max! } : {})}</p>}
         </div>
         <div>
+          <label htmlFor="nameOther" className="block font-semibold">{t('register.otherScript')}</label>
+          <input id="nameOther" type="text" value={nameOther} onChange={(e) => { setNameOther(e.target.value); edited(); }} className={box} {...asSpoken} />
+          {otherProblem && <p className="mt-1 text-small text-attention-text">{t(otherProblem.key, otherProblem.max ? { max: otherProblem.max } : {})}</p>}
+        </div>
+        <div>
           <label htmlFor="edd" className="block font-semibold">{t('mother.edd')}</label>
           <input id="edd" type="date" min={addDays(today, -60)} max={addDays(today, 300)} value={edd} onChange={(e) => { setEdd(e.target.value); edited(); }} className={`${box} min-h-tap`} />
           <p className="mt-1 text-small text-muted">{t('mother.eddNote')}</p>
@@ -85,7 +94,7 @@ export default function MotherNew() {
             <div>
               <label htmlFor="village" className="block font-semibold">{t('register.village')}</label>
               <p className="text-small text-muted">{t('register.speak')}</p>
-              <input id="village" type="text" value={shownVillage} onChange={(e) => { setVillage(e.target.value); edited(); }} className={box} {...asSpoken} />
+              <input id="village" type="text" value={villageBox} onChange={(e) => { setVillage(e.target.value); edited(); }} className={box} {...asSpoken} />
             </div>
         <div>
           <label htmlFor="note" className="block font-semibold">{t('register.note')}</label>

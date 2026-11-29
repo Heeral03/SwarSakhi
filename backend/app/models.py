@@ -21,6 +21,11 @@ class Asha(SQLModel, table=True):
     pin_hash: str  # argon2id; the PIN itself is never stored
     created_at: datetime = Field(default_factory=utcnow)
     is_demo: bool = False  # listed with its PIN on the login screen
+    # Added in P13: the same name and village in each script, only as typed or seeded.
+    name_hi: Optional[str] = None
+    name_en: Optional[str] = None
+    village_hi: Optional[str] = None
+    village_en: Optional[str] = None
 
 
 class RevokedSession(SQLModel, table=True):
@@ -46,6 +51,11 @@ class Mother(SQLModel, table=True):
     village: str
     note: str = ""
     created_at: datetime = Field(default_factory=utcnow)
+    # Added in P13: the same name and village in each script, only as typed or seeded.
+    name_hi: Optional[str] = None
+    name_en: Optional[str] = None
+    village_hi: Optional[str] = None
+    village_en: Optional[str] = None
 
 
 class Pregnancy(SQLModel, table=True):
@@ -97,6 +107,12 @@ class Household(SQLModel, table=True):
     hbnc_closed: Optional[bool] = None  # registered too old for any HBNC visit
     twin_order: Optional[int] = None  # 1 or 2 for twins, so they can be told apart
     mother_id: Optional[int] = Field(default=None, index=True)  # her profile
+    # Added in P13: the baby's name (not the mother's) and the village in each script. The
+    # mother's pair is on her profile.
+    name_hi: Optional[str] = None
+    name_en: Optional[str] = None
+    village_hi: Optional[str] = None
+    village_en: Optional[str] = None
 
 
 class Visit(SQLModel, table=True):

@@ -93,7 +93,11 @@ def logged_in(who: dict) -> TestClient:
 
 def test_login_sets_a_locked_down_cookie_and_me_answers(world) -> None:
     http, response = login(world["a"])
-    assert response.json() == {"asha_id": world["a"]["asha"], "name": "Test ASHA a", "village_or_ward": "Village a"}
+    assert response.json() == {
+        "asha_id": world["a"]["asha"], "name": "Test ASHA a", "village_or_ward": "Village a",
+        "display_name": "Test ASHA a", "display_village": "Village a",
+        "name_hi": None, "name_en": None, "village_hi": None, "village_en": None,
+    }
     cookie = response.headers["set-cookie"].lower()
     assert "httponly" in cookie and "samesite=strict" in cookie and "max-age=43200" in cookie
     assert "secure" not in cookie  # plain http on localhost

@@ -15,6 +15,7 @@ import { buildCards, type Card } from '../lib/cards';
 import { buildConfirmRequest } from '../lib/confirm';
 import { useDraft, type Draft } from '../lib/draft';
 import { t } from '../lib/i18n';
+import { babyName } from '../lib/register';
 import { DANGER_SIGN_FIELD, isBlocking } from '../lib/review';
 import type { ExtractionResult } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
@@ -30,6 +31,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
   const { setFix, setSigns, markDangerSeen } = useDraft();
   const loadForm = useCallback(() => api.form(result.visit_day), [result.visit_day]);
   const form = useLoad(loadForm);
+  const home = useLoad(api.households).data?.find((house) => house.id === draft.householdId);
 
   const cards = form.data ? buildCards(form.data, result, draft.fixes, draft.signs) : null;
   const waiting = (card: Card) =>
@@ -106,7 +108,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
       <StepBar at={2} />
       <PageHeader
         title={t('review.title')}
-        subtitle={`${draft.babyName} · ${t('home.visitDay', { day: result.visit_day })}`}
+        subtitle={`${home ? babyName(home) : draft.babyName} · ${t('home.visitDay', { day: result.visit_day })}`}
         backTo={`/visit/${draft.householdId}`}
       />
       <DemoNotice sample={draft.sample} />

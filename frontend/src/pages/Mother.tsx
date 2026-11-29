@@ -12,7 +12,7 @@ import StatusPill from '../components/StatusPill';
 import { api } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { t } from '../lib/i18n';
-import { babyName, babyWord, todayIso } from '../lib/register';
+import { babyName, babyWord, todayIso, womanName, womanVillage } from '../lib/register';
 import type { CareEntry, DeliveryPlace, MotherDetail, MotherEntryKind } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
@@ -87,7 +87,7 @@ function history(mother: MotherDetail): Moment[] {
     ...mother.entries.map((e) => ({ key: `e${e.id}`, date: e.entry_date, title: entryTitle(e), text: e.note })),
     ...mother.visits.map((v) => ({
       key: `v${v.visit_id}`, date: v.saved_on, title: t('entry.hbnc', { day: v.visit_day }), visitId: v.visit_id,
-      text: babyName({ ...v, mother_name: mother.name }),
+      text: babyName({ ...v, mother_name: mother.name, mother_display_name: womanName(mother) }),
     })),
     ...pregnancies,
   ].sort((a, b) => b.date.localeCompare(a.date));
@@ -130,8 +130,8 @@ function Record({ mother, reload }: { mother: MotherDetail; reload: () => void }
       <DetailList
         title={t('saved.details')}
         rows={[
-          [t('mother.name'), mother.name],
-          [t('register.village'), mother.village],
+          [t('mother.name'), womanName(mother)],
+          [t('register.village'), womanVillage(mother)],
           [t('register.note'), mother.note],
           [t('mother.eddLabel'), latest?.edd ? formatDate(latest.edd) : ''],
           ...(delivered?.delivery_date
@@ -217,9 +217,9 @@ export default function Mother() {
       {justSaved && <SavedBanner place={t('cat.mothers')} />}
       {data && (
         <div className="flex items-center gap-3">
-          <Avatar name={data.name} large />
+          <Avatar name={womanName(data)} large />
           <div className="min-w-0">
-            <h1 className="break-words">{data.name}</h1>
+            <h1 className="break-words">{womanName(data)}</h1>
             <StatusPill status={data.status} />
           </div>
         </div>

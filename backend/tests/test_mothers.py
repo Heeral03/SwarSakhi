@@ -86,7 +86,8 @@ def test_a_name_already_on_her_list_is_asked_about_not_merged(api, session) -> N
     response = api.post(MOTHERS, json={"name": "सुनीता  देवी।"})
     assert response.status_code == 409
     assert response.json()["detail"] == {"problem": "mother_exists", "mothers": [
-        {"id": first["id"], "name": "सुनीता देवी", "village": "मानपुरा", "baby_count": 0, "pregnant": True}]}
+        {"id": first["id"], "name": "सुनीता देवी", "village": "मानपुरा", "baby_count": 0, "pregnant": True,
+         "display_name": "सुनीता देवी", "display_village": "मानपुरा"}]}
     # "No, another woman": a second profile, on purpose.
     second = pregnant(api, "सुनीता देवी", new_mother=True)
     assert second["id"] != first["id"]

@@ -91,6 +91,7 @@ def test_only_the_required_fields_are_needed(api, session) -> None:
         "birth_date": "2026-03-17", "delivery_place": "institution", "village": "मानपुरा",
         "family_note": "", "twin_order": None, "age_days": 3, "hbnc_closed": False, "can_correct": True,
         "visits": made["visits"], "mother_id": made["mother_id"],
+        "display_name": "", "mother_display_name": "मीरा", "display_village": "मानपुरा",
     }
     row = session.get(Household, made["id"])
     assert (row.asha_id, row.delivery_type, row.hbnc_closed) == (TEST_ASHA_ID, "institutional", False)

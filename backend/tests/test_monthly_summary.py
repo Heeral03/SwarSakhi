@@ -168,7 +168,10 @@ def test_the_month_lists_its_saved_visits_newest_first_with_the_mother(api, sess
     rows = api.get(VISITS_URL, params={"month": "2026-03"}).json()
     assert [(r["household_id"], r["visit_day"], r["saved_on"]) for r in rows] == [
         (two, 7, "2026-03-15"), (one, 3, "2026-03-02")]
-    assert set(rows[0]) == {"visit_id", "household_id", "visit_day", "saved_on", "mother_name", "baby_name", "twin_order"}
+    assert set(rows[0]) == {
+        "visit_id", "household_id", "visit_day", "saved_on", "mother_name", "baby_name", "twin_order",
+        "display_name", "mother_display_name", "display_village",
+    }
     assert rows[0]["mother_name"] == "M"
     assert len(rows) == count(session)["visits_done"]  # the list and the count agree
 

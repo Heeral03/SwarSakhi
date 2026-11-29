@@ -20,6 +20,7 @@ from sqlmodel import Session, select
 from app.models import Asha, FollowUp, Household, Visit
 from app.services.annexure import FormRow, load_form
 from app.services.extraction import DANGER_SIGN_FIELD
+from app.services.names import household_names, person
 from app.services.record_words import Lang, Saved, Value, baby_name, long_date, quoted, say
 from app.services.records import local_time
 from app.services.rules import Rules
@@ -121,15 +122,16 @@ def build_form(
     by_day = {visit.visit_day: saved for visit, saved in visits}
     printed = [row for row in form.rows if not row.is_action]
 
+    names = household_names(session, home, lang)
     data = FormData(
         lang=lang,
         title=say(lang, "pdf.title"),
         header=[
-            (say(lang, "baby"), baby_name(home, lang)),
-            (say(lang, "pdf.mother"), home.mother_name),
+            (say(lang, "baby"), baby_name(session, home, lang)),
+            (say(lang, "pdf.mother"), names["mother_display_name"]),
             (say(lang, "pdf.born"), long_date(home.birth_date, lang)),
-            (say(lang, "pdf.village"), home.village),
-            (say(lang, "pdf.asha"), asha.name),
+            (say(lang, "pdf.village"), names["display_village"]),
+            (say(lang, "pdf.asha"), person(asha, lang)),
             (say(lang, "pdf.place"), say(lang, f"pdf.place.{home.delivery_type}")),
         ],
         days=list(form.columns),

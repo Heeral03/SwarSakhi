@@ -146,7 +146,22 @@ class VisitStatus(BaseModel):
 DueState = Literal["overdue", "due", "later"]
 
 
-class HouseholdSummary(BaseModel):
+class HomeNames(BaseModel):
+    """The names to show, in the language asked for. The other fields stay as stored."""
+
+    display_name: str = ""  # the baby's given name; empty when none was given
+    mother_display_name: str = ""
+    display_village: str = ""
+
+
+class PlaceNames(BaseModel):
+    """The same for a woman or an ASHA."""
+
+    display_name: str = ""
+    display_village: str = ""
+
+
+class HouseholdSummary(HomeNames):
     """One row of GET /api/households."""
 
     id: int
@@ -174,6 +189,9 @@ class RegisterBaby(BaseModel):
 
     mother_name: str
     baby_name: str = ""
+    # The same names in the other script, if she types them. Nothing is transliterated.
+    mother_name_other: str = ""
+    baby_name_other: str = ""
     baby_sex: BabySex = "not_told"
     birth_date: date
     delivery_place: DeliveryPlace
@@ -207,7 +225,7 @@ class CorrectBaby(BaseModel):
     delivery_place: Optional[DeliveryPlace] = None
 
 
-class BabyDetail(BaseModel):
+class BabyDetail(HomeNames):
     id: int
     mother_name: str
     baby_name: str  # may be empty; the screen then shows "<mother>'s baby"
@@ -227,7 +245,7 @@ class BabyDetail(BaseModel):
 RecordStatus = Literal["pending", "all_done", "over_42"]
 
 
-class RecordRow(BaseModel):
+class RecordRow(HomeNames):
     """One row of GET /api/households/records."""
 
     id: int
@@ -252,7 +270,7 @@ class SavedVisitRow(BaseModel):
     reviews_resolved: Optional[int]  # None for visits saved before this was kept
 
 
-class ReportVisit(BaseModel):
+class ReportVisit(HomeNames):
     """One row of GET /api/reports/visits."""
 
     visit_id: int
@@ -285,6 +303,7 @@ class RegisterPregnancy(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = ""
+    name_other: str = ""  # in the other script, if typed
     village: str = ""  # empty = the ASHA's village
     note: str = ""
     edd: Optional[date] = None  # only what is entered; never worked out
@@ -327,7 +346,7 @@ class MotherEntryOut(CareEntryOut):
     pregnancy_id: Optional[int]
 
 
-class MotherRow(BaseModel):
+class MotherRow(PlaceNames):
     id: int
     name: str
     village: str
@@ -344,7 +363,7 @@ class PregnancyOut(BaseModel):
     delivery_place: Optional[str]
 
 
-class MotherVisit(BaseModel):
+class MotherVisit(HomeNames):
     """A saved home visit for one of her babies."""
 
     visit_id: int
@@ -355,7 +374,7 @@ class MotherVisit(BaseModel):
     twin_order: Optional[int]
 
 
-class MotherDetail(BaseModel):
+class MotherDetail(PlaceNames):
     id: int
     name: str
     village: str
@@ -477,7 +496,7 @@ class SavedField(BaseModel):
     added_signs: list[str] = Field(default_factory=list)
 
 
-class SavedVisit(BaseModel):
+class SavedVisit(HomeNames):
     """GET /api/visits/{id}"""
 
     id: int
@@ -504,7 +523,7 @@ class FollowUpItem(BaseModel):
     state: Optional[VisitState] = None
 
 
-class VisitOutput(BaseModel):
+class VisitOutput(HomeNames):
     """GET /api/visits/{id}/output"""
 
     visit_id: int
@@ -564,12 +583,17 @@ class LoginRequest(BaseModel):
     pin: str
 
 
-class Me(BaseModel):
+class Me(PlaceNames):
     """The logged-in ASHA."""
 
     asha_id: int
     name: str
     village_or_ward: str
+    # Both spellings, so the header can follow the language switch without asking again.
+    name_hi: Optional[str] = None
+    name_en: Optional[str] = None
+    village_hi: Optional[str] = None
+    village_en: Optional[str] = None
 
 
 class DemoAccount(Me):

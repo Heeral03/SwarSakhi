@@ -10,7 +10,7 @@ import StepBar from '../components/StepBar';
 import { api, ApiError } from '../lib/api';
 import { useDraft } from '../lib/draft';
 import { SAMPLE_RECAP, sampleResult } from '../lib/mock';
-import { babyName } from '../lib/register';
+import { babyName, motherName } from '../lib/register';
 import { t } from '../lib/i18n';
 import { useLoad } from '../lib/useLoad';
 
@@ -107,7 +107,7 @@ export default function Recap() {
       <PageHeader title={t('recap.title')} backTo="/today" />
       {/* Whose house this is, kept in sight: a recap must not go to the wrong baby. */}
       <div className="mb-3 flex items-center gap-3 rounded-card bg-soft p-3">
-        <Avatar name={household.mother_name} />
+        <Avatar name={motherName(household)} />
         <div className="min-w-0 flex-1">
           <p className="break-words font-bold">{babyName(household)}</p>
           <p className="text-small text-primary">

@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
 import { formatDate, formatShortDate } from '../lib/format';
 import { t, type TranslationKey } from '../lib/i18n';
-import { babyName } from '../lib/register';
+import { babyGiven, babyName, motherName, villageName } from '../lib/register';
 import type { BabyDetail, BabyEntryKind, CareEntry } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 import AddNote, { type NoteKind } from './AddNote';
@@ -118,7 +118,7 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
     <>
       <BackPill onClick={() => navigate(from ?? '/records?show=babies')} />
       <div className="flex items-center gap-3">
-        <Avatar name={baby.mother_name} large />
+        <Avatar name={motherName(baby)} large />
         <h1 className="min-w-0 break-words">{babyName(baby)}</h1>
       </div>
 
@@ -145,12 +145,12 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
       <DetailList
         title={t('saved.details')}
         rows={[
-          [t('saved.motherName'), baby.mother_name],
-          [t('saved.babyName'), baby.baby_name && (baby.twin_order ? babyName(baby) : baby.baby_name)],
+          [t('saved.motherName'), motherName(baby)],
+          [t('saved.babyName'), baby.baby_name && (baby.twin_order ? babyName(baby) : babyGiven(baby))],
           [t('saved.sex'), t(`sex.${baby.baby_sex}`)],
           [t('register.birthDate'), formatDate(baby.birth_date)],
           [t('register.place'), t(`place.${baby.delivery_place}`)],
-          [t('register.village'), baby.village],
+          [t('register.village'), villageName(baby)],
           [t('register.note'), baby.family_note],
         ]}
       />

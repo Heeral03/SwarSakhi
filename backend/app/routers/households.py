@@ -24,7 +24,7 @@ from app.schemas import (
 from app.services import mothers, records, registration
 from app.services.annexure import FormFormatError
 from app.services.form_pdf import PdfUnavailable, build_form, render_pdf, to_html
-from app.services.record_words import Lang
+from app.services.names import Lang, household_names
 from app.services.rules import load_rules
 from app.services.scheduling import next_visit
 
@@ -56,6 +56,7 @@ def _refused(error: registration.Refused) -> HTTPException:
 
 @router.get("", response_model=list[HouseholdSummary])
 def list_households(
+    lang: Lang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     asha: Asha = Depends(current_asha),
@@ -73,6 +74,7 @@ def list_households(
         summaries.append(
             HouseholdSummary(
                 **home.model_dump(exclude={"birth_date"}),
+                **household_names(session, home, lang),
                 age_days=(today - home.birth_date).days,
                 next_visit_day=visit.visit_day,
                 next_visit_due=visit.due_date,
@@ -85,39 +87,42 @@ def list_households(
 # Before "/{household_id}", or "records" would be read as an id.
 @router.get("/records", response_model=list[RecordRow])
 def list_records(
+    lang: Lang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     asha: Asha = Depends(current_asha),
 ) -> list[RecordRow]:
     """Every one of her babies, including those with nothing left to do."""
-    return records.record_rows(session, asha.id, today, load_rules())
+    return records.record_rows(session, asha.id, today, load_rules(), lang)
 
 
 @router.post("", response_model=BabyDetail, status_code=201)
 def register_baby(
     request: RegisterBaby,
+    lang: Lang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     now: datetime = Depends(get_now),
     asha: Asha = Depends(current_asha),
 ) -> BabyDetail:
     try:
-        home = registration.register(session, asha, request, today, now)
+        home = registration.register(session, asha, request, today, now, lang)
     except registration.Refused as error:
         raise _refused(error) from None
-    return registration.detail(session, home, today, now, load_rules())
+    return registration.detail(session, home, today, now, load_rules(), lang)
 
 
 @router.get("/{household_id}", response_model=BabyDetail)
 def get_baby(
     household_id: int,
+    lang: Lang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     now: datetime = Depends(get_now),
     asha: Asha = Depends(current_asha),
 ) -> BabyDetail:
     home = owned_household(session, asha, household_id)
-    return registration.detail(session, home, today, now, load_rules())
+    return registration.detail(session, home, today, now, load_rules(), lang)
 
 
 @router.get("/{household_id}/visits", response_model=list[SavedVisitRow])
@@ -164,6 +169,7 @@ def add_baby_entry(
 def edit_baby(
     household_id: int,
     request: EditBaby,
+    lang: Lang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     now: datetime = Depends(get_now),
@@ -174,13 +180,14 @@ def edit_baby(
         registration.edit(session, asha, home, request, now)
     except registration.Refused as error:
         raise _refused(error) from None
-    return registration.detail(session, home, today, now, load_rules())
+    return registration.detail(session, home, today, now, load_rules(), lang)
 
 
 @router.post("/{household_id}/correct", response_model=BabyDetail)
 def correct_baby(
     household_id: int,
     request: CorrectBaby,
+    lang: Lang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     now: datetime = Depends(get_now),
@@ -191,7 +198,7 @@ def correct_baby(
         registration.correct(session, asha, home, request, today, now)
     except registration.Refused as error:
         raise _refused(error) from None
-    return registration.detail(session, home, today, now, load_rules())
+    return registration.detail(session, home, today, now, load_rules(), lang)
 
 
 @router.get("/{household_id}/form.pdf", response_class=Response)

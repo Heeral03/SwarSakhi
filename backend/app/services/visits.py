@@ -30,6 +30,7 @@ from app.services.confirm import (
 )
 from app.services.extraction import DANGER_SIGN_FIELD, build_system_prompt
 from app.services.llm_cache import rules_hash
+from app.services.names import household_names
 from app.services.output_blocks import Lang, build_blocks, build_follow_ups
 from app.services.rules import Rules, field_specs
 from app.services.scheduling import next_visit_after
@@ -228,14 +229,14 @@ def visit_output(
     coming = visit_after(session, home, visit.visit_day, today, rules)
     return VisitOutput(
         visit_id=visit.id, household_id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
-        twin_order=home.twin_order, visit_day=visit.visit_day,
+        twin_order=home.twin_order, visit_day=visit.visit_day, **household_names(session, home, lang),
         blocks=build_blocks(rows, rules, lang),
         follow_ups=build_follow_ups(rows, coming, rules, lang),
     )
 
 
 def read_visit(
-    session: Session, visit: Visit, home: Household, today: date, rules: Rules
+    session: Session, visit: Visit, home: Household, today: date, rules: Rules, lang: Lang = "hi"
 ) -> SavedVisit:
     rows = _saved_rows(session, visit.id)
     fields = [
@@ -251,6 +252,7 @@ def read_visit(
     return SavedVisit(
         id=visit.id, household_id=home.id, mother_name=home.mother_name, baby_name=home.baby_name,
         twin_order=home.twin_order, visit_day=visit.visit_day, recap_text=visit.raw_text, saved_at=visit.saved_at,
+        **household_names(session, home, lang),
         next_visit_day=coming.visit_day if coming else None,
         next_visit_date=coming.due_date if coming else None,
         next_visit_state=coming.state if coming else None,

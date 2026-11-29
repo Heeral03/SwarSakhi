@@ -6,6 +6,7 @@ import DemoNotice from '../components/DemoNotice';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { t } from '../lib/i18n';
+import { ashaName, ashaVillage } from '../lib/register';
 import { useLoad } from '../lib/useLoad';
 
 const PIN_LENGTH = 4;
@@ -92,10 +93,10 @@ export default function Login() {
               chosen === account.asha_id ? 'border-primary bg-soft' : 'border-transparent bg-surface'
             }`}
           >
-            <Avatar name={account.name} />
+            <Avatar name={ashaName(account)} />
             <span className="min-w-0">
-              <span className="block font-bold">{account.name}</span>
-              <span className="block text-small text-muted">{account.village_or_ward}</span>
+              <span className="block font-bold">{ashaName(account)}</span>
+              <span className="block text-small text-muted">{ashaVillage(account)}</span>
             </span>
           </button>
         ))}
@@ -141,7 +142,7 @@ export default function Login() {
         <section aria-label={t('login.demoPins')} className="mt-4 rounded-card border border-border px-3 py-2 text-small">
           <h2 className="!text-base">{t('login.demoPins')}</h2>
           {accounts.data?.map((account) => (
-            <p key={account.asha_id}>{`${account.name}: ${account.pin}`}</p>
+            <p key={account.asha_id}>{`${ashaName(account)}: ${account.pin}`}</p>
           ))}
         </section>
       )}

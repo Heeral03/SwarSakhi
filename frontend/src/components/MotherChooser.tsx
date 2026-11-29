@@ -1,4 +1,5 @@
 import { t } from '../lib/i18n';
+import { womanName, womanVillage } from '../lib/register';
 import type { MotherBrief } from '../lib/types';
 import Button from './Button';
 import StatusPill from './StatusPill';
@@ -17,10 +18,10 @@ export default function MotherChooser({ mothers, disabled, onSame, onOther }: Mo
       <p className="font-bold text-attention-text">{t('mother.which')}</p>
       {mothers.map((mother) => (
         <div key={mother.id} className="space-y-2 rounded-card bg-surface p-3">
-          <p className="font-bold">{mother.name}</p>
+          <p className="font-bold">{womanName(mother)}</p>
           {mother.pregnant && <StatusPill status="pregnant" />}
           <Button variant="secondary" disabled={disabled} onClick={() => onSame(mother)}>
-            {t('mother.same', { village: mother.village, count: mother.baby_count })}
+            {t('mother.same', { village: womanVillage(mother), count: mother.baby_count })}
           </Button>
         </div>
       ))}

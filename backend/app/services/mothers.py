@@ -24,7 +24,7 @@ from app.schemas import (
     RegisterPregnancy,
 )
 from app.services import audit, mother_links, records, registration
-from app.services.names import same_name
+from app.services.names import Lang, household_names, mother_village, person, same_name, script_pair, village_pair
 from app.services.registration import Conflict, Invalid, Problem, UnknownMother
 from app.services.rules import Rules
 
@@ -57,13 +57,14 @@ def owned(session: Session, asha: Asha, mother_id: int) -> Mother:
 
 
 def register_pregnancy(
-    session: Session, asha: Asha, request: RegisterPregnancy, today: date, now: datetime
+    session: Session, asha: Asha, request: RegisterPregnancy, today: date, now: datetime, lang: Lang = "hi"
 ) -> Mother:
     mother = owned(session, asha, request.mother_id) if request.mother_id is not None else None
     name, village, note = request.name.strip(), request.village.strip(), request.note.strip()
+    other = request.name_other.strip()
     problems = [] if mother or name else [Problem("name", "required")]
     problems += _text_problems("name", name, _NAME) + _text_problems("village", village, _VILLAGE)
-    problems += _text_problems("note", note, _PREGNANCY_NOTE)
+    problems += _text_problems("note", note, _PREGNANCY_NOTE) + _text_problems("name_other", other, _NAME)
     if request.edd and not today - EDD_BEFORE_TODAY <= request.edd <= today + EDD_AFTER_TODAY:
         problems.append(Problem("edd", "out_of_range"))
     if problems:
@@ -71,8 +72,12 @@ def register_pregnancy(
     with registration._writing:
         if mother is None:
             if not request.new_mother and (known := mother_links.same_named(session, asha.id, name)):
-                raise Conflict("mother_exists", mothers=[mother_links.brief(session, m) for m in known])
-            mother = mother_links.create(session, asha.id, name, village or asha.village_or_ward)
+                raise Conflict("mother_exists", mothers=[mother_links.brief(session, m, lang) for m in known])
+            village = village or asha.village_or_ward
+            mother = mother_links.create(
+                session, asha.id, name, village,
+                names=script_pair(name, other), villages=village_pair(asha, village),
+            )
             mother.note = note
         elif mother_links.active_pregnancy(session, mother.id):
             raise Conflict("already_pregnant", mother_id=mother.id)
@@ -221,7 +226,7 @@ def baby_entries(session: Session, home: Household) -> list[CareEntryOut]:
     return _entries(session, CareEntry.household_id == home.id, CareEntry.asha_id == home.asha_id)
 
 
-def mother_rows(session: Session, asha_id: int) -> list[MotherRow]:
+def mother_rows(session: Session, asha_id: int, lang: Lang = "hi") -> list[MotherRow]:
     """All her mothers: pregnant ones first (nearest entered date first), then by name."""
     babies: dict[int, int] = {}
     for home in session.exec(select(Household).where(Household.asha_id == asha_id)):
@@ -235,6 +240,7 @@ def mother_rows(session: Session, asha_id: int) -> list[MotherRow]:
     rows = [
         MotherRow(
             id=m.id, name=m.name, village=m.village, status="pregnant" if m.id in current else "mother",
+            display_name=person(m, lang), display_village=mother_village(m, lang),
             edd=current[m.id].edd if m.id in current else None, baby_count=babies.get(m.id, 0),
         )
         for m in session.exec(select(Mother).where(Mother.asha_id == asha_id))
@@ -242,13 +248,13 @@ def mother_rows(session: Session, asha_id: int) -> list[MotherRow]:
     return sorted(rows, key=lambda r: (r.status != "pregnant", r.edd or date.max, r.name, r.id))
 
 
-def detail(session: Session, mother: Mother, today: date, rules: Rules) -> MotherDetail:
+def detail(session: Session, mother: Mother, today: date, rules: Rules, lang: Lang = "hi") -> MotherDetail:
     """One woman's whole record. Call only after checking she is on this ASHA's list."""
     pregnancies = sorted(
         session.exec(select(Pregnancy).where(Pregnancy.mother_id == mother.id)),
         key=lambda p: p.id, reverse=True,
     )
-    babies = [r for r in records.record_rows(session, mother.asha_id, today, rules) if r.mother_id == mother.id]
+    babies = [r for r in records.record_rows(session, mother.asha_id, today, rules, lang) if r.mother_id == mother.id]
     names = {baby.id: baby for baby in babies}
     query = select(Visit).where(Visit.asha_id == mother.asha_id, Visit.status == "saved")
     visits = sorted(
@@ -257,6 +263,7 @@ def detail(session: Session, mother: Mother, today: date, rules: Rules) -> Mothe
     )
     return MotherDetail(
         id=mother.id, name=mother.name, village=mother.village, note=mother.note,
+        display_name=person(mother, lang), display_village=mother_village(mother, lang),
         status="pregnant" if any(p.delivery_date is None for p in pregnancies) else "mother",
         pregnancies=[PregnancyOut(**p.model_dump(exclude={"asha_id", "mother_id"})) for p in pregnancies],
         babies=sorted(babies, key=lambda b: (b.birth_date, b.twin_order or 0, b.id), reverse=False),
@@ -266,6 +273,7 @@ def detail(session: Session, mother: Mother, today: date, rules: Rules) -> Mothe
                 visit_id=v.id, household_id=v.household_id, visit_day=v.visit_day,
                 saved_on=records.local_time(v.saved_at).date(),
                 baby_name=names[v.household_id].baby_name, twin_order=names[v.household_id].twin_order,
+                **household_names(session, session.get(Household, v.household_id), lang),
             )
             for v in visits
         ],
@@ -287,7 +295,10 @@ def link_mothers(session: Session) -> int:
     for home in session.exec(query.order_by(Household.id)).all():
         key = (home.asha_id, same_name(home.mother_name), home.birth_date)
         if key not in made:
-            made[key] = mother_links.create(session, home.asha_id, home.mother_name, home.village)
+            made[key] = mother_links.create(
+                session, home.asha_id, home.mother_name, home.village,
+                villages=(home.village_hi, home.village_en),
+            )
             created += 1
         home.mother_id = made[key].id
         session.add(home)

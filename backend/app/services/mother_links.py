@@ -9,7 +9,7 @@ from sqlmodel import Session, select
 
 from app.models import Household, Mother, Pregnancy
 from app.services import audit
-from app.services.names import same_name
+from app.services.names import Lang, mother_village, person, same_name
 
 
 def hers(session: Session, asha_id: int, mother_id: int) -> Mother | None:
@@ -22,8 +22,16 @@ def same_named(session: Session, asha_id: int, name: str) -> list[Mother]:
     return [m for m in session.exec(query) if same_name(m.name) == same_name(name)]
 
 
-def create(session: Session, asha_id: int, name: str, village: str) -> Mother:
-    mother = Mother(asha_id=asha_id, name=name, village=village)
+def create(
+    session: Session, asha_id: int, name: str, village: str, *,
+    names: tuple[str | None, str | None] = (None, None),
+    villages: tuple[str | None, str | None] = (None, None),
+) -> Mother:
+    """`names` and `villages` are (Hindi, English) spellings, where they were typed."""
+    mother = Mother(
+        asha_id=asha_id, name=name, village=village,
+        name_hi=names[0], name_en=names[1], village_hi=villages[0], village_en=villages[1],
+    )
     session.add(mother)
     session.flush()
     return mother
@@ -34,11 +42,12 @@ def active_pregnancy(session: Session, mother_id: int) -> Pregnancy | None:
     return session.exec(query).first()
 
 
-def brief(session: Session, mother: Mother) -> dict:
+def brief(session: Session, mother: Mother, lang: Lang = "hi") -> dict:
     """Enough to tell two women with one name apart."""
     babies = session.exec(select(Household).where(Household.mother_id == mother.id)).all()
     return {
         "id": mother.id, "name": mother.name, "village": mother.village, "baby_count": len(babies),
+        "display_name": person(mother, lang), "display_village": mother_village(mother, lang),
         "pregnant": active_pregnancy(session, mother.id) is not None,
     }
 

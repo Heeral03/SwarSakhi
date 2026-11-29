@@ -11,6 +11,7 @@ from app.routers.deps import current_asha
 from app.routers.households import _refused, get_now, get_today
 from app.schemas import CareEntryOut, MotherDetail, MotherEntry, MotherRow, RecordDelivery, RegisterPregnancy
 from app.services import mothers, registration
+from app.services.names import Lang
 from app.services.rules import load_rules
 
 router = APIRouter(prefix="/api/mothers", tags=["mothers"], dependencies=[Depends(current_asha)])
@@ -26,37 +27,42 @@ def _hers(
 
 
 @router.get("", response_model=list[MotherRow])
-def list_mothers(session: Session = Depends(get_session), asha: Asha = Depends(current_asha)) -> list[MotherRow]:
-    return mothers.mother_rows(session, asha.id)
+def list_mothers(
+    lang: Lang = "hi", session: Session = Depends(get_session), asha: Asha = Depends(current_asha)
+) -> list[MotherRow]:
+    return mothers.mother_rows(session, asha.id, lang)
 
 
 @router.post("", response_model=MotherDetail, status_code=201)
 def register_pregnancy(
     request: RegisterPregnancy,
+    lang: Lang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     now: datetime = Depends(get_now),
     asha: Asha = Depends(current_asha),
 ) -> MotherDetail:
     try:
-        mother = mothers.register_pregnancy(session, asha, request, today, now)
+        mother = mothers.register_pregnancy(session, asha, request, today, now, lang)
     except registration.Refused as error:
         raise _refused(error) from None
-    return mothers.detail(session, mother, today, load_rules())
+    return mothers.detail(session, mother, today, load_rules(), lang)
 
 
 @router.get("/{mother_id}", response_model=MotherDetail)
 def get_mother(
+    lang: Lang = "hi",
     mother: Mother = Depends(_hers),
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
 ) -> MotherDetail:
-    return mothers.detail(session, mother, today, load_rules())
+    return mothers.detail(session, mother, today, load_rules(), lang)
 
 
 @router.post("/{mother_id}/delivery", response_model=MotherDetail)
 def record_delivery(
     request: RecordDelivery,
+    lang: Lang = "hi",
     mother: Mother = Depends(_hers),
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
@@ -66,7 +72,7 @@ def record_delivery(
         mothers.record_delivery(session, mother, request, today, now)
     except registration.Refused as error:
         raise _refused(error) from None
-    return mothers.detail(session, mother, today, load_rules())
+    return mothers.detail(session, mother, today, load_rules(), lang)
 
 
 @router.post("/{mother_id}/entries", response_model=CareEntryOut, status_code=201)

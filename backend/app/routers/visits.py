@@ -28,7 +28,7 @@ from app.services.daily_cap import CappedClient, DailyCapReached
 from app.services.extraction import extract
 from app.services.llm_client import ExtractionClient, ExtractionError, RateLimited, get_llm_client
 from app.services.output_blocks import Lang
-from app.services.record_words import Lang as RecordLang
+from app.services.names import Lang as RecordLang
 from app.services.rules import load_rules
 from app.services.scheduling import visit_days
 from app.services.visit_records import visit_records
@@ -102,12 +102,13 @@ def confirm_visit(
 @router.get("/{visit_id}", response_model=SavedVisit)
 def get_visit(
     visit_id: int,
+    lang: RecordLang = "hi",
     session: Session = Depends(get_session),
     today: date = Depends(get_today),
     asha: Asha = Depends(current_asha),
 ) -> SavedVisit:
     visit, home = owned_visit(session, asha, visit_id)
-    return read_visit(session, visit, home, today, load_rules())
+    return read_visit(session, visit, home, today, load_rules(), lang)
 
 
 @router.get("/{visit_id}/output", response_model=VisitOutput)

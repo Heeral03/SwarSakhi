@@ -11,14 +11,19 @@ from app.models import Asha, RevokedSession
 from app.routers.deps import SESSION_COOKIE, current_asha
 from app.schemas import DemoAccount, LoginRequest, Me
 from app.services import auth
+from app.services.names import Lang, asha_village, person
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 _WRONG = "Wrong name or PIN."  # the same for an unknown user and a wrong PIN
 
 
-def _me(asha: Asha) -> Me:
-    return Me(asha_id=asha.id, name=asha.name, village_or_ward=asha.village_or_ward)
+def _me(asha: Asha, lang: Lang = "hi") -> Me:
+    return Me(
+        asha_id=asha.id, name=asha.name, village_or_ward=asha.village_or_ward,
+        display_name=person(asha, lang), display_village=asha_village(asha, lang),
+        name_hi=asha.name_hi, name_en=asha.name_en, village_hi=asha.village_hi, village_en=asha.village_en,
+    )
 
 
 def _is_https(request: Request) -> bool:
@@ -30,7 +35,8 @@ def _is_https(request: Request) -> bool:
 
 @router.post("/login", response_model=Me)
 def login(
-    body: LoginRequest, request: Request, response: Response, session: Session = Depends(get_session)
+    body: LoginRequest, request: Request, response: Response, lang: Lang = "hi",
+    session: Session = Depends(get_session),
 ) -> Me:
     asha = session.get(Asha, body.asha_id)
     lock = auth.DEMO_LOCK_SECONDS if asha and asha.is_demo else auth.LOCK_SECONDS
@@ -48,12 +54,12 @@ def login(
         SESSION_COOKIE, auth.make_token(asha.id), max_age=auth.SESSION_SECONDS,
         httponly=True, samesite="strict", secure=_is_https(request), path="/",
     )
-    return _me(asha)
+    return _me(asha, lang)
 
 
 @router.get("/me", response_model=Me)
-def me(asha: Asha = Depends(current_asha)) -> Me:
-    return _me(asha)
+def me(lang: Lang = "hi", asha: Asha = Depends(current_asha)) -> Me:
+    return _me(asha, lang)
 
 
 @router.post("/logout", status_code=204)
@@ -69,12 +75,12 @@ def logout(request: Request, session: Session = Depends(get_session)) -> Respons
 
 
 @router.get("/demo-accounts", response_model=list[DemoAccount])
-def demo_accounts(session: Session = Depends(get_session)) -> list[DemoAccount]:
+def demo_accounts(lang: Lang = "hi", session: Session = Depends(get_session)) -> list[DemoAccount]:
     """Public: the seeded demo logins and their mock PINs. No other account is ever listed."""
     pins = {(d.name, d.village_or_ward): d.pin for d in DEMO_ASHAS}
     rows = session.exec(select(Asha).where(Asha.is_demo == True).order_by(Asha.id))  # noqa: E712
     return [
-        DemoAccount(**_me(asha).model_dump(), pin=pin)
+        DemoAccount(**_me(asha, lang).model_dump(), pin=pin)
         for asha in rows
         if (pin := pins.get((asha.name, asha.village_or_ward)))
     ]

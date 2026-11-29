@@ -12,7 +12,7 @@ from datetime import date, timedelta
 from sqlmodel import Session, select
 
 from app.db import create_db_and_tables, engine
-from app.demo import DEMO_ASHAS, MOTHERS, OLD_NAMES
+from app.demo import DEMO_ASHAS, ENGLISH, MOTHERS, OLD_NAMES
 from app.models import Asha, Household, Mother, Visit
 from app.services import audit
 from app.services.auth import hash_pin
@@ -75,6 +75,24 @@ def _rename_placeholders(session: Session) -> int:
     return renamed
 
 
+def fill_demo_names(session: Session) -> None:
+    """Add both spellings to the invented demo people and villages that lack them. Stored names
+    are not changed, and nothing outside the demo accounts is touched."""
+    ashas = session.exec(select(Asha).where(Asha.is_demo == True)).all()  # noqa: E712
+    demo = [asha.id for asha in ashas]
+    people = [*ashas, *session.exec(select(Mother).where(Mother.asha_id.in_(demo)))]
+    homes = session.exec(select(Household).where(Household.asha_id.in_(demo))).all()
+    for record in [*people, *homes]:
+        village = record.village_or_ward if isinstance(record, Asha) else record.village
+        if village in ENGLISH and not record.village_en:
+            record.village_hi, record.village_en = village, ENGLISH[village]
+        # A Household's name pair is the baby's name, and demo babies have none.
+        if not isinstance(record, Household) and record.name in ENGLISH and not record.name_en:
+            record.name_hi, record.name_en = record.name, ENGLISH[record.name]
+        session.add(record)
+    session.commit()
+
+
 def seed(session: Session, today: date) -> str:
     ashas = _demo_ashas(session)
     homes = session.exec(select(Household)).all()
@@ -88,6 +106,7 @@ def seed(session: Session, today: date) -> str:
             ))
         session.commit()
         link_mothers(session)
+        fill_demo_names(session)
         return "Seeded 2 demo ASHAs and 8 mock babies."
 
     adopted = 0
@@ -103,6 +122,7 @@ def seed(session: Session, today: date) -> str:
     session.commit()
     renamed = _rename_placeholders(session)
     link_mothers(session)
+    fill_demo_names(session)
     return (f"Demo ASHAs are ready. Gave {adopted} existing mock babies an owner and renamed "
             f"{renamed} placeholder rows.")
 

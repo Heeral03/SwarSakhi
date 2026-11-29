@@ -15,6 +15,7 @@ from sqlmodel import Session, select
 from app.models import Asha, Household, Visit
 from app.schemas import BabyDetail, CorrectBaby, EditBaby, RegisterBaby
 from app.services import audit, mother_links
+from app.services.names import Lang, household_names, script_pair, village_pair
 from app.services.names import same_name as _same_name
 from app.services.rules import Rules, load_rules
 from app.services.scheduling import due_visits, visit_days
@@ -23,6 +24,7 @@ from app.services.scheduling import due_visits, visit_days
 MAX_AGE_DAYS = 60
 CORRECTION_WINDOW = timedelta(hours=24)
 MAX_LENGTHS = {"mother_name": 80, "baby_name": 80, "village": 80, "family_note": 200}
+_OTHER_SCRIPT = {"mother_name_other": 80, "baby_name_other": 80}
 # 9 digits or more, spaces and punctuation between them allowed: a phone, bank or ID number.
 # A date (8 digits) passes. This catches mistakes; it cannot keep every number out.
 _LONG_NUMBER = re.compile(r"\d(?:[\s\-.()+/]*\d){8,}")
@@ -61,7 +63,7 @@ class Conflict(Refused):
 def _text_problems(values: dict[str, str]) -> list[Problem]:
     found = []
     for field, value in values.items():
-        if len(value) > MAX_LENGTHS[field]:
+        if len(value) > (MAX_LENGTHS | _OTHER_SCRIPT)[field]:
             found.append(Problem(field, "too_long"))
         if _LONG_NUMBER.search(value):
             found.append(Problem(field, "has_long_number"))
@@ -146,8 +148,11 @@ def _snapshot(home: Household) -> dict:
     }
 
 
-def register(session: Session, asha: Asha, request: RegisterBaby, today: date, now: datetime) -> Household:
+def register(
+    session: Session, asha: Asha, request: RegisterBaby, today: date, now: datetime, lang: Lang = "hi"
+) -> Household:
     text = {key: getattr(request, key).strip() for key in MAX_LENGTHS}
+    other = {key: getattr(request, key).strip() for key in _OTHER_SCRIPT}
     mother = None
     if request.mother_id is not None:
         mother = mother_links.hers(session, asha.id, request.mother_id)
@@ -159,7 +164,7 @@ def register(session: Session, asha: Asha, request: RegisterBaby, today: date, n
         problems.append(Problem("twin_order", "required"))
     elif not request.twin and request.twin_order is not None:
         problems.append(Problem("twin_order", "not_a_twin"))
-    problems += _text_problems(text) + _birth_date_problems(request.birth_date, today)
+    problems += _text_problems(text) + _text_problems(other) + _birth_date_problems(request.birth_date, today)
     if problems:
         raise Invalid(problems)
     delivery_type = _PLACE_TO_TYPE[request.delivery_place]
@@ -173,13 +178,22 @@ def register(session: Session, asha: Asha, request: RegisterBaby, today: date, n
         if mother is None:
             # Two women can share a name, so she is asked; the records are never merged by guess.
             if not request.new_mother and (known := mother_links.same_named(session, asha.id, text["mother_name"])):
-                raise Conflict("mother_exists", mothers=[mother_links.brief(session, m) for m in known])
-            mother = mother_links.create(session, asha.id, text["mother_name"], text["village"] or asha.village_or_ward)
+                raise Conflict("mother_exists", mothers=[mother_links.brief(session, m, lang) for m in known])
+            village = text["village"] or asha.village_or_ward
+            mother = mother_links.create(
+                session, asha.id, text["mother_name"], village,
+                names=script_pair(text["mother_name"], other["mother_name_other"]),
+                villages=village_pair(asha, village),
+            )
         if sibling is not None and sibling.mother_id is None:
             sibling.mother_id = mother.id
             session.add(sibling)
+        village = text["village"] or asha.village_or_ward
+        baby_pair = script_pair(text["baby_name"], other["baby_name_other"])
+        village_hi, village_en = village_pair(asha, village)
         home = Household(
-            **(text | {"village": text["village"] or asha.village_or_ward, "mother_name": mother.name}),
+            **(text | {"village": village, "mother_name": mother.name}),
+            name_hi=baby_pair[0], name_en=baby_pair[1], village_hi=village_hi, village_en=village_en,
             mother_id=mother.id,
             baby_sex=request.baby_sex, birth_date=request.birth_date, delivery_type=delivery_type,
             asha_id=asha.id, created_at=now, twin_order=request.twin_order,
@@ -215,6 +229,11 @@ def edit(session: Session, asha: Asha, home: Household, request: EditBaby, now: 
             _check_twin_names(sibling, changes["baby_name"]["new"])
     for key, change in changes.items():
         setattr(home, key, change["new"])
+    # A changed name or village no longer matches the old spellings.
+    if "baby_name" in changes:
+        home.name_hi = home.name_en = None
+    if "village" in changes:
+        home.village_hi, home.village_en = village_pair(asha, home.village)
     session.add(home)
     _audit(session, asha, home, "baby_edited", {"changes": changes}, now)
     session.commit()
@@ -270,13 +289,16 @@ def correct(
     session.refresh(home)
 
 
-def detail(session: Session, home: Household, today: date, now: datetime, rules: Rules) -> BabyDetail:
+def detail(
+    session: Session, home: Household, today: date, now: datetime, rules: Rules, lang: Lang = "hi"
+) -> BabyDetail:
     """One baby with its whole visit schedule, worked out by scheduling.py."""
     saved = select(Visit).where(Visit.household_id == home.id, Visit.status == "saved")
     done = {visit.visit_day for visit in session.exec(saved)}
     visits = [] if home.hbnc_closed else due_visits(home.delivery_type, home.birth_date, done, today, rules)
     return BabyDetail(
-        **_snapshot(home), mother_id=home.mother_id, id=home.id, age_days=(today - home.birth_date).days,
+        **_snapshot(home), **household_names(session, home, lang), mother_id=home.mother_id, id=home.id,
+        age_days=(today - home.birth_date).days,
         hbnc_closed=bool(home.hbnc_closed), visits=visits,
         can_correct=_why_not_correctable(session, home, now) is None,
     )

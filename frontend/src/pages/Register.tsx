@@ -11,7 +11,7 @@ import { useAuth } from '../lib/auth';
 import { useDraft } from '../lib/draft';
 import { t, type TranslationKey } from '../lib/i18n';
 import {
-  addDays, ageInDays, EMPTY_REGISTRATION, formProblems, HBNC_LAST_DAY, MAX_AGE_DAYS, todayIso,
+  addDays, ageInDays, ashaVillage, EMPTY_REGISTRATION, formProblems, HBNC_LAST_DAY, MAX_AGE_DAYS, todayIso,
   type FormField, type Problem, type RegisterForm,
 } from '../lib/register';
 import type { MotherBrief } from '../lib/types';
@@ -23,7 +23,8 @@ const asSpoken = { autoComplete: 'off', autoCorrect: 'off', spellCheck: false } 
 
 // The server's refusals, shown at the same fields as the screen's own checks.
 const SERVER_FIELDS: Record<string, FormField> = {
-  mother_name: 'motherName', baby_name: 'babyName', birth_date: 'birthDate', village: 'village', family_note: 'note',
+  mother_name: 'motherName', baby_name: 'babyName', mother_name_other: 'motherNameOther',
+  baby_name_other: 'babyNameOther', birth_date: 'birthDate', village: 'village', family_note: 'note',
   twin_order: 'twinOrder',
 };
 const SERVER_PROBLEMS: Record<string, TranslationKey> = {
@@ -55,11 +56,14 @@ export default function Register() {
 
   const today = todayIso();
   const village = form.village ?? (state.status === 'in' ? state.asha.village_or_ward : '');
+  // Untouched, the box shows her village in the chosen language; the stored spelling is sent.
+  const villageBox = form.village ?? (state.status === 'in' ? ashaVillage(state.asha) : '');
   const problems = { ...refused, ...formProblems(form, today) };
   const ready = Object.keys(problems).length === 0;
   const age = ageInDays(form.birthDate, today);
   const needsMore =
-    form.twin || duplicate !== null || (['babyName', 'twinOrder', 'village', 'note'] as const).some((key) => problems[key]);
+    form.twin || duplicate !== null
+    || (['babyName', 'babyNameOther', 'twinOrder', 'village', 'note'] as const).some((key) => problems[key]);
 
   function change(update: Partial<RegisterForm>) {
     setRegistration({ ...form, ...update });
@@ -78,7 +82,11 @@ export default function Register() {
     setAsked(null);
     try {
       const baby = await api.register({
-        mother_name: form.motherName, baby_name: form.babyName, baby_sex: form.sex ?? 'not_told',
+        mother_name: form.motherName, baby_name: form.babyName,
+        // Sent only when typed.
+        ...(!form.motherId && form.motherNameOther.trim() ? { mother_name_other: form.motherNameOther } : {}),
+        ...(form.babyName.trim() && form.babyNameOther.trim() ? { baby_name_other: form.babyNameOther } : {}),
+        baby_sex: form.sex ?? 'not_told',
         birth_date: form.birthDate, delivery_place: form.place!, village, family_note: form.note,
         twin: form.twin, twin_order: form.twin ? form.twinOrder : null,
         ...choice,
@@ -115,7 +123,8 @@ export default function Register() {
 
   /** A labelled text box with the "speak" hint, and the reason under it if it blocks Save. */
   function textBox(
-    field: 'motherName' | 'babyName' | 'village' | 'note', label: TranslationKey, value: string,
+    field: 'motherName' | 'babyName' | 'motherNameOther' | 'babyNameOther' | 'village' | 'note', label: TranslationKey,
+    value: string,
     onValue: (next: string) => void, extra?: ReactNode,
   ) {
     const problem = problems[field];
@@ -145,6 +154,9 @@ export default function Register() {
       <PageHeader title={t('register.title')} backTo={from} />
       <fieldset disabled={saving} className="min-w-0 space-y-4">
         {textBox('motherName', 'register.mother', form.motherName, (motherName) => change({ motherName }))}
+        {/* A known woman already has her spellings. */}
+        {!form.motherId && textBox('motherNameOther', 'register.otherScript', form.motherNameOther,
+          (motherNameOther) => change({ motherNameOther }))}
         <div>
           <label htmlFor="birthDate" className="block font-semibold">{t('register.birthDate')}</label>
           <input
@@ -177,6 +189,8 @@ export default function Register() {
         <Collapsible title={t('register.more')} forceOpen={needsMore}>
           <div className="space-y-4 px-2">
         {textBox('babyName', 'register.babyName', form.babyName, (babyName) => change({ babyName }))}
+        {form.babyName.trim() && textBox('babyNameOther', 'register.babyOtherScript', form.babyNameOther,
+          (babyNameOther) => change({ babyNameOther }))}
         <div role="group" aria-labelledby="sex-label">
           <p id="sex-label" className="font-semibold">{t('register.sex')}</p>
           <Choices
@@ -208,7 +222,7 @@ export default function Register() {
             </div>
           )}
         </div>
-        {textBox('village', 'register.village', village, (next) => change({ village: next }))}
+        {textBox('village', 'register.village', villageBox, (next) => change({ village: next }))}
         {textBox('note', 'register.note', form.note, (note) => change({ note }),
           <span className="block">{t('register.noNumbers')}</span>)}
           </div>

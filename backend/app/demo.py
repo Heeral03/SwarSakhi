@@ -20,6 +20,16 @@ HISTORY_MOTHERS = ("शांति देवी", "बबीता कुमा
 # Invented pregnant women, two for each demo ASHA: scripts/seed_demo.py
 PREGNANT_MOTHERS = (("लक्ष्मी देवी", "राधा कुमारी"), ("सरिता देवी", "नीलम कुमारी"))
 
+# Both spellings of every invented demo person and village, written by hand.
+ENGLISH = {
+    "आशा देवी": "Asha Devi", "सुनीता": "Sunita", "मानपुरा": "Manpura", "रामगढ़": "Ramgarh",
+    "पूजा देवी": "Pooja Devi", "रेखा कुमारी": "Rekha Kumari", "कविता देवी": "Kavita Devi",
+    "अनीता कुमारी": "Anita Kumari", "गीता देवी": "Geeta Devi", "ममता कुमारी": "Mamta Kumari",
+    "सीमा देवी": "Seema Devi", "किरण कुमारी": "Kiran Kumari", "शांति देवी": "Shanti Devi",
+    "बबीता कुमारी": "Babita Kumari", "लक्ष्मी देवी": "Lakshmi Devi", "राधा कुमारी": "Radha Kumari",
+    "सरिता देवी": "Sarita Devi", "नीलम कुमारी": "Neelam Kumari",
+}
+
 # Placeholder names used by earlier versions, and what `make seed` renames them to.
 OLD_NAMES = {f"Mock Mother {n}": (name, f"Mock Baby {n}") for n, name in enumerate(MOTHERS, start=1)} | {
     f"नमूना माँ {n}": (name, None) for n, name in enumerate(HISTORY_MOTHERS, start=1)

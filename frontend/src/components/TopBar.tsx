@@ -2,6 +2,7 @@ import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../lib/auth';
 import { t } from '../lib/i18n';
+import { ashaName, ashaVillage } from '../lib/register';
 
 const button =
   'flex min-h-tap shrink-0 items-center justify-center rounded-2xl bg-white/10 font-semibold text-white hover:bg-white/20 focus-visible:!outline-white disabled:opacity-60';
@@ -34,8 +35,8 @@ export default function TopBar({ onToggle }: { onToggle: () => void }) {
         className="h-12 w-12 shrink-0 rounded-2xl bg-[#FEFAEF] max-[359px]:hidden"
       />
       <p className="min-w-0 flex-1 break-words leading-normal">
-        <span className="block font-bold">{asha ? asha.name : t('login.title')}</span>
-        {asha && <span className="block text-small text-soft">{asha.village_or_ward}</span>}
+        <span className="block font-bold">{asha ? ashaName(asha) : t('login.title')}</span>
+        {asha && <span className="block text-small text-soft">{ashaVillage(asha)}</span>}
       </p>
       <button type="button" onClick={onToggle} className={`${button} px-3 text-small`}>
         {t('lang.switch')}

@@ -1,11 +1,14 @@
 /* The new-baby form. The server checks all of this again and has the final say. */
 import type { TranslationKey } from './i18n';
-import { t } from './i18n';
-import type { BabySex, DeliveryPlace } from './types';
+import { getLang, t } from './i18n';
+import type { BabySex, DeliveryPlace, HomeNames, Me, PlaceNames } from './types';
 
 export interface RegisterForm {
   motherName: string;
   babyName: string;
+  /** The same names in the other script. Optional. */
+  motherNameOther: string;
+  babyNameOther: string;
   /** null = not tapped; saved as "not told". */
   sex: BabySex | null;
   birthDate: string; // YYYY-MM-DD, or empty
@@ -20,7 +23,7 @@ export interface RegisterForm {
 }
 
 export const EMPTY_REGISTRATION: RegisterForm = {
-  motherName: '', babyName: '', sex: null, birthDate: '', place: null, village: null, note: '',
+  motherName: '', babyName: '', motherNameOther: '', babyNameOther: '', sex: null, birthDate: '', place: null, village: null, note: '',
   twin: false, twinOrder: null, motherId: null,
 };
 
@@ -49,7 +52,7 @@ export function ageInDays(birth: string, today = todayIso()): number | null {
   return Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${birth}T00:00:00Z`)) / 86_400_000);
 }
 
-export type FormField = 'motherName' | 'babyName' | 'birthDate' | 'twinOrder' | 'place' | 'village' | 'note';
+export type FormField = 'motherName' | 'babyName' | 'motherNameOther' | 'babyNameOther' | 'birthDate' | 'twinOrder' | 'place' | 'village' | 'note';
 export interface Problem {
   key: TranslationKey;
   max?: number;
@@ -67,6 +70,8 @@ export function formProblems(form: RegisterForm, today = todayIso()): Partial<Re
   const all: Partial<Record<FormField, Problem | undefined>> = {
     motherName: form.motherName.trim() ? textProblem(form.motherName, MAX_NAME) : { key: 'register.needMother' },
     babyName: textProblem(form.babyName, MAX_NAME),
+    motherNameOther: textProblem(form.motherNameOther, MAX_NAME),
+    babyNameOther: textProblem(form.babyNameOther, MAX_NAME),
     birthDate:
       age === null ? { key: 'register.needDate' }
         : age < 0 ? { key: 'register.future' }
@@ -83,20 +88,45 @@ export function formProblems(form: RegisterForm, today = todayIso()): Partial<Re
  * The baby's name, or "<mother>'s baby" when none was given (the stored name stays empty).
  * A twin always carries its number, so a visit is not recorded for the wrong one.
  */
-export function babyName(baby: { baby_name: string; mother_name: string; twin_order?: number | null }): string {
-  const name = baby.baby_name || t('baby.of', { mother: baby.mother_name });
+export function babyName(baby: Named): string {
+  const name = babyGiven(baby) || t('baby.of', { mother: motherName(baby) });
   return baby.twin_order ? t('baby.twin', { name, order: baby.twin_order }) : name;
 }
 
-type Named = { baby_name: string; mother_name: string; twin_order?: number | null; baby_sex?: string | null };
+type Named = HomeNames & {
+  baby_name: string; mother_name: string; twin_order?: number | null; baby_sex?: string | null;
+};
+
+/* Names as shown: the spelling for the chosen language where there is one (the server sends
+   it), else the one stored name. Nothing is transliterated. */
+export const motherName = (baby: HomeNames & { mother_name: string }): string =>
+  baby.mother_display_name || baby.mother_name;
+
+export const babyGiven = (baby: HomeNames & { baby_name: string }): string =>
+  baby.baby_name ? baby.display_name || baby.baby_name : '';
+
+export const villageName = (baby: HomeNames & { village: string }): string => baby.display_village || baby.village;
+
+export const womanName = (woman: PlaceNames & { name: string }): string => woman.display_name || woman.name;
+
+export const womanVillage = (woman: PlaceNames & { village: string }): string =>
+  woman.display_village || woman.village;
+
+/** The ASHA's own details are held across a language switch, so both spellings are used here. */
+export const ashaName = (asha: Me): string =>
+  (getLang() === 'hi' ? asha.name_hi : asha.name_en) || asha.name;
+
+export const ashaVillage = (asha: Me): string =>
+  (getLang() === 'hi' ? asha.village_hi : asha.village_en) || asha.village_or_ward;
 
 /** Lists lead with the mother's name: it is how the ASHA knows the house. A twin keeps its number. */
 export function motherTitle(baby: Named): string {
-  return baby.twin_order ? t('baby.twin', { name: baby.mother_name, order: baby.twin_order }) : baby.mother_name;
+  const name = motherName(baby);
+  return baby.twin_order ? t('baby.twin', { name, order: baby.twin_order }) : name;
 }
 
 /** "Baby: Munni", or daughter / son / baby when no name was given. */
-export function babyWord(baby: Pick<Named, 'baby_name' | 'baby_sex'>): string {
-  if (baby.baby_name) return t('baby.named', { name: baby.baby_name });
+export function babyWord(baby: Pick<Named, 'baby_name' | 'baby_sex' | 'display_name'>): string {
+  if (baby.baby_name) return t('baby.named', { name: babyGiven(baby) });
   return t(baby.baby_sex === 'girl' ? 'baby.girl' : baby.baby_sex === 'boy' ? 'baby.boy' : 'baby.newborn');
 }

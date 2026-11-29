@@ -129,7 +129,7 @@ test('the needed fields come first; the rest is folded under More, with the vill
 test('every text box says to speak, and nothing shortens or autocorrects what is said', async () => {
   await open();
   const boxes = screen.getAllByRole('textbox') as HTMLInputElement[];
-  expect(boxes).toHaveLength(4); // no phone, Aadhaar or other number box
+  expect(boxes).toHaveLength(5); // two for the mother's name; no phone, Aadhaar or other number box
   for (const each of boxes) {
     const hint = (each.getAttribute('aria-describedby') ?? '').split(' ')
       .map((id) => document.getElementById(id)?.textContent).join(' ');

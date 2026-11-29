@@ -1,3 +1,4 @@
+import { getLang } from './i18n';
 import { mockExtract } from './mock';
 import type {
   BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ReportVisit, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
@@ -40,9 +41,15 @@ export function onSessionLost(handler: () => void): () => void {
   return () => void sessionLost.delete(handler);
 }
 
+/** Names and villages come back in the chosen language. A path that already says one keeps it. */
+function inLanguage(path: string): string {
+  if (/[?&]lang=/.test(path)) return path;
+  return `${path}${path.includes('?') ? '&' : '?'}lang=${getLang()}`;
+}
+
 /** Thin fetch wrapper. Throws ApiError on non-2xx responses. */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await fetch(`${BASE_URL}${inLanguage(path)}`, {
     ...init,
     credentials: 'include', // the session is an httpOnly cookie; this code never sees it
     headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
