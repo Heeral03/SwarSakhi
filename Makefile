@@ -28,8 +28,7 @@ seed-demo:
 phone:
 	cd frontend && npm run phone
 
-# A public HTTPS link to `make phone`, behind a password that is made on first use.
-# Stop it (Ctrl+C) when you are not testing: each recap check uses your LLM quota.
+# A public HTTPS link to `make phone`. It has no password: anyone with the link can open
+# the app and log in with the demo PINs. Stop it (Ctrl+C) when you are not testing.
 tunnel:
-	python3 backend/scripts/tunnel_policy.py
-	ngrok http 127.0.0.1:4173 --traffic-policy-file .phone/policy.yml
+	ngrok http 127.0.0.1:4173

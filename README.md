@@ -159,12 +159,13 @@ Needs ngrok, signed in once with `ngrok config add-authtoken`. Three terminals:
 ```bash
 make backend   # API
 make phone     # builds the app and serves it with the API on one port (4173)
-make tunnel    # public HTTPS link; prints the login
+make tunnel    # public HTTPS link, no password
 ```
 
 Open the `https://...ngrok...` link on the phone. Run `make phone` again after code changes.
 Use invented recaps only: the text passes through ngrok and the LLM provider.
-Stop the tunnel when you finish.
+The link has no password, and the login screen shows the demo PINs, so anyone with the link can
+log in, change the demo data and use up the day's LLM calls. Stop the tunnel when you finish.
 
 ## Demo without LLM quota
 

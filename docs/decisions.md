@@ -905,3 +905,7 @@ Replaces items 290, 291, 294 and 296 where they differ.
 306. **No "Action by the ASHA" column** (row 24): beside values it would read as the app's advice. Her referral words go in the second table.
 307. **The second table holds more than the request listed** (danger, activity, advice, follow-ups): also referral words and every other saved field with no square, so the PDF does not silently drop saved information.
 308. **Dockerfile added** (there was none): backend only. It copies named folders so `.env` and databases cannot enter the image. It was built, and made a Hindi PDF inside the container.
+
+## Tunnel without a password
+
+309. **No ngrok password** (changes item 98), at the owner's request. `make tunnel` is now a plain public link, and `tunnel_policy.py` is removed. What is left: the PIN login (the demo PINs are shown on the login screen), the wrong-PIN limit and the daily cap on LLM calls. So run the tunnel only with invented data, and stop it after use.
