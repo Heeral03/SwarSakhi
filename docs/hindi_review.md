@@ -548,7 +548,7 @@ A draft translation by the team, **not taken from the handbook**. A Hindi speake
 | 23 | Follow-up: Pus on umbilicus | आगे की जाँच: नाभि पर मवाद | TODO(verify) |
 | 24 | Action by the ASHA / Action taken | आशा की कार्रवाई / क्या किया गया | TODO(verify) |
 
-## 13. Records in Hindi (`services/record_words.py`). Every line is TODO(verify).
+## 13. Records and PDF in Hindi (`services/record_words.py`). Every line is TODO(verify).
 
 This replaces the record wording in section 11. Section 11's screen strings still apply.
 
@@ -585,7 +585,15 @@ This replaces the record wording in section 11. Section 11's screen strings stil
 | danger | Danger signs | खतरे के लक्षण | TODO(verify) |
 | next | Next visit | अगली विज़िट | TODO(verify) |
 | month | Month | महीना | TODO(verify) |
-| compare | Without this visit → with this visit | इस विज़िट के बिना → इस विज़िट के साथ | TODO(verify) |
+| without | Without this visit | इस विज़िट के बिना | TODO(verify) |
+| with | With this visit | इस विज़िट के साथ | TODO(verify) |
+| late | Late, date {date} | देर हो गई, तारीख {date} | TODO(verify) |
+| group.A | Ask the mother | माँ से पूछो | TODO(verify) |
+| group.B | Examination of mother | माँ की जाँच | TODO(verify) |
+| group.C | Examination of baby | बच्चे की जाँच | TODO(verify) |
+| group.D | Signs of sepsis and follow-up | संक्रमण के संकेत और आगे का काम | TODO(verify) |
+| hand_one | Fill by hand: {count} item | इन्हें हाथ से भरो: {count} बात | TODO(verify) |
+| hand_many | Fill by hand: {count} items | इन्हें हाथ से भरो: {count} बातें | TODO(verify) |
 | visits_done | Visits done | हो चुकी विज़िट | TODO(verify) |
 | babies_visited | Babies visited | जिन बच्चों की विज़िट हुई | TODO(verify) |
 | danger_sign_present | Visits with a danger sign recorded as Yes | विज़िट जिनमें खतरे का निशान ‘है’ लिखा | TODO(verify) |
@@ -598,3 +606,5 @@ This replaces the record wording in section 11. Section 11's screen strings stil
 | activity label | Baby's movement and cry | बच्चे की हलचल और रोना | TODO(verify) |
 | unit | kg | किग्रा | TODO(verify) |
 | months | Jan … Dec | जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्तूबर, नवंबर, दिसंबर | TODO(verify) |
+| screen five.show | Show | दिखाओ | TODO(verify) |
+| screen five.hide | Hide | छिपाओ | TODO(verify) |

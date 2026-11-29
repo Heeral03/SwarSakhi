@@ -37,9 +37,8 @@ afterEach(() => {
 
 /** Every card open, and every "show" list too. */
 function openAll() {
-  for (const button of document.querySelectorAll<HTMLButtonElement>('main button[aria-expanded="false"]')) {
-    fireEvent.click(button);
-  }
+  const closed = () => document.querySelector<HTMLButtonElement>('main button[aria-expanded="false"]');
+  for (let button = closed(); button; button = closed()) fireEvent.click(button);
 }
 
 /** All the words on the screen under the top bar, one piece at a time, labels included. */
@@ -96,7 +95,9 @@ test('switching the language changes every string except her words and names', a
   expect(api.visitRecords).toHaveBeenLastCalledWith(1, 'en');
   // What stays the same may hold only names, quoted words, numbers and marks: no word of ours.
   const same = hindi.filter((piece) => english.includes(piece));
-  expect(same.filter((piece) => /[ऀ-ॿA-Za-z]/.test(ours([piece])))).toEqual([]);
+  // Units are written the same in both languages.
+  const letters = (piece: string) => /[\u0900-\u097FA-Za-z]/.test(ours([piece]).replace(/°[FC]/g, ''));
+  expect(same.filter(letters)).toEqual([]);
   const quotes = (pieces: string[]) => pieces.join('\n').match(/“[^”]*”/g)?.sort();
   expect(quotes(english)).toEqual(quotes(hindi));
 });

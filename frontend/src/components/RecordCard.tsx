@@ -3,37 +3,19 @@ import { useId, useState, type ReactNode } from 'react';
 import { t } from '../lib/i18n';
 import type { RecordBlock } from '../lib/types';
 import CopyButton from './CopyButton';
-
-/** Lines left for her to write herself: shown grey, so the filled ones stand out. */
-const BLANK = ['(हाथ से भरो)', '(इस दिन फॉर्म में नहीं)', '(fill by hand)', '(not on the form on this day)'];
-
-/** The text, one ruled line at a time. Each keeps its own line break, so what is on screen is
-    character for character what gets copied. */
-function Lines({ text }: { text: string }) {
-  const lines = text.split('\n');
-  return (
-    <p data-testid="record-text" className="select-text divide-y divide-border [overflow-wrap:anywhere]">
-      {lines.map((line, index) => (
-        <span
-          key={index}
-          className={`block whitespace-pre-wrap py-1.5 ${BLANK.some((end) => line.endsWith(end)) ? 'text-muted' : ''}`}
-        >
-          {index < lines.length - 1 ? `${line}\n` : line}
-        </span>
-      ))}
-    </p>
-  );
-}
+import RecordTable from './RecordTable';
 
 interface RecordCardProps {
   record: RecordBlock;
+  /** Open when the page opens. */
+  startOpen?: boolean;
   /** A way on to an existing screen, shown when the card is open. */
   children?: ReactNode;
 }
 
 /** One of the five records. Closed it shows only its name and whether it is ready or a draft. */
-export default function RecordCard({ record, children }: RecordCardProps) {
-  const [open, setOpen] = useState(false);
+export default function RecordCard({ record, startOpen = false, children }: RecordCardProps) {
+  const [open, setOpen] = useState(startOpen);
   const body = useId();
   const draft = record.status === 'draft';
   return (
@@ -60,8 +42,11 @@ export default function RecordCard({ record, children }: RecordCardProps) {
       {open && (
         <div id={body} className="space-y-3 border-t border-border px-4 py-3">
           {record.note && <p className="text-small text-muted">{record.note}</p>}
-          {record.text ? (
-            <Lines text={record.text} />
+          {record.sections.length > 0 ? (
+            // The copy text is made by the server from these same lines.
+            <div data-testid="record-table" className="select-text space-y-3">
+              {record.sections.map((section, index) => <RecordTable key={section.heading ?? index} section={section} />)}
+            </div>
           ) : (
             <p className="text-muted">{t('five.empty')}</p>
           )}

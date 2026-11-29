@@ -65,7 +65,7 @@ export default function FiveRecords() {
       {!failed && data && (
         <div className="mt-3 space-y-2">
           {records.data?.blocks.map((record) => (
-            <RecordCard key={record.key} record={record}>
+            <RecordCard key={record.key} record={record} startOpen={record.key === 'form_line'}>
               {record.key === 'form_line' && (
                 <Link className={link} to={`/record/visit/${visitId}`} state={{ backTo: `/visit/${visitId}/records` }}>
                   {t('five.fullCopy')}

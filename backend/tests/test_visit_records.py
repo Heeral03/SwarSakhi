@@ -238,7 +238,7 @@ def test_one_danger_answer_never_fills_a_single_sign(session) -> None:
     rows = form_rows(text)
     for one_sign in (17, 18, 19, 21, 22):
         assert rows[one_sign].endswith(f": {BY_HAND}"), one_sign
-    below = text.split("\n\n")[1]
+    below = text.split("\n\n")[-1]
     assert f"हाँ · {own('दूध नहीं पी रहा')}" in below
     assert "बच्चा हिल रहा है" in below and "गरम रखने को कहा" in below
 
@@ -248,7 +248,7 @@ def test_values_that_answer_another_question_stay_off_the_form_rows(session) -> 
     rows = form_rows(text)
     for number in (2, 10, 23):
         assert rows[number].endswith(f": {BY_HAND}"), number
-    below = text.split("\n\n")[1]
+    below = text.split("\n\n")[-1]
     for kept in ("माँ ठीक है", "नाल सूखी है", "ब्लीडिंग नहीं है"):
         assert kept in below
 
@@ -256,7 +256,7 @@ def test_values_that_answer_another_question_stay_off_the_form_rows(session) -> 
 def test_weight_is_not_put_on_a_day_the_form_does_not_ask_it(session) -> None:
     text = records(session, visit(session, baby(session), day=3, fields=FULL))["form_line"].text
     assert form_rows(text)[12].endswith(": (इस दिन फॉर्म में नहीं)")
-    assert "3.2 किग्रा" in text.split("\n\n")[1]
+    assert "3.2 किग्रा" in text.split("\n\n")[-1]
 
 
 def test_not_taken_is_shown_as_saved_and_missing_is_never_filled(session) -> None:
@@ -275,11 +275,11 @@ def test_not_taken_is_shown_as_saved_and_missing_is_never_filled(session) -> Non
 def test_the_diary_line_is_one_draft_line(session) -> None:
     block = records(session, visit(session, baby(session, name="मुन्नी"), fields=FULL))["diary_line"]
     assert block.status == "draft" and block.note == "फॉर्मेट जाँचा नहीं"
-    assert block.text == (
-        "तारीख: 10 मार्च 2026 · बच्चा: मुन्नी · विज़िट दिन: 7 · वज़न: 3.2 किग्रा · तापमान: 98.6 °F · "
-        f"दूध पिलाना: {own('बच्चा दूध पी रहा है')} · खतरे के लक्षण: हाँ · "
-        "अगली विज़िट: विज़िट दिन 14, 24 मार्च 2026"
-    )
+    assert block.text.splitlines() == [
+        "तारीख: 10 मार्च 2026", "बच्चा: मुन्नी", "विज़िट दिन: 7", "वज़न: 3.2 किग्रा", "तापमान: 98.6 °F",
+        f"दूध पिलाना: {own('बच्चा दूध पी रहा है')}", "खतरे के लक्षण: हाँ",
+        "अगली विज़िट: विज़िट दिन 14, 24 मार्च 2026",
+    ]
 
 
 @pytest.mark.parametrize("danger, word", [
@@ -292,7 +292,7 @@ def test_the_diary_line_is_one_draft_line(session) -> None:
 def test_the_diary_danger_word(session, danger, word) -> None:
     fields = {"baby_danger_signs": danger} if danger else {}
     text = records(session, visit(session, baby(session), fields=fields))["diary_line"].text
-    assert f"खतरे के लक्षण: {word} · " in text
+    assert f"खतरे के लक्षण: {word}\n" in text
     assert f"वज़न: {BY_HAND}" in text and "सीता का बच्चा" in text
 
 
@@ -328,12 +328,12 @@ def test_the_history_entry_is_this_visit_and_links_to_the_baby(session) -> None:
 def test_next_visit_date_comes_from_the_schedule(session) -> None:
     block = records(session, visit(session, baby(session), day=7))["next_visit"]
     # Born 10 March. Day 3 is not saved, but the next visit after day 7 is day 14.
-    assert block.text == "विज़िट दिन 14: 24 मार्च 2026\nऐप में कोई और काम दर्ज नहीं"
+    assert block.text == "विज़िट दिन 14: 24 मार्च 2026\nबाकी काम: ऐप में कोई और काम दर्ज नहीं"
 
 
 def test_no_next_date_is_said_plainly(session) -> None:
     block = records(session, visit(session, baby(session, days_old=50), day=42))["next_visit"]
-    assert block.text == "अगली तारीख तय नहीं\nऐप में कोई और काम दर्ज नहीं"
+    assert block.text == "अगली विज़िट: अगली तारीख तय नहीं\nबाकी काम: ऐप में कोई और काम दर्ज नहीं"
 
 
 def test_only_this_babys_open_follow_ups_from_this_visit_on_are_listed(session) -> None:
@@ -440,7 +440,7 @@ def test_the_hindi_records_hold_no_latin_of_ours(both) -> None:
     for block in both["hi"]:
         text = re.sub(UNITS, "", ours(block))
         if block["key"] == "form_line":
-            text = re.sub(r"(?m)^(\d+\. )[ABCD]\. ", r"\1", text)  # the form's heading letters
+            text = re.sub(r"(?m)^[ABCD]\. ", "", text)  # the form's heading letters
         assert not re.findall(r"[A-Za-z]+", text), block["key"]
 
 
@@ -457,11 +457,11 @@ def test_dates_units_and_answers_in_english(session) -> None:
     home = baby(session)
     fields = {**FULL, "baby_temperature": {"source": "skipped"}}
     blocks = records(session, visit(session, home, fields=fields), lang="en")
-    assert blocks["diary_line"].text == (
-        "Date: 10 Mar 2026 · Baby: सीता's baby · Visit day: 7 · Weight: 3.2 kg · Temperature: Not taken · "
-        "Feeding: In your words: “बच्चा दूध पी रहा है” · Danger signs: Yes · "
-        "Next visit: Visit day 14, 24 Mar 2026"
-    )
+    assert blocks["diary_line"].text.splitlines() == [
+        "Date: 10 Mar 2026", "Baby: सीता's baby", "Visit day: 7", "Weight: 3.2 kg", "Temperature: Not taken",
+        "Feeding: In your words: “बच्चा दूध पी रहा है”", "Danger signs: Yes",
+        "Next visit: Visit day 14, 24 Mar 2026",
+    ]
     assert blocks["monthly_effect"].text.startswith("Month: Mar 2026")
     assert "Mother's bleeding: No · In your words" in blocks["history_entry"].text
 
@@ -490,6 +490,91 @@ def test_the_activity_label_is_the_plain_one(session) -> None:
     row = visit(session, baby(session), fields={"activity": said("हिल रहा है")})
     assert records(session, row)["history_entry"].source_labels == ["बच्चे की हलचल और रोना"]
     assert records(session, row, lang="en")["history_entry"].source_labels == ["Baby's movement and cry"]
+
+
+# --- the tables the cards show ---
+
+
+def lines_of(block) -> list:
+    return [line for section in block.sections for line in section.lines]
+
+
+def test_the_copy_text_is_made_from_the_same_lines_the_card_shows(session) -> None:
+    row = visit(session, baby(session), fields=FULL)
+    for lang in ("hi", "en"):
+        for block in records(session, row, lang=lang).values():
+            for section in block.sections:
+                assert section.heading is None or section.heading in block.text
+            for line in lines_of(block):
+                if line.compare:
+                    assert f"{line.label}: {line.compare[0]} → {line.compare[1]}" in block.text.splitlines()
+                    continue
+                words = f"{line.words_caption}: {line.words}" if line.words else None
+                said = " · ".join(part for part in (line.value, words) if part)
+                assert f"{line.label}: {said}" in block.text.splitlines(), (block.key, line.label)
+            shown = sum(len(section.lines) + bool(section.heading) + bool(section.columns)
+                        for section in block.sections)
+            assert len([text for text in block.text.splitlines() if text]) == shown  # nothing extra
+
+
+def test_the_form_card_has_the_four_headings_and_then_the_app_only_fields(session) -> None:
+    row = visit(session, baby(session), fields=FULL)
+    block = records(session, row)["form_line"]
+    assert [section.heading for section in block.sections] == [
+        "A. माँ से पूछो", "B. माँ की जाँच", "C. बच्चे की जाँच", "D. संक्रमण के संकेत और आगे का काम",
+        "ऐप में दर्ज, फॉर्म की पंक्ति नहीं",
+    ]
+    assert [len(section.lines) for section in block.sections[:4]] == [5, 5, 6, 8]
+    assert [line.label for line in block.sections[4].lines][:3] == [
+        "बच्चे में खतरे के लक्षण (सभी संकेतों का एक जवाब)", "बच्चे की हलचल और रोना",
+        "आशा के अनुसार दी गई सलाह",
+    ]
+    assert block.sections[0].lines[3].label.startswith("4. क्या बच्चे को")
+    english = records(session, row, lang="en")["form_line"]
+    assert english.sections[0].heading == "A. Ask the mother"
+    assert english.sections[1].lines[0].label == "6. Temperature, measure and record"
+
+
+def test_rows_to_fill_by_hand_are_counted_under_each_heading_and_copied_in_full(session) -> None:
+    block = records(session, visit(session, baby(session), fields=FULL))["form_line"]
+    for section in block.sections[:4]:
+        by_hand = [line for line in section.lines if line.hand]
+        assert all(line.value == BY_HAND and line.blank and not line.words for line in by_hand)
+        assert section.hand_title == f"इन्हें हाथ से भरो: {len(by_hand)} {'बात' if len(by_hand) == 1 else 'बातें'}"
+    assert [sum(line.hand for line in section.lines) for section in block.sections[:4]] == [4, 4, 3, 7]
+    assert block.text.count(BY_HAND) == 18
+    assert all(not line.hand for line in block.sections[4].lines)
+
+
+def test_the_app_only_section_lists_only_what_was_saved(session) -> None:
+    block = records(session, visit(session, baby(session), fields={"cord": said("नाल सूखी है")}))["form_line"]
+    assert [line.label for line in block.sections[-1].lines] == ["नाल"]
+    empty = records(session, visit(session, baby(session)))["form_line"]
+    assert len(empty.sections) == 4
+
+
+@pytest.mark.parametrize("age", [13, 14, 20])
+def test_a_next_date_today_or_past_is_said_to_be_late(session, age) -> None:
+    home = baby(session, days_old=age)
+    line = lines_of(records(session, visit(session, home, day=7))["next_visit"])[0]
+    due = home.birth_date + timedelta(days=14)
+    shown = f"{due.day} मार्च 2026"
+    assert line.label == "विज़िट दिन 14"
+    assert line.value == (shown if due > TODAY else f"देर हो गई, तारीख {shown}")
+    assert (due <= TODAY) == (age >= 14)
+
+
+def test_the_diary_says_late_too(session) -> None:
+    row = visit(session, baby(session, days_old=20), day=7)
+    assert "अगली विज़िट: विज़िट दिन 14, देर हो गई, तारीख 14 मार्च 2026" in records(session, row)["diary_line"].text
+    english = records(session, row, lang="en")["next_visit"]
+    assert lines_of(english)[0].value == "Late, date 14 Mar 2026"
+
+
+def test_the_month_columns_are_named(session) -> None:
+    block = records(session, visit(session, baby(session)))["monthly_effect"]
+    assert block.sections[0].columns == ["इस विज़िट के बिना", "इस विज़िट के साथ"]
+    assert block.sections[0].lines[0].compare == ["0", "1"]
 
 
 FIXTURE = Path(__file__).resolve().parents[2] / "frontend" / "src" / "test" / "fixtures" / "records.json"

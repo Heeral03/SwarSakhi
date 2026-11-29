@@ -54,7 +54,15 @@ TEXT: dict[str, dict[str, str]] = {
         "danger": "खतरे के लक्षण",
         "next": "अगली विज़िट",
         "month": "महीना",
-        "compare": "इस विज़िट के बिना → इस विज़िट के साथ",
+        "without": "इस विज़िट के बिना",
+        "with": "इस विज़िट के साथ",
+        "late": "देर हो गई, तारीख {date}",
+        "group.A": "माँ से पूछो",
+        "group.B": "माँ की जाँच",
+        "group.C": "बच्चे की जाँच",
+        "group.D": "संक्रमण के संकेत और आगे का काम",
+        "hand_one": "इन्हें हाथ से भरो: {count} बात",
+        "hand_many": "इन्हें हाथ से भरो: {count} बातें",
         "visits_done": "हो चुकी विज़िट",
         "babies_visited": "जिन बच्चों की विज़िट हुई",
         "danger_sign_present": "विज़िट जिनमें खतरे का निशान ‘है’ लिखा",
@@ -97,7 +105,15 @@ TEXT: dict[str, dict[str, str]] = {
         "danger": "Danger signs",
         "next": "Next visit",
         "month": "Month",
-        "compare": "Without this visit → with this visit",
+        "without": "Without this visit",
+        "with": "With this visit",
+        "late": "Late, date {date}",
+        "group.A": "Ask the mother",
+        "group.B": "Examination of mother",
+        "group.C": "Examination of baby",
+        "group.D": "Signs of sepsis and follow-up",
+        "hand_one": "Fill by hand: {count} item",
+        "hand_many": "Fill by hand: {count} items",
         "visits_done": "Visits done",
         "babies_visited": "Babies visited",
         "danger_sign_present": "Visits with a danger sign recorded as Yes",
@@ -150,12 +166,8 @@ class Value:
     answer: str | None = None  # in the app's words: yes or no, a number with its unit, not taken
     words: tuple[tuple[str, str | None], ...] = ()  # her words, each with a mark or None
 
-    def text(self, lang: Lang) -> str:
-        parts = [self.answer] if self.answer else []
-        if self.words:
-            said = "; ".join(quoted(words, tag) for words, tag in self.words)
-            parts.append(f"{say(lang, 'your_words')}: {said}")
-        return " · ".join(parts)
+    def quotes(self) -> str | None:
+        return "; ".join(quoted(words, tag) for words, tag in self.words) or None
 
 
 def _one_line(words: str | None) -> str:

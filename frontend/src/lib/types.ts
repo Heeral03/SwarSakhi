@@ -263,13 +263,38 @@ export interface FollowUpItem {
   state: 'done' | 'due_today' | 'overdue' | 'upcoming' | null;
 }
 
+/** One "label | value" line of a card. */
+export interface RecordLine {
+  label: string;
+  /** In the app's words. */
+  value: string | null;
+  /** Her words, quoted, as she said them. */
+  words: string | null;
+  words_caption: string | null;
+  /** Nothing saved to show: grey. */
+  blank: boolean;
+  /** A form row to fill by hand; folded away on screen, written out in the copy text. */
+  hand: boolean;
+  /** Monthly counts: without and with this visit. */
+  compare: string[] | null;
+}
+
+export interface RecordSection {
+  heading: string | null;
+  columns: string[] | null;
+  hand_title: string | null;
+  lines: RecordLine[];
+}
+
 /** One of the five records made from a saved visit. */
 export interface RecordBlock {
   key: 'form_line' | 'diary_line' | 'history_entry' | 'next_visit' | 'monthly_effect';
   /** The title, note, text and source labels come in the language asked for. */
   title: string;
   status: 'generated' | 'draft';
+  /** What is copied, made by the server from `sections`. */
   text: string | null;
+  sections: RecordSection[];
   /** The saved field ids whose values are in the text. */
   sources: string[];
   source_labels: string[];

@@ -517,13 +517,33 @@ class VisitOutput(BaseModel):
     follow_ups: list[FollowUpItem]
 
 
+class RecordLine(BaseModel):
+    """One "label | value" line of a card."""
+
+    label: str
+    value: Optional[str] = None  # in the app's words
+    words: Optional[str] = None  # her words, quoted; never translated
+    words_caption: Optional[str] = None
+    blank: bool = False  # nothing saved to show here; shown grey
+    hand: bool = False  # a form row to fill by hand; the card folds these away
+    compare: Optional[list[str]] = None  # monthly: without and with this visit
+
+
+class RecordSection(BaseModel):
+    heading: Optional[str] = None
+    columns: Optional[list[str]] = None  # headings over `compare`
+    hand_title: Optional[str] = None  # how many lines are folded away
+    lines: list[RecordLine]
+
+
 class RecordBlock(BaseModel):
     """One of the five records made from a saved visit."""
 
     key: Literal["form_line", "diary_line", "history_entry", "next_visit", "monthly_effect"]
     title: str  # in the language asked for, like the note, text and source labels
     status: Literal["generated", "draft"]
-    text: Optional[str]
+    text: Optional[str]  # what is copied, made from `sections`
+    sections: list[RecordSection] = Field(default_factory=list)
     sources: list[str]  # the saved field keys whose values are in the text
     source_labels: list[str]
     copyable: bool  # only when there is text

@@ -57,6 +57,8 @@ const en = {
   'review.done': 'Back to the list',
   'review.listTitle': 'Look once before saving',
   'five.heading': 'One visit, five records',
+  'five.show': 'Show',
+  'five.hide': 'Hide',
   'five.ready': 'Ready',
   'five.draft': 'Draft',
   'five.source': 'From the information you recorded',
@@ -437,6 +439,8 @@ const hi: Record<TranslationKey, string> = {
   'review.done': 'सूची पर वापस',
   'review.listTitle': 'सेव करने से पहले एक बार देखो',
   'five.heading': 'एक विज़िट, पाँच रिकॉर्ड', // TODO(verify) Hindi
+  'five.show': 'दिखाओ', // TODO(verify) Hindi
+  'five.hide': 'छिपाओ', // TODO(verify) Hindi
   'five.ready': 'तैयार', // TODO(verify) Hindi
   'five.draft': 'मसौदा', // TODO(verify) Hindi
   'five.source': 'आपकी दर्ज की गई जानकारी से', // TODO(verify) Hindi
