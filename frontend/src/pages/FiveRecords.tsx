@@ -50,7 +50,7 @@ export default function FiveRecords() {
       {data && (
         <p className="mt-1 break-words">
           {babyName(data)} · {t('home.visitDay', { day: data.visit_day })}
-          {day && ` · ${formatDate(day)}`}
+          {day && <> · <span className="whitespace-nowrap">{formatDate(day)}</span></>}
         </p>
       )}
       <DemoNotice />

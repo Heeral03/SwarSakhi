@@ -4,6 +4,27 @@ import { t } from '../lib/i18n';
 import type { RecordBlock } from '../lib/types';
 import CopyButton from './CopyButton';
 
+/** Lines left for her to write herself: shown grey, so the filled ones stand out. */
+const BLANK = ['(हाथ से भरो)', '(इस दिन फॉर्म में नहीं)'];
+
+/** The text, one ruled line at a time. Each keeps its own line break, so what is on screen is
+    character for character what gets copied. */
+function Lines({ text }: { text: string }) {
+  const lines = text.split('\n');
+  return (
+    <p data-testid="record-text" className="select-text divide-y divide-border [overflow-wrap:anywhere]">
+      {lines.map((line, index) => (
+        <span
+          key={index}
+          className={`block whitespace-pre-wrap py-1.5 ${BLANK.some((end) => line.endsWith(end)) ? 'text-muted' : ''}`}
+        >
+          {index < lines.length - 1 ? `${line}\n` : line}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 interface RecordCardProps {
   record: RecordBlock;
   /** The field labels behind `record.sources`. */
@@ -42,10 +63,7 @@ export default function RecordCard({ record, sources, children }: RecordCardProp
         <div id={body} className="space-y-3 border-t border-border px-4 py-3">
           {record.note_hi && <p className="text-small text-muted">{record.note_hi}</p>}
           {record.text ? (
-            // The copy button copies this same string. Selectable, if the button fails.
-            <p data-testid="record-text" className="select-text whitespace-pre-wrap [overflow-wrap:anywhere]">
-              {record.text}
-            </p>
+            <Lines text={record.text} />
           ) : (
             <p className="text-muted">{t('five.empty')}</p>
           )}
