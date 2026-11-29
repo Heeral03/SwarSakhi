@@ -26,22 +26,52 @@ Not built yet: the week page. See also `docs/product.md`, the known limits below
 ## One visit, many records
 
 After Save, the app shows **one saved visit as five records** (`/visit/:id/records`, from
-`GET /api/visits/{id}/records`). They are views of the same saved visit: nothing new is saved, there
-is no second history table, and no AI writes them. Each card starts closed. Where there is text, the
-copy button copies exactly the text on screen.
+`GET /api/visits/{id}/records?lang=hi|en`). They are views of the same saved visit: nothing new is
+saved, there is no second history table, and no AI writes them. The whole page is in Hindi or in
+English. The ASHA's own words are never translated: they stand in quotation marks under "आपके शब्द" /
+"In your words". Each card is a list of "label | value" lines, and its copy button copies the same
+lines as text. The form card opens by itself; the other four start closed.
 
 | Card | Marked | What it is |
 |---|---|---|
-| फॉर्म की एंट्री (form entry) | generated ("तैयार") | The 24 lines of [docs/formats/annexure9.md](docs/formats/annexure9.md), in its order. **That file has not been compared with the source yet, and the card says so.** A line the app does not hold, or has nothing saved for, says "(हाथ से भरो)" (fill by hand). The app has one answer for all danger signs, so it never answers a single sign's line. |
-| ASHA डायरी (diary) | **draft ("मसौदा")** | One line from a fixed template. **The diary format has not been checked.** |
-| बच्चे का इतिहास (baby's history) | generated | What was saved in this visit, with a link to the baby's profile. |
-| अगली विज़िट (next visit) | generated | The date from the app's visit schedule, and the baby's open follow-ups. It shows today's position, so it can change later. |
-| इस महीने का काम (this month) | generated | Four monthly counts without and with this visit, from the monthly count service. Not a government report. |
+| Form entry | ready | The 24 lines of [docs/formats/annexure9.md](docs/formats/annexure9.md) under headings A to D. **That file has not been compared with the source, and the card says so.** Rows with nothing to show are counted in one line ("fill these by hand") and listed on "show"; the copied text writes each of them out as "(fill by hand)". Saved fields that no row takes are listed below the form. The app has one answer for all danger signs, so it never answers a single sign's row. |
+| ASHA diary | **draft** | Our own template: date, baby, visit day, weight, temperature, feeding, danger signs, next visit. **The diary format has not been checked.** |
+| Baby's history | ready | What was saved in this visit, with a link to the baby's profile. |
+| Next visit | ready | The date from the app's visit schedule, and the baby's open follow-ups. A date that is today or past reads "Late, date …". It shows today's position. |
+| This month's work | ready | Four monthly counts without and with this visit. Not a government report. |
 
-"Generated" means plain code built the text from saved data. **It does not mean the format was
-checked.** The text is Hindi (TODO(verify): [hindi_review.md](docs/hindi_review.md)); the form's
-lines are in English, as written in the format file. If that file is missing or cannot be read, the
-page says the records could not be made. The app never uses another order instead.
+"Ready" means plain code built it from saved data. **It does not mean the format was checked.** All
+Hindi is TODO(verify): [hindi_review.md](docs/hindi_review.md). If the format file is missing or
+cannot be read, the page says the records could not be made; no other order is used instead.
+
+## The home visit form as a PDF
+
+"PDF डाउनलोड करो" on the form card and on the baby's profile downloads
+`HBNC_form_<baby id>_<date>.pdf` (`GET /api/households/{id}/form.pdf?lang=hi|en`): A4 landscape,
+laid out like the handbook's table. **It is not a government form, and the layout has not been
+compared with the normal baby form.** Every page says so in its footer.
+
+**Filled:**
+- Header: baby, mother, birth date, village, ASHA name, place of delivery.
+- A day column (1, 3, 7, 14, 21, 28, 42), only from a saved visit of this baby on that day:
+  a number with its unit; Yes or No only if that row itself has a saved yes/no answer; or "note N",
+  with the ASHA's own words in the Notes table under the grid.
+- A second table, "Other information recorded in the app", by visit day: the one danger-sign
+  answer, activity, advice, referral words, other saved fields with no row (cord, mother's
+  bleeding and general condition), readings the form does not ask that day, items "not taken",
+  and open follow-ups.
+
+**Stays blank, to fill by hand:**
+- Every other square, including **all danger-sign rows** (one saved answer cannot fill a single
+  sign), rows 2, 10 and 23, weight on days 1 and 3, and items marked "not taken".
+- Days with no saved visit. A baby with no visits gives a blank form.
+- The "Supervisor check" column, and the lines for the ASHA's name, date and trainer or
+  facilitator.
+- The form's "Action by the ASHA" column is **not printed**: beside a value it would read as advice
+  from the app.
+
+A sentence is never turned into Yes or No. With today's form file, no row takes a saved yes/no
+field, so no square says Yes or No.
 
 ## Requirements
 

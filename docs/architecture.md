@@ -41,4 +41,6 @@ See the `TODO(verify)` markers in `backend/app/rules/hbnc.yaml`.
 
 After saving, `GET /api/visits/{id}/records` (`services/visit_records.py`) builds five read-only
 views of that one visit. The form's order comes only from `docs/formats/annexure9.md`
-(`services/annexure.py`). No AI, and nothing is written.
+(`services/annexure.py`). No AI, and nothing is written. Both languages and the form PDF
+(`services/form_pdf.py`, WeasyPrint, from this baby's saved visits) share the wording in
+`services/record_words.py`.
