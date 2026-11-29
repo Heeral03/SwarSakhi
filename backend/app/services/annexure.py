@@ -8,12 +8,18 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.services.extraction import DANGER_SIGN_FIELD
 from app.services.rules import Rules, field_specs
 
 FORMAT_PATH = Path(__file__).resolve().parents[3] / "docs" / "formats" / "annexure9.md"
 
-# | number | item as on the form | item in Hindi | app field |
-_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([a-z_]+|-)\s*\|\s*$")
+# | number | item as on the form | item in Hindi | app field | key | answer type | demo |
+_ROW = re.compile(
+    r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([a-z_]+|-)\s*"
+    r"\|\s*([a-z][a-z0-9_]*)\s*\|\s*(number|yes_no_na|yes_no|text|-)\s*\|\s*(yes|)\s*\|\s*$"
+)
+# The note box after the last question. It is the app's own, not a line of the form.
+EXTRA_NOTE = "extra_note"
 # The form's heading for a row, read from how its English item starts.
 _GROUPS = {"A.": "A", "B.": "B", "C.": "C", "D.": "D", "Follow-up:": "D", "Action": "D"}
 # A row's own words, without the heading it sits under.
@@ -36,6 +42,13 @@ class FormRow:
     group: str  # "A", "B", "C" or "D"
     field: str | None  # the app field, or None: the app does not hold it
     days: frozenset[int] | None  # the visit days the form asks it on; None = every visit
+    key: str  # stable id; answers the ASHA enters are saved under it
+    answer_type: str  # "number", "yes_no", "yes_no_na", "text", or "-": the app holds it already
+    demo: bool  # asked first while the question limit is on
+
+    @property
+    def answerable(self) -> bool:
+        return self.answer_type != "-"
 
     @property
     def is_action(self) -> bool:
@@ -65,21 +78,29 @@ class Form:
     checked: bool  # has a person compared the file with the source?
 
 
-def _row(line: str, known: set[str]) -> FormRow:
+def _row(line: str, known: set[str], danger_field: str) -> FormRow:
     found = _ROW.match(line)
     if not found:
         raise FormFormatError(f"cannot read this table row: {line!r}")
-    number, item, item_hi, field = found.groups()
+    number, item, item_hi, field, key, answer_type, demo = found.groups()
     if field != "-" and field not in known:
         raise FormFormatError(f"row {number}: unknown app field {field!r}")
     group = next((name for start, name in _GROUPS.items() if item.startswith(start)), None)
     if group is None:
         raise FormFormatError(f"row {number}: cannot tell which heading it is under")
     days = _ONLY_DAYS.search(item)
-    return FormRow(
+    row = FormRow(
         int(number), item, item_hi, group, None if field == "-" else field,
         frozenset(int(day) for day in re.findall(r"\d+", days[1])) if days else None,
+        key, answer_type, demo == "yes",
     )
+    # What the app took from her recap and she confirmed may not be entered a second time. The
+    # one danger-sign answer covers no single row, and the action row is a different question.
+    if row.answerable and row.field and row.field != danger_field and not row.is_action:
+        raise FormFormatError(f"row {number}: the app already holds {field}, so its answer type must be -")
+    if row.demo and not row.answerable:
+        raise FormFormatError(f"row {number}: a demo question must have an answer type")
+    return row
 
 
 def load_form(rules: Rules) -> Form:
@@ -89,9 +110,14 @@ def load_form(rules: Rules) -> Form:
         raise FormFormatError(f"the format file is missing: {FORMAT_PATH}") from None
 
     order = [spec.id for spec in field_specs(rules)]
-    rows = tuple(_row(line, set(order)) for line in text.splitlines() if re.match(r"^\|\s*\d", line))
+    rows = tuple(
+        _row(line, set(order), DANGER_SIGN_FIELD) for line in text.splitlines() if re.match(r"^\|\s*\d", line)
+    )
     if not rows or [row.number for row in rows] != list(range(1, len(rows) + 1)):
         raise FormFormatError("the table must have rows numbered 1, 2, 3 and so on")
+    keys = [row.key for row in rows]
+    if len(set(keys)) != len(keys) or EXTRA_NOTE in keys:
+        raise FormFormatError(f"each row needs its own key, and {EXTRA_NOTE} is taken")
 
     columns = _COLUMNS.search(text)
     if not columns:

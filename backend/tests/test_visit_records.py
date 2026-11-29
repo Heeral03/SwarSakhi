@@ -151,6 +151,53 @@ def test_every_app_field_has_a_place_in_the_form_or_below_it() -> None:
     assert placed == {spec.id for spec in field_specs(load_rules())}
 
 
+# P13 part 0: which rows she can answer, and how.
+ANSWERS = {
+    1: ("a_meals", "number"), 2: ("a_pads", "number"), 3: ("a_warm", "yes_no_na"), 4: ("a_feeding", "-"),
+    5: ("a_crying", "yes_no"), 6: ("b_temperature", "-"), 7: ("b_discharge", "yes_no"),
+    8: ("b_speech_fits", "yes_no"), 9: ("b_milk", "yes_no"), 10: ("b_breast", "yes_no"), 11: ("c_eyes", "-"),
+    12: ("c_weight", "-"), 13: ("c_temperature", "-"), 14: ("c_pustules", "yes_no"), 15: ("c_skin_fold", "yes_no"),
+    16: ("c_jaundice", "yes_no"), 17: ("d_limp", "yes_no"), 18: ("d_feeding_less", "yes_no"),
+    19: ("d_cry_weak", "yes_no"), 20: ("d_abdomen_vomit", "yes_no"), 21: ("d_cold_or_fever", "yes_no"),
+    22: ("d_chest_indrawing", "yes_no"), 23: ("d_umbilicus_pus", "yes_no"), 24: ("action_taken", "text"),
+}
+
+
+def test_each_row_has_a_stable_key_an_answer_type_and_the_demo_mark() -> None:
+    rows = annexure.load_form(load_rules()).rows
+    assert {row.number: (row.key, row.answer_type) for row in rows} == ANSWERS
+    assert [row.number for row in rows if row.demo] == [1, 2, 5, 14, 16]
+
+
+def test_a_value_the_app_already_holds_can_never_be_answered_again(tmp_path, monkeypatch) -> None:
+    """Only the danger rows (one saved answer for all) and the action row may share a field."""
+    for row in annexure.load_form(load_rules()).rows:
+        if row.field and row.field != "baby_danger_signs" and not row.is_action:
+            assert row.answer_type == "-", row.number
+    text = annexure.FORMAT_PATH.read_text(encoding="utf-8")
+    broken = text.replace("| eyes | c_eyes | - | |", "| eyes | c_eyes | yes_no | |")
+    assert broken != text
+    (tmp_path / "f.md").write_text(broken, encoding="utf-8")
+    monkeypatch.setattr(annexure, "FORMAT_PATH", tmp_path / "f.md")
+    with pytest.raises(annexure.FormFormatError):
+        annexure.load_form(load_rules())
+
+
+@pytest.mark.parametrize("old, new", [
+    ("| a_pads | number | yes |", "| a_meals | number | yes |"),  # a key used twice
+    ("| a_pads | number | yes |", "| a_pads | colour | yes |"),  # an unknown type
+    ("| a_pads | number | yes |", "| extra_note | number | yes |"),  # the app's own key
+    ("| a_pads | number | yes |", "| a_pads | - | yes |"),  # a demo question nobody can answer
+])
+def test_a_bad_answer_column_is_an_error(tmp_path, monkeypatch, old, new) -> None:
+    text = annexure.FORMAT_PATH.read_text(encoding="utf-8")
+    assert old in text
+    (tmp_path / "f.md").write_text(text.replace(old, new), encoding="utf-8")
+    monkeypatch.setattr(annexure, "FORMAT_PATH", tmp_path / "f.md")
+    with pytest.raises(annexure.FormFormatError):
+        annexure.load_form(load_rules())
+
+
 @pytest.mark.parametrize("content", [None, "no table here", "| 1 | Item | not_a_field |\n"])
 def test_a_missing_or_broken_format_file_is_an_error_never_another_order(
     client, session, tmp_path, monkeypatch, content

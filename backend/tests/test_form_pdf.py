@@ -83,8 +83,8 @@ def test_one_danger_answer_fills_no_row_and_no_sentence_becomes_yes_or_no(sessio
 
 def test_yes_or_no_only_where_that_row_has_its_own_yes_or_no(session, tmp_path, monkeypatch) -> None:
     changed = annexure.FORMAT_PATH.read_text(encoding="utf-8").replace(
-        "how many pads are changed in a day | A. माँ से पूछो: रक्तस्राव, दिन में कितने पैड बदलती है | - |",
-        "how many pads are changed in a day | A. माँ से पूछो: रक्तस्राव, दिन में कितने पैड बदलती है | mother_bleeding |")
+        "how many pads are changed in a day | A. माँ से पूछो: रक्तस्राव, दिन में कितने पैड बदलती है | - | a_pads | number | yes |",
+        "how many pads are changed in a day | A. माँ से पूछो: रक्तस्राव, दिन में कितने पैड बदलती है | mother_bleeding | a_pads | - | |")
     (tmp_path / "f.md").write_text(changed, encoding="utf-8")
     monkeypatch.setattr(annexure, "FORMAT_PATH", tmp_path / "f.md")
     home = baby(session)
