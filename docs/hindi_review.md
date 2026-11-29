@@ -550,17 +550,31 @@ A draft translation by the team, **not taken from the handbook**. A Hindi speake
 
 ## 13. Records and PDF in Hindi (`services/record_words.py`). Every line is TODO(verify).
 
-This replaces the record wording in section 11. Section 11's screen strings still apply.
+This replaces the record wording in section 11. Section 11's screen strings still apply where the app still has them.
 
 | Key | English | Hindi | Checked |
 |---|---|---|---|
-| title.form_line | Form entry | फॉर्म की एंट्री | TODO(verify) |
+| pdf.na | NA | लागू नहीं | TODO(verify) |
+| pdf.written | Written | लिखा हुआ | TODO(verify) |
+| pdf.who | Filled by | किसने भरा | TODO(verify) |
+| pdf.by_asha | ASHA filled this in | ASHA ने भरा | TODO(verify) |
+| pdf.by_speech | From what was said | बोली हुई बात से | TODO(verify) |
+| pdf.action_item | What was done | क्या किया गया | TODO(verify) |
+| pdf.added_note | Added note | जोड़ी गई टिप्पणी | TODO(verify) |
+| na | Does not apply | लागू नहीं | TODO(verify) |
+| unit.meals | times | बार | TODO(verify) |
+| unit.pads | pads | पैड | TODO(verify) |
+| check.danger | You chose ‘No’ for danger signs, but here it is ‘Yes’. Please check. | आपने खतरे के निशान 'नहीं' चुना था, पर यहाँ 'हाँ' है। जाँचो। | TODO(verify) |
+| check.number | {label}: {number}. Please check this number. | {label}: {number}। यह संख्या जाँचो। | TODO(verify) |
+| title.summary | What you said | आपने क्या बोला | TODO(verify) |
+| not_said | Not said | नहीं बोला | TODO(verify) |
+| more_one | {count} more item is in ‘Baby's history’ | {count} और बात ‘बच्चे का इतिहास’ में है | TODO(verify) |
+| more_many | {count} more items are in ‘Baby's history’ | {count} और बातें ‘बच्चे का इतिहास’ में हैं | TODO(verify) |
 | title.diary_line | ASHA diary | ASHA डायरी | TODO(verify) |
 | title.history_entry | Baby's history | बच्चे का इतिहास | TODO(verify) |
 | title.next_visit | Next visit | अगली विज़िट | TODO(verify) |
 | title.monthly_effect | This month's work | इस महीने का काम | TODO(verify) |
 | by_hand | (fill by hand) | (हाथ से भरो) | TODO(verify) |
-| not_this_day | (not on the form on this day) | (इस दिन फॉर्म में नहीं) | TODO(verify) |
 | no_next_date | Next date not decided | अगली तारीख तय नहीं | TODO(verify) |
 | no_other_work | No other work is recorded in the app | ऐप में कोई और काम दर्ज नहीं | TODO(verify) |
 | work | Work left | बाकी काम | TODO(verify) |
@@ -574,7 +588,6 @@ This replaces the record wording in section 11. Section 11's screen strings stil
 | twin | {name} (twin {order}) | {name} (जुड़वाँ {order}) | TODO(verify) |
 | visit_day | Visit day {day} | विज़िट दिन {day} | TODO(verify) |
 | saved_line | Visit day {day} · saved {date} | विज़िट दिन {day} · {date} को सेव | TODO(verify) |
-| apart | Recorded in the app, not a line of the form | ऐप में दर्ज, फॉर्म की पंक्ति नहीं | TODO(verify) |
 | one_answer | one answer for all signs | सभी संकेतों का एक जवाब | TODO(verify) |
 | date | Date | तारीख | TODO(verify) |
 | baby | Baby | बच्चा | TODO(verify) |
@@ -592,8 +605,6 @@ This replaces the record wording in section 11. Section 11's screen strings stil
 | group.B | Examination of mother | माँ की जाँच | TODO(verify) |
 | group.C | Examination of baby | बच्चे की जाँच | TODO(verify) |
 | group.D | Signs of sepsis and follow-up | संक्रमण के संकेत और आगे का काम | TODO(verify) |
-| hand_one | Fill by hand: {count} item | इन्हें हाथ से भरो: {count} बात | TODO(verify) |
-| hand_many | Fill by hand: {count} items | इन्हें हाथ से भरो: {count} बातें | TODO(verify) |
 | visits_done | Visits done | हो चुकी विज़िट | TODO(verify) |
 | babies_visited | Babies visited | जिन बच्चों की विज़िट हुई | TODO(verify) |
 | danger_sign_present | Visits with a danger sign recorded as Yes | विज़िट जिनमें खतरे का निशान ‘है’ लिखा | TODO(verify) |
@@ -619,15 +630,92 @@ This replaces the record wording in section 11. Section 11's screen strings stil
 | pdf.nothing | Nothing recorded | कुछ दर्ज नहीं | TODO(verify) |
 | pdf.trainer | Name of Trainer/Facilitator | प्रशिक्षक / फ़ैसिलिटेटर का नाम | TODO(verify) |
 | pdf.footer | Made from information the ASHA confirmed. Not a government form. | ASHA की पुष्टि की हुई जानकारी से बना। सरकारी फॉर्म नहीं। | TODO(verify) |
-| note.unsure | The match is not certain for line {rows} | पंक्ति {rows} का मिलान पक्का नहीं | TODO(verify) |
 | note.diary | Format not checked | फॉर्मेट जाँचा नहीं | TODO(verify) |
 | note.next | As of today · date from the app's visit schedule | आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से | TODO(verify) |
 | note.month | Count as of today · not a government report | आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है | TODO(verify) |
 | activity label | Baby's movement and cry | बच्चे की हलचल और रोना | TODO(verify) |
 | unit | kg | किग्रा | TODO(verify) |
 | months | Jan … Dec | जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्तूबर, नवंबर, दिसंबर | TODO(verify) |
-| screen five.show | Show | दिखाओ | TODO(verify) |
-| screen five.hide | Hide | छिपाओ | TODO(verify) |
-| screen pdf.download | Download PDF | PDF डाउनलोड करो | TODO(verify) |
-| screen pdf.making | Making the PDF… | PDF बन रही है… | TODO(verify) |
-| screen pdf.failed | The PDF was not downloaded. Try again. | PDF डाउनलोड नहीं हुई। दोबारा कोशिश करो। | TODO(verify) |
+
+## 14. Today, names, the result page and the form questions (P13). Every line is TODO(verify).
+
+Screen text from `frontend/src/lib/i18n.ts`, new or changed. The questions themselves are the form items in section 12.
+
+| Key | English | Hindi | Checked |
+|---|---|---|---|
+| today.counts | Today in numbers | आज की गिनती | TODO(verify) |
+| today.overdue | Late | देर हो गई | TODO(verify) |
+| today.due | Due today | आज की विज़िट | TODO(verify) |
+| today.done | Done today | आज पूरी हुई | TODO(verify) |
+| today.coming | Coming | आगे | TODO(verify) |
+| today.comingWord | Coming | आगे | TODO(verify) |
+| today.cardLine | Day {day} · {date} | दिन {day} · {date} | TODO(verify) |
+| today.start | Start visit | विज़िट शुरू करो | TODO(verify) |
+| today.open | See the record | रिकॉर्ड देखो | TODO(verify) |
+| today.about | Baby’s details | बच्चे की जानकारी | TODO(verify) |
+| schedule.done | Done, {date} | हो गई, {date} | TODO(verify) |
+| schedule.today | Today | आज | TODO(verify) |
+| schedule.late | Late, {days} days | देर, {days} दिन | TODO(verify) |
+| schedule.lateOne | Late, 1 day | देर, 1 दिन | TODO(verify) |
+| schedule.coming | Coming, {date} | आगे, {date} | TODO(verify) |
+| records.lastNext | Last: {last} · Next: {next} | पिछली: {last} · अगली: {next} | TODO(verify) |
+| records.dayDate | day {day}, {date} | दिन {day}, {date} | TODO(verify) |
+| records.noLast | none yet | अभी नहीं | TODO(verify) |
+| records.noNext | none | कोई नहीं | TODO(verify) |
+| pdf.download | Download form PDF | फॉर्म PDF डाउनलोड करो | TODO(verify) |
+| result.saved | Day {day} · Saved | दिन {day} · सेव हो गई | TODO(verify) |
+| result.copySummary | Copy the summary | सारांश कॉपी करो | TODO(verify) |
+| result.moreRecords | More records ({count}) | और रिकॉर्ड ({count}) | TODO(verify) |
+| left.title | Still to do | अभी बाकी | TODO(verify) |
+| left.one | 1 question left | 1 सवाल बाकी | TODO(verify) |
+| left.count | {count} questions left | {count} सवाल बाकी | TODO(verify) |
+| left.moreOne | 1 more question left | 1 और सवाल बाकी | TODO(verify) |
+| left.more | {count} more questions left | {count} और सवाल बाकी | TODO(verify) |
+| left.done | All filled in | सब भर गया | TODO(verify) |
+| left.answer | Answer | जवाब दो | TODO(verify) |
+| left.all | Show all questions | सब सवाल दिखाओ | TODO(verify) |
+| q.yes | Yes | हाँ | TODO(verify) |
+| q.no | No | नहीं | TODO(verify) |
+| q.na | Does not apply | लागू नहीं | TODO(verify) |
+| q.notAsked | Not asked | नहीं पूछा | TODO(verify) |
+| q.next | Next | आगे | TODO(verify) |
+| q.stop | Enough for now | अभी के लिए बस | TODO(verify) |
+| q.before | Earlier answer: {answer} | पहले का जवाब: {answer} | TODO(verify) |
+| q.number | Number | संख्या | TODO(verify) |
+| q.extra | Anything else to add? Speak or type | और कुछ जोड़ना है? बोलो या लिखो | TODO(verify) |
+| q.failed | The answer was not saved. Try again. | जवाब सेव नहीं हुआ। दोबारा कोशिश करो। | TODO(verify) |
+| q.notNumber | Type a number only. | सिर्फ़ संख्या लिखो। | TODO(verify) |
+| q.tooLong | Too long. Keep it within 200 letters. | बहुत लंबा है। 200 अक्षर के अंदर रखो। | TODO(verify) |
+| q.checkNumber | Check this number. If it is right, press the button again. | यह संख्या जाँचो। सही हो तो बटन फिर दबाओ। | TODO(verify) |
+| q.loadError | Could not get the questions. | सवाल नहीं मिले। | TODO(verify) |
+| register.otherScript | Name in the other script (optional) | दूसरी लिपि में नाम (चाहो तो) | TODO(verify) |
+| register.babyOtherScript | Baby's name in the other script (optional) | दूसरी लिपि में बच्चे का नाम (चाहो तो) | TODO(verify) |
+| short months | Jan … Dec | जन, फ़र, मार्च, अप्रैल, मई, जून, जुल, अग, सितं, अक्तू, नवं, दिसं | TODO(verify) |
+| weekdays | Sunday … Saturday | रविवार, सोमवार, मंगलवार, बुधवार, गुरुवार, शुक्रवार, शनिवार | TODO(verify) |
+
+### Demo names and villages (`backend/app/demo.py`): check both spellings
+
+| Hindi | English | Checked |
+|---|---|---|
+| आशा देवी | Asha Devi | TODO(verify) |
+| सुनीता | Sunita | TODO(verify) |
+| मानपुरा | Manpura | TODO(verify) |
+| रामगढ़ | Ramgarh | TODO(verify) |
+| पूजा देवी | Pooja Devi | TODO(verify) |
+| रेखा कुमारी | Rekha Kumari | TODO(verify) |
+| कविता देवी | Kavita Devi | TODO(verify) |
+| अनीता कुमारी | Anita Kumari | TODO(verify) |
+| गीता देवी | Geeta Devi | TODO(verify) |
+| ममता कुमारी | Mamta Kumari | TODO(verify) |
+| सीमा देवी | Seema Devi | TODO(verify) |
+| किरण कुमारी | Kiran Kumari | TODO(verify) |
+| शांति देवी | Shanti Devi | TODO(verify) |
+| बबीता कुमारी | Babita Kumari | TODO(verify) |
+| लक्ष्मी देवी | Lakshmi Devi | TODO(verify) |
+| राधा कुमारी | Radha Kumari | TODO(verify) |
+| सरिता देवी | Sarita Devi | TODO(verify) |
+| नीलम कुमारी | Neelam Kumari | TODO(verify) |
+| सुमन देवी | Suman Devi | TODO(verify) |
+| रीता कुमारी | Reeta Kumari | TODO(verify) |
+| मीना देवी | Meena Devi | TODO(verify) |
+| ज्योति कुमारी | Jyoti Kumari | TODO(verify) |

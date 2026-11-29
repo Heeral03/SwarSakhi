@@ -52,13 +52,14 @@ fields are our guesses.
 - **Add a new baby by voice.** Today the new-baby page has ordinary text boxes that dictation can
   fill one at a time. Filling the whole form from one recap is not built.
 
-## Not built around the five records
+## Not built around the visit records
 
 Neither format has **been verified**.
 
 - **ASHA diary format:** the diary card is one draft line from our own template. The real diary or
   register layout has not been seen or checked.
 - **Supervisor review:** there is no supervisor login, review, approval or sharing of records.
+- **Automatic transliteration** of names into the other script.
 - **PDF of the other records:** only the home visit form has a PDF, and its layout is not verified.
   The diary, history, next visit and monthly cards are only copied as text.
 

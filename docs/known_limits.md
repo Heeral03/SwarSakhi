@@ -42,27 +42,51 @@
 - A half-filled pregnancy form or note is lost on reload or when the language is switched.
 - Voice recap extraction covers only the HBNC visit. ANC, PNC and HBYC notes are saved exactly as typed, with no AI.
 
-## One visit, five records
+## The result page and the form questions
 
-- **No format here is verified.** `docs/formats/annexure9.md` is a typed copy not yet compared with the source, and the diary line is our own template. TODO(verify) both.
-- **Annexure 9 or 10:** the page images supplied were from the high-risk baby form (Annexure 10, 13 visits). **The normal baby form (Annexure 9) must be compared** before "Checked by" is filled: items, order, wording, visit columns and weight days.
-- The Hindi form items are the team's own translation, not the handbook's.
-- The file says weight is asked from day 7, but the app's rules require it on day 3 too. One of them is wrong. TODO(verify).
-- Most form rows must be filled by hand: the app holds 12 fields, and its single danger answer fills no single sign's row.
-- Rows 21 and 22 are marked approximate in the file. Both are danger rows, so nothing fills them.
-- An old line in the format file says danger rows show the same value. The app does not do that.
-- The first card's full copy page uses a different, also unchecked, order (`hbnc.yaml`).
-- The next visit and the monthly counts show today's position. Open an old visit and they can differ from what was shown just after saving.
-- Visit dates are counted from the birth date, not from the last visit. If missed visits are saved late, the next one can already be due or past; it then reads "Late", including on the day it is due.
-- The form card is long: about 3 screens at 360 px, 4 at 320 px.
+- **The form match is not checked.** `docs/formats/annexure9.md` is a typed copy that has not been
+  compared with the source: items, order, wording, visit columns, weight days, which rows can be
+  answered and how. **The page images supplied were from the high-risk baby form (Annexure 10, 13
+  visits); the normal baby form (Annexure 9) must be compared** before "Checked by" is filled.
+- The Hindi form items, which are also the questions, are the team's own translation.
+- **Answers she enters are not AI-extracted and not evaluated.** The app cannot tell whether an
+  answer is right. It does not ask whether a row applies on this visit day.
+- The 5 demo questions were picked for the demo, not by importance. Most rows, including most
+  danger-sign rows, are only under "show all questions".
+- A "yes" on a danger-sign row gives no advice and starts no follow-up. The only line the app adds
+  is the check against a saved "no". With the saved answer "yes" or "not taken" there is no line.
+- Answers can be changed at any time, with no time limit. Each change is in the audit log.
+- Switching the language in the middle of the questions starts again from the first one left.
+- The number ranges that flag a typing mistake were chosen by the team. TODO(verify).
+- The file says weight is asked from day 7, but the app's rules require it on day 3 too. One of
+  them is wrong. TODO(verify).
+- Rows 21 and 22 are marked approximate in the file.
+- Card 1 shows at most 8 rows. Further saved fields are in the baby's history record.
+- The ASHA diary line is our own template. **The diary format has not been checked.**
+- The next visit and the monthly counts show today's position. Open an old visit and they can
+  differ from what was shown just after saving.
+
+## Today and names
+
+- A missed visit stays "late" until it is saved, even after the baby passes day 42. TODO(verify)
+  what should happen then.
+- Visit dates are counted from the birth date, not from the last visit. If late visits are saved
+  one after another, the next one can already be due or past. TODO(verify) the rule.
+- There is no automatic transliteration. A name typed in one script is shown in that script in both
+  languages. The other spelling cannot be added or changed after saving.
+- Text the ASHA wrote or said (notes, answers, recaps) is never translated.
+- Changing a baby's name or village drops its second spelling.
+- Seeded babies get older each day. After the seeding day, Today no longer shows the planned mix
+  (see "Demo data for today" in the README).
 
 ## The form PDF
 
 - **The layout has not been matched to the printed form.** It is not a government form, and no health worker or supervisor has said it is acceptable.
-- **It has no "Action by the ASHA" column.** Printed beside a value, it would read as advice from the app. What the ASHA said about a referral is in the second table, as their words.
+- **It has no "Action by the ASHA" column.** Printed beside a value, it would read as advice from the app. Her typed action and referral words are in the tables below the grid.
+- In the grid, a Yes or No she tapped looks the same as one from the recap would. Only the Notes table says who gave an answer.
 - The signature lines and the "Supervisor check" column are blank; there is no supervisor feature.
 - Hindi is drawn correctly, but **copying or searching text inside the Hindi PDF can garble vowel signs**. This is how Devanagari is stored in PDFs here.
-- A long record can take two or three pages. The grid was checked to fit on the first page with short sample data.
+- A long record takes two or more pages. The grid was checked to fit on the first page with every answer filled on all seven days and short sample text.
 - The PDF holds names and health notes. Once downloaded it is an ordinary, unprotected file on the phone: the app cannot delete it or control who it is sent to.
 - Download was tested in desktop Chrome at phone width, **not on a real phone**.
 - It needs the Pango system libraries. Without them the download fails with an error line.
@@ -70,6 +94,6 @@
 ## The simpler layout
 
 - **A visit made before its day cannot be recorded yet.** Today's visits shows only visits due today or late.
-- The layout has been checked only by automated tests and screenshots. **No ASHA has used it.**
+- The layout has been checked only by automated tests and screenshots. **No ASHA has used it.** The 320 px check is a separate Chrome script, not part of the test suite.
 - On a small phone, the danger-sign card needs scrolling: the full recap stays above the yes and no buttons.
 

@@ -909,3 +909,18 @@ Replaces items 290, 291, 294 and 296 where they differ.
 ## Tunnel without a password
 
 309. **No ngrok password** (changes item 98), at the owner's request. `make tunnel` is now a plain public link, and `tunnel_policy.py` is removed. What is left: the PIN login (the demo PINs are shown on the login screen), the wrong-PIN limit and the daily cap on LLM calls. So run the tunnel only with invented data, and stop it after use.
+
+## P13: result page, form questions, Today, names
+
+310. **Form file columns:** Key, Answer type, Demo. A row mapped to an extracted field must have type "-" (the reader refuses the file otherwise), except the danger rows (one saved answer covers no single row) and the action row.
+311. **Names:** `name_hi`/`name_en` and `village_hi`/`village_en`, nullable. Replies keep the stored fields and add display fields, so forms and duplicate checks still see what was typed. A mother's pair lives on her profile; a baby row's `name_hi`/`name_en` is the baby's name. The "other script" box takes the other place from the typed name's script. Nothing is transliterated.
+312. **Dates are India's** (`APP_TIMEZONE`), for "today", saved dates and the month.
+313. **Date fault found:** "day 28 saved today, next visit day 42 today". Scheduling was right: days count from birth. The test baby was 42 days old with nothing saved, so day 28 was two weeks late. It came from the old seed (fixed ages, no earlier visits, drifting each day). The fix is the new seed; scheduling is unchanged.
+314. **Seed:** six babies for each demo ASHA with earlier mock visits saved on their due days through the normal checks. It only creates babies in an empty database; it never rewrites an existing one.
+315. **Today buckets:** late, due, done today, coming (7 days), one per baby, waiting work first. Only late and due cards start a visit: the request asked for "start visit" on each card, but a done or future visit must not be started early (still an open decision), so those two open the record and the baby.
+316. **Result page** replaces the five cards. The form card is gone: the PDF is the form. Card 1 shows the six main fields even when empty, plus others up to 8, and counts what did not fit. A number's quote is hidden once she typed a different number.
+317. **Her answers** are stored in `Visit.form_answers`, never in `VisitField`; one answer per request; "not asked" deletes; each change is audited. Text answers refuse long numbers, like other text boxes.
+318. **Question limit:** the short list is the first N rows (demo first), answered or not, so no new question moves up. When it is done and rows remain, the card says how many more, not "all filled".
+319. **"Nothing preselected"** also for earlier answers: they are written above the buttons. The note box alone starts with the saved note, so adding to it cannot wipe it.
+320. **PDF:** her answers fill their own row and day. Who gave an answer is said only in the Notes table's last column; yes/no and number squares are unmarked. Her typed action goes to Notes, as the Action column is still not printed. English "does not apply" prints as "NA".
+321. **Cleanup** (`cleanup.py`) is fixed rules at print time. A hyphen counts as a list mark only before a space, so "-5" stays. A run of closing punctuation keeps its first mark, so "..." prints as ".".

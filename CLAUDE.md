@@ -19,17 +19,17 @@ Full brief: `docs/product.md`. Flow and layers: `docs/architecture.md`.
 
 ```
 backend/app/          main.py config.py db.py models.py schemas.py demo.py
-backend/app/routers/ households.py visits.py followups.py form.py numbers.py auth.py deps.py reports.py mothers.py
-backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py auth.py registration.py records.py monthly_summary.py daily_cap.py mothers.py mother_links.py names.py annexure.py visit_records.py record_words.py form_pdf.py
+backend/app/routers/ households.py visits.py followups.py form.py numbers.py auth.py deps.py reports.py mothers.py today.py
+backend/app/services/ extraction.py verifier.py gaps.py scheduling.py output_blocks.py audit.py rules.py llm_client.py llm_cache.py sentences.py snapping.py numbers.py number_checks.py confirm.py visits.py auth.py registration.py records.py monthly_summary.py daily_cap.py mothers.py mother_links.py names.py annexure.py visit_records.py record_words.py form_pdf.py form_answers.py cleanup.py clock.py today.py
 backend/app/prompts/  hbnc_extraction.md
 backend/app/rules/    hbnc.yaml           (config: form fields, visit days, required fields, copy blocks)
 backend/assets/fonts/ Noto Sans and Noto Sans Devanagari for the PDF (OFL)
 backend/data/         eval_recaps.json    (hand-written eval labels, invented text only)
-backend/scripts/      seed.py seed_demo.py try_extract.py (manual test with the real LLM, invented text only)
+backend/scripts/      seed.py seed_demo.py demo_visits.py try_extract.py (manual test with the real LLM, invented text only)
 backend/tests/        test_*.py
 backend/eval/         labels.py metrics.py quote_diff.py report.py run_eval.py rescore.py new_recap.py convert_labels.py
-frontend/src/pages/     Login Home Today AddNew Register Records Baby Mother MotherNew VisitRecord Report Recap Review FiveRecords
-frontend/src/components/ Button PageHeader BackPill TopBar MenuRow StepBar PersonCard Avatar StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns ReviewList DemoNotice CopyBlock CopyButton Collapsible SayList Choices BabyProfile AddNote EntryForm DetailList SavedBanner MotherChooser RecordCard RecordTable PdfButton
+frontend/src/pages/     Login Home Today AddNew Register Records Baby Mother MotherNew VisitRecord Report Recap Review VisitResult Questions
+frontend/src/components/ Button PageHeader BackPill TopBar MenuRow StepBar PersonCard Avatar StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns ReviewList DemoNotice CopyBlock CopyButton Collapsible SayList Choices BabyProfile AddNote EntryForm DetailList SavedBanner MotherChooser RecordCard RecordTable PdfButton SummaryCard StillToFill VisitSchedule
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx auth.tsx register.ts review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts download.ts
 frontend/src/styles/    index.css
 docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md roadmap.md formats/annexure9.md
@@ -43,7 +43,7 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - `make test`: run pytest in `backend/`.
 - In `frontend/`: `npm test` (vitest), `npm run typecheck`, `npm run build`. A bare `tsc --noEmit` checks nothing.
 - `VITE_USE_MOCK=1 npm run dev`: canned recap check, no LLM quota. The backend must still run.
-- `make seed`: create the 2 demo ASHAs and 8 fictional babies; on an older database, give them owners.
+- `make seed`: create the 2 demo ASHAs, 6 fictional babies each and their earlier mock visits, dated from today (empty database only).
 - `make seed-demo`: add mock babies with saved mock visits. Run by hand only.
 
 ## Safety rules (never break these)
@@ -72,10 +72,14 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - Mock data only. No real patient data in code, tests, seeds or docs.
 - Do not claim integration with any government system. Output is copy-paste blocks.
 - Dates come from plain code (scheduling.py), never from the LLM.
-- The five records after Save and the form PDF are read-only: no writes and no AI. The records never
-  fill a blank from another visit. The form order comes only from `docs/formats/annexure9.md`.
-- A form row or PDF square is filled only by its own saved value. Never turn a sentence into yes/no,
-  and never put the one danger-sign answer on a single sign. The PDF has no "Action by the ASHA" column.
+- The records after Save and the form PDF are read-only: no writes and no AI. They never fill a
+  blank from another visit. The form order comes only from `docs/formats/annexure9.md`.
+- A form row or PDF square is filled only by its own saved value or her own answer to that row.
+  Never turn a sentence into yes/no, and never put the one danger-sign answer on a single sign. The
+  PDF has no "Action by the ASHA" column.
+- Answers she enters (`Visit.form_answers`) are kept apart from AI-extracted fields, never change
+  them, are audited with old and new value, and are not covered by the evaluation.
+- Never transliterate a name. Show the spelling that was typed or seeded.
 
 ## Design rules
 
@@ -103,8 +107,8 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
 - Built for a rural ASHA: plain words, few choices, one thing at a time. Do not add a button, tab or
   second way to do something without a strong reason.
 - Home is the only menu (four choices). Other pages have one "back". No tab bar.
-- Speak visits only from आज की विज़िट (and the "अगला घर" button after saving); add people only
-  from नया जोड़ो.
+- Speak visits only from आज की विज़िट (and the "अगला घर" button after saving), and only when due or
+  late; add people only from नया जोड़ो.
 - Checking shows one card at a time, then one list with a single Save. The danger-sign card is
   always shown before Save.
 

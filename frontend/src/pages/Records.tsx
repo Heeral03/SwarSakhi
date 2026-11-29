@@ -21,7 +21,8 @@ const plain = (text: string) =>
 const contains = (names: string[], query: string) => !query || names.some((name) => plain(name).includes(query));
 
 const visitText = (day: number | null | undefined, date: string | null | undefined, none: TranslationKey) =>
-  day && date ? t('records.dayDate', { day, date: formatShortDate(date) }) : t(none);
+  // A no-break space, so a line never ends between the day number and its month.
+  day && date ? t('records.dayDate', { day, date: formatShortDate(date).replace(' ', '\u00a0') }) : t(none);
 
 /** Everyone she has saved: mothers or babies. Tap a name to see the record. */
 export default function Records() {

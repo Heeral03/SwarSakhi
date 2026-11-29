@@ -38,7 +38,7 @@ export default function StillToFill({ visitId, records }: { visitId: number; rec
         {short > 0 && <Button variant="secondary" className="min-h-[56px]" onClick={() => open(false)}>{t('left.answer')}</Button>}
         {/* Also the way to change an answer given earlier. */}
         {records.questions.length > 0 && (
-          <button type="button" onClick={() => open(true)} className="min-h-tap w-full rounded-card font-semibold text-primary underline">
+          <button type="button" onClick={() => open(true)} className="mt-2 min-h-tap w-full rounded-card font-semibold text-primary underline">
             {t('left.all')}
           </button>
         )}

@@ -110,7 +110,7 @@ export default function Today() {
                 }`}
               >
                 <span className="text-heading-md font-bold">{data[bucket].length}</span>
-                <span className="min-w-0 break-words text-small leading-snug">{t(KINDS[bucket].title)}</span>
+                <span className="min-w-0 break-words text-small">{t(KINDS[bucket].title)}</span>
               </li>
             ))}
           </ul>
