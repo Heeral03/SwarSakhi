@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import DemoNotice from '../components/DemoNotice';
+import PdfButton from '../components/PdfButton';
 import RecordCard from '../components/RecordCard';
 import StepBar from '../components/StepBar';
 import { api } from '../lib/api';
@@ -67,9 +68,12 @@ export default function FiveRecords() {
           {records.data?.blocks.map((record) => (
             <RecordCard key={record.key} record={record} startOpen={record.key === 'form_line'}>
               {record.key === 'form_line' && (
-                <Link className={link} to={`/record/visit/${visitId}`} state={{ backTo: `/visit/${visitId}/records` }}>
-                  {t('five.fullCopy')}
-                </Link>
+                <>
+                  <PdfButton householdId={data.household_id} />
+                  <Link className={link} to={`/record/visit/${visitId}`} state={{ backTo: `/visit/${visitId}/records` }}>
+                    {t('five.fullCopy')}
+                  </Link>
+                </>
               )}
               {record.link && <Link className={link} to={record.link}>{t('five.openBaby')}</Link>}
             </RecordCard>

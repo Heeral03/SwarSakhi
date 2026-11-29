@@ -120,6 +120,19 @@ export const api = {
   visitRecords: (visitId: number, lang: 'en' | 'hi') =>
     apiFetch<VisitRecords>(`/api/visits/${visitId}/records?lang=${lang}`),
 
+  /** The home visit form as a file. Not JSON, so it does not go through apiFetch. */
+  formPdf: async (householdId: number, lang: 'en' | 'hi') => {
+    const res = await fetch(`${BASE_URL}/api/households/${householdId}/form.pdf?lang=${lang}`, {
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      if (res.status === 401) sessionLost.forEach((handler) => handler());
+      throw new ApiError(res.status);
+    }
+    const named = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '');
+    return { blob: await res.blob(), name: named?.[1] ?? `HBNC_form_${householdId}.pdf` };
+  },
+
   output: (visitId: number, lang: 'en' | 'hi') =>
     apiFetch<VisitOutput>(`/api/visits/${visitId}/output?lang=${lang}`),
 

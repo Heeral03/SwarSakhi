@@ -48,6 +48,13 @@ page says the records could not be made. The app never uses another order instea
 - Python 3.11+
 - Node 20+ and npm
 
+For the form PDF, WeasyPrint also needs the **Pango** libraries. On Debian or Ubuntu:
+`sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0`. The first two draw and
+shape the text; without the third it still works but warns. The fonts are bundled
+(`backend/assets/fonts`, OFL licence). The [Dockerfile](Dockerfile) (backend API only) installs
+these packages: `docker build -t swarsakhi-api .`. Without Pango the rest of the app still runs,
+and a PDF download shows an error line.
+
 ## Setup
 
 ```bash

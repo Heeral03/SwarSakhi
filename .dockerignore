@@ -1,0 +1,10 @@
+# The Dockerfile copies named folders only. This keeps the rest out of the build as well.
+*
+!backend/requirements.txt
+!backend/app
+!backend/assets
+!backend/scripts
+!docs/formats
+**/__pycache__
+**/*.db
+**/.env*

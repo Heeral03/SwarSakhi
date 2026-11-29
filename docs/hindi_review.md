@@ -599,6 +599,26 @@ This replaces the record wording in section 11. Section 11's screen strings stil
 | danger_sign_present | Visits with a danger sign recorded as Yes | विज़िट जिनमें खतरे का निशान ‘है’ लिखा | TODO(verify) |
 | with_not_taken | Visits with a needed item ‘Not taken’ | विज़िट जिनमें कोई ज़रूरी बात ‘नहीं लिया’ | TODO(verify) |
 | note.unchecked | Not yet compared with the form | फॉर्म से मिलान अभी जाँचा नहीं | TODO(verify) |
+| pdf.title | Home Visit Form (Examination of Mother and Newborn) | गृह भ्रमण प्रपत्र (माँ और नवजात की जाँच) | TODO(verify) |
+| pdf.mother | Mother | माँ | TODO(verify) |
+| pdf.born | Birth date | जन्म की तारीख | TODO(verify) |
+| pdf.village | Village | गाँव | TODO(verify) |
+| pdf.asha | Name of ASHA | ASHA का नाम | TODO(verify) |
+| pdf.place | Place of delivery | प्रसव की जगह | TODO(verify) |
+| pdf.place.home | Home | घर | TODO(verify) |
+| pdf.place.institutional | Institution | अस्पताल | TODO(verify) |
+| pdf.item | Item | बात | TODO(verify) |
+| pdf.day | Day {day} | दिन {day} | TODO(verify) |
+| pdf.check | Supervisor check | सुपरवाइज़र जाँच | TODO(verify) |
+| pdf.note | note {number} | टिप्पणी {number} | TODO(verify) |
+| pdf.notes | Notes | टिप्पणियाँ | TODO(verify) |
+| pdf.note_head | Note | टिप्पणी | TODO(verify) |
+| pdf.other | Other information recorded in the app | ऐप में दर्ज बाकी जानकारी | TODO(verify) |
+| pdf.recorded | Recorded | क्या दर्ज है | TODO(verify) |
+| pdf.follow_up | Follow-up | आगे का काम | TODO(verify) |
+| pdf.nothing | Nothing recorded | कुछ दर्ज नहीं | TODO(verify) |
+| pdf.trainer | Name of Trainer/Facilitator | प्रशिक्षक / फ़ैसिलिटेटर का नाम | TODO(verify) |
+| pdf.footer | Made from information the ASHA confirmed. Not a government form. | ASHA की पुष्टि की हुई जानकारी से बना। सरकारी फॉर्म नहीं। | TODO(verify) |
 | note.unsure | The match is not certain for line {rows} | पंक्ति {rows} का मिलान पक्का नहीं | TODO(verify) |
 | note.diary | Format not checked | फॉर्मेट जाँचा नहीं | TODO(verify) |
 | note.next | As of today · date from the app's visit schedule | आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से | TODO(verify) |
@@ -608,3 +628,6 @@ This replaces the record wording in section 11. Section 11's screen strings stil
 | months | Jan … Dec | जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्तूबर, नवंबर, दिसंबर | TODO(verify) |
 | screen five.show | Show | दिखाओ | TODO(verify) |
 | screen five.hide | Hide | छिपाओ | TODO(verify) |
+| screen pdf.download | Download PDF | PDF डाउनलोड करो | TODO(verify) |
+| screen pdf.making | Making the PDF… | PDF बन रही है… | TODO(verify) |
+| screen pdf.failed | The PDF was not downloaded. Try again. | PDF डाउनलोड नहीं हुई। दोबारा कोशिश करो। | TODO(verify) |

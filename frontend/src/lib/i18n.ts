@@ -57,6 +57,9 @@ const en = {
   'review.done': 'Back to the list',
   'review.listTitle': 'Look once before saving',
   'five.heading': 'One visit, five records',
+  'pdf.download': 'Download PDF',
+  'pdf.making': 'Making the PDF…',
+  'pdf.failed': 'The PDF was not downloaded. Try again.',
   'five.show': 'Show',
   'five.hide': 'Hide',
   'five.ready': 'Ready',
@@ -439,6 +442,9 @@ const hi: Record<TranslationKey, string> = {
   'review.done': 'सूची पर वापस',
   'review.listTitle': 'सेव करने से पहले एक बार देखो',
   'five.heading': 'एक विज़िट, पाँच रिकॉर्ड', // TODO(verify) Hindi
+  'pdf.download': 'PDF डाउनलोड करो', // TODO(verify) Hindi
+  'pdf.making': 'PDF बन रही है…', // TODO(verify) Hindi
+  'pdf.failed': 'PDF डाउनलोड नहीं हुई। दोबारा कोशिश करो।', // TODO(verify) Hindi
   'five.show': 'दिखाओ', // TODO(verify) Hindi
   'five.hide': 'छिपाओ', // TODO(verify) Hindi
   'five.ready': 'तैयार', // TODO(verify) Hindi

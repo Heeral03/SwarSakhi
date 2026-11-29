@@ -12,6 +12,7 @@ import Avatar from './Avatar';
 import BackPill from './BackPill';
 import Button from './Button';
 import DetailList from './DetailList';
+import PdfButton from './PdfButton';
 import StatusPill from './StatusPill';
 
 const card = 'break-words rounded-card border border-border bg-surface p-3 shadow-card';
@@ -165,6 +166,9 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
       )}
 
       <SavedVisits babyId={baby.id} />
+      <div className="mt-3">
+        <PdfButton householdId={baby.id} />
+      </div>
       <Notes babyId={baby.id} />
     </>
   );

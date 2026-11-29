@@ -1,8 +1,9 @@
 """Household routes. Due dates come from scheduling.py: plain code, never the LLM."""
 
+import logging
 from datetime import date, datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlmodel import Session, select
 
 from app.db import get_session
@@ -21,8 +22,13 @@ from app.schemas import (
     SavedVisitRow,
 )
 from app.services import mothers, records, registration
+from app.services.annexure import FormFormatError
+from app.services.form_pdf import PdfUnavailable, build_form, render_pdf, to_html
+from app.services.record_words import Lang
 from app.services.rules import load_rules
 from app.services.scheduling import next_visit
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/households", tags=["households"], dependencies=[Depends(current_asha)])
 
@@ -186,3 +192,27 @@ def correct_baby(
     except registration.Refused as error:
         raise _refused(error) from None
     return registration.detail(session, home, today, now, load_rules())
+
+
+@router.get("/{household_id}/form.pdf", response_class=Response)
+def form_pdf(
+    household_id: int,
+    lang: Lang = "hi",
+    session: Session = Depends(get_session),
+    today: date = Depends(get_today),
+    asha: Asha = Depends(current_asha),
+) -> Response:
+    """The home visit form, filled from this baby's saved visits. Reads only."""
+    home = owned_household(session, asha, household_id)
+    try:
+        pdf = render_pdf(to_html(build_form(session, home, asha, load_rules(), lang)))
+    except FormFormatError as exc:
+        logger.error("form PDF: %s", exc)  # about the format file only
+        raise HTTPException(status_code=503, detail={"code": "form_format"}) from None
+    except PdfUnavailable as exc:
+        logger.error("form PDF: the PDF engine cannot run: %s", exc)
+        raise HTTPException(status_code=503, detail={"code": "pdf_unavailable"}) from None
+    name = f"HBNC_form_{home.id}_{today.isoformat()}.pdf"
+    return Response(pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store",
+    })

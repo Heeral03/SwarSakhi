@@ -20,6 +20,7 @@ _GROUPS = {"A.": "A", "B.": "B", "C.": "C", "D.": "D", "Follow-up:": "D", "Actio
 _PREFIXED = ("A.", "B.", "C.", "D.", "Follow-up:")
 _EXTRAS = re.compile(r"^Not on the form, kept as app fields below the form lines:\s*(.+?)\.\s*$", re.M)
 _APPROXIMATE = re.compile(r"^Mappings in rows ([\d, and]+?) are approximate", re.M)
+_COLUMNS = re.compile(r"^Visit columns on the form:\s*Day ([\d, ]+?)\.", re.M)
 _ONLY_DAYS = re.compile(r"\(day ([\d, ]+)\)")
 
 
@@ -35,6 +36,11 @@ class FormRow:
     group: str  # "A", "B", "C" or "D"
     field: str | None  # the app field, or None: the app does not hold it
     days: frozenset[int] | None  # the visit days the form asks it on; None = every visit
+
+    @property
+    def is_action(self) -> bool:
+        """The form's "Action by the ASHA" entry, which is a column on paper."""
+        return self.item.startswith("Action by the ASHA")
 
     @property
     def label_en(self) -> str:
@@ -53,6 +59,7 @@ def _short(english: str, item: str) -> str:
 @dataclass(frozen=True)
 class Form:
     rows: tuple[FormRow, ...]
+    columns: tuple[int, ...]  # the visit days the form has columns for
     extras: tuple[str, ...]  # app fields that are not on the form
     approximate: frozenset[int]  # row numbers whose mapping the file calls approximate
     checked: bool  # has a person compared the file with the source?
@@ -86,6 +93,10 @@ def load_form(rules: Rules) -> Form:
     if not rows or [row.number for row in rows] != list(range(1, len(rows) + 1)):
         raise FormFormatError("the table must have rows numbered 1, 2, 3 and so on")
 
+    columns = _COLUMNS.search(text)
+    if not columns:
+        raise FormFormatError('there is no "Visit columns on the form: Day ..." line')
+
     listed = _EXTRAS.search(text)
     extras = [key.strip() for key in listed[1].split(",")] if listed else []
     if unknown := set(extras) - set(order):
@@ -98,6 +109,7 @@ def load_form(rules: Rules) -> Form:
     checked = re.search(r"^Checked by:(.*)$", text, re.M)
     return Form(
         rows=rows,
+        columns=tuple(int(day) for day in re.findall(r"\d+", columns[1])),
         extras=tuple(extras),
         approximate=frozenset(int(n) for n in re.findall(r"\d+", approximate[1])) if approximate else frozenset(),
         checked=bool(checked and checked[1].strip() and "NOT CHECKED" not in checked[1]),

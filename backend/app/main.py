@@ -40,7 +40,8 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["Retry-After"],  # the UI shows how long to wait after a 429
+    # The UI shows how long to wait after a 429, and keeps the PDF's file name.
+    expose_headers=["Retry-After", "Content-Disposition"],
 )
 
 
