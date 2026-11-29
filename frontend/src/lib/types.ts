@@ -48,6 +48,8 @@ export interface RecordRow extends HomeNames {
   status: RecordStatus;
   next_visit_day: number | null;
   next_visit_due: string | null;
+  last_visit_day?: number | null;
+  last_visit_on?: string | null;
 }
 
 /** One row of GET /api/households/{id}/visits, newest first. */
@@ -133,7 +135,40 @@ export interface BabyDetail extends
   /** Registered too old for any HBNC visit. */
   hbnc_closed: boolean;
   can_correct: boolean;
-  visits: { visit_day: number; due_date: string; state: VisitState }[];
+  visits: {
+    visit_day: number;
+    due_date: string;
+    state: VisitState;
+    /** The day it was saved. */
+    done_on?: string | null;
+    days_late?: number | null;
+  }[];
+}
+
+/** One card of the Today page. */
+export interface TodayCard extends HomeNames {
+  household_id: number;
+  mother_name: string;
+  baby_name: string;
+  twin_order: number | null;
+  baby_sex: BabySex | null;
+  village: string;
+  age_days: number;
+  visit_day: number;
+  due_date: string;
+  days_late: number;
+  /** The record saved today. */
+  visit_id: number | null;
+}
+
+/** GET /api/today. Each baby is in one list at most. */
+export interface TodayView {
+  /** The server's date in the app's time zone. */
+  date: string;
+  overdue: TodayCard[];
+  due_today: TodayCard[];
+  done_today: TodayCard[];
+  coming: TodayCard[];
 }
 
 export type VerifyStatus = 'empty' | 'verified_exact' | 'cleared';

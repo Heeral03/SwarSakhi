@@ -22,6 +22,7 @@ from app.schemas import (
     SavedVisitRow,
 )
 from app.services import mothers, records, registration
+from app.services.clock import app_today
 from app.services.annexure import FormFormatError
 from app.services.form_pdf import PdfUnavailable, build_form, render_pdf, to_html
 from app.services.names import Lang, household_names
@@ -38,7 +39,7 @@ _ORDER: dict[DueState, int] = {"overdue": 0, "due": 1, "later": 2}
 
 def get_today() -> date:
     """Dependency, so tests can fix the date."""
-    return date.today()
+    return app_today()
 
 
 def get_now() -> datetime:

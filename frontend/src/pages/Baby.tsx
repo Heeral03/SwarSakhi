@@ -4,18 +4,13 @@ import BabyProfile from '../components/BabyProfile';
 import Button from '../components/Button';
 import PageHeader from '../components/PageHeader';
 import SavedBanner from '../components/SavedBanner';
-import StatusPill, { type PillStatus } from '../components/StatusPill';
+import VisitSchedule from '../components/VisitSchedule';
 import { api } from '../lib/api';
-import { formatDate, formatShortDate } from '../lib/format';
+import { formatDate } from '../lib/format';
 import { t } from '../lib/i18n';
 import { babyName, motherName, villageName } from '../lib/register';
-import type { BabyDetail, VisitState } from '../lib/types';
+import type { BabyDetail } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
-
-// An upcoming date needs no word: it is just the date.
-const PILL: Record<VisitState, PillStatus | null> = {
-  done: 'done', due_today: 'due', overdue: 'overdue', upcoming: null,
-};
 
 function About({ baby }: { baby: BabyDetail }) {
   return (
@@ -69,17 +64,7 @@ export default function Baby() {
           ) : (
             <>
               <h2 className="mt-4">{t('baby.visits')}</h2>
-              <ul aria-label={t('baby.visits')} className="mt-1">
-                {data.visits.map((visit) => {
-                  const pill = PILL[visit.state];
-                  return (
-                    <li key={visit.visit_day} className="flex flex-wrap items-center gap-2 border-b border-border py-2">
-                      <span>{t('baby.visitLine', { day: visit.visit_day, date: formatShortDate(visit.due_date) })}</span>
-                      {pill && <StatusPill status={pill} />}
-                    </li>
-                  );
-                })}
-              </ul>
+              <VisitSchedule visits={data.visits} />
             </>
           )}
         </>

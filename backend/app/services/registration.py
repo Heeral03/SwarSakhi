@@ -17,6 +17,7 @@ from app.schemas import BabyDetail, CorrectBaby, EditBaby, RegisterBaby
 from app.services import audit, mother_links
 from app.services.names import Lang, household_names, script_pair, village_pair
 from app.services.names import same_name as _same_name
+from app.services.records import local_time
 from app.services.rules import Rules, load_rules
 from app.services.scheduling import due_visits, visit_days
 
@@ -294,8 +295,13 @@ def detail(
 ) -> BabyDetail:
     """One baby with its whole visit schedule, worked out by scheduling.py."""
     saved = select(Visit).where(Visit.household_id == home.id, Visit.status == "saved")
-    done = {visit.visit_day for visit in session.exec(saved)}
+    done = {visit.visit_day: visit.saved_at for visit in session.exec(saved)}
     visits = [] if home.hbnc_closed else due_visits(home.delivery_type, home.birth_date, done, today, rules)
+    for planned in visits:
+        if planned.state == "done" and done[planned.visit_day]:
+            planned.done_on = local_time(done[planned.visit_day]).date()
+        elif planned.state == "overdue":
+            planned.days_late = (today - planned.due_date).days
     return BabyDetail(
         **_snapshot(home), **household_names(session, home, lang), mother_id=home.mother_id, id=home.id,
         age_days=(today - home.birth_date).days,

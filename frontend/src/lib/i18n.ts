@@ -37,13 +37,31 @@ const en = {
   'home.menu': 'Menu',
   'menu.today': 'Today’s visits',
   'menu.todayHint': 'Houses to visit today',
+  'today.counts': 'Today in numbers',
+  'today.overdue': 'Late',
+  'today.due': 'Due today',
+  'today.done': 'Done today',
+  'today.coming': 'Coming',
+  'today.comingWord': 'Coming',
+  'today.cardLine': 'Day {day} · {date}',
+  'today.start': 'Start visit',
+  'today.open': 'See the record',
+  'today.about': 'Baby’s details',
+  'schedule.done': 'Done, {date}',
+  'schedule.today': 'Today',
+  'schedule.late': 'Late, {days} days',
+  'schedule.lateOne': 'Late, 1 day',
+  'schedule.coming': 'Coming, {date}',
+  'records.lastNext': 'Last: {last} · Next: {next}',
+  'records.dayDate': 'day {day}, {date}',
+  'records.noLast': 'none yet',
+  'records.noNext': 'none',
   'menu.records': 'Records',
   'menu.recordsHint': 'Saved mothers and babies',
   'menu.report': 'Report',
   'menu.reportHint': 'Copy visits for the government app',
   'menu.add': 'Add new',
   'menu.addHint': 'A new mother or baby',
-  'today.tapHouse': 'Tap a house to start the visit.',
   'add.pregnant': 'Pregnant woman',
   'add.pregnantHint': 'Add a pregnancy',
   'add.baby': 'Newborn baby',
@@ -424,13 +442,31 @@ const hi: Record<TranslationKey, string> = {
   'home.menu': 'मुख्य सूची',
   'menu.today': 'आज की विज़िट',
   'menu.todayHint': 'आज जिन घरों में जाना है',
+  'today.counts': 'आज की गिनती', // TODO(verify) Hindi
+  'today.overdue': 'देर हो गई', // TODO(verify) Hindi
+  'today.due': 'आज की विज़िट', // TODO(verify) Hindi
+  'today.done': 'आज पूरी हुई', // TODO(verify) Hindi
+  'today.coming': 'आगे', // TODO(verify) Hindi
+  'today.comingWord': 'आगे', // TODO(verify) Hindi
+  'today.cardLine': 'दिन {day} · {date}', // TODO(verify) Hindi
+  'today.start': 'विज़िट शुरू करो', // TODO(verify) Hindi
+  'today.open': 'रिकॉर्ड देखो', // TODO(verify) Hindi
+  'today.about': 'बच्चे की जानकारी', // TODO(verify) Hindi
+  'schedule.done': 'हो गई, {date}', // TODO(verify) Hindi
+  'schedule.today': 'आज', // TODO(verify) Hindi
+  'schedule.late': 'देर, {days} दिन', // TODO(verify) Hindi
+  'schedule.lateOne': 'देर, 1 दिन', // TODO(verify) Hindi
+  'schedule.coming': 'आगे, {date}', // TODO(verify) Hindi
+  'records.lastNext': 'पिछली: {last} · अगली: {next}', // TODO(verify) Hindi
+  'records.dayDate': 'दिन {day}, {date}', // TODO(verify) Hindi
+  'records.noLast': 'अभी नहीं', // TODO(verify) Hindi
+  'records.noNext': 'कोई नहीं', // TODO(verify) Hindi
   'menu.records': 'रिकॉर्ड',
   'menu.recordsHint': 'सेव की हुई माँ और बच्चे',
   'menu.report': 'रिपोर्ट',
   'menu.reportHint': 'सरकारी ऐप के लिए विज़िट कॉपी करो',
   'menu.add': 'नया जोड़ो',
   'menu.addHint': 'नई माँ या नया बच्चा',
-  'today.tapHouse': 'विज़िट शुरू करने के लिए घर पर दबाओ।',
   'add.pregnant': 'गर्भवती महिला',
   'add.pregnantHint': 'गर्भावस्था जोड़ो',
   'add.baby': 'नया बच्चा',
@@ -815,4 +851,9 @@ export function t(
   return dictionaries[lang][key].replace(/\{(\w+)\}/g, (match, name: string) =>
     name in params ? String(params[name]) : match,
   );
+}
+
+/** "Late, 3 days", with the singular where English needs it. */
+export function daysText(_kind: 'late', days: number): string {
+  return days === 1 ? t('schedule.lateOne') : t('schedule.late', { days });
 }

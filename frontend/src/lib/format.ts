@@ -1,13 +1,31 @@
 import { getLang } from './i18n';
 
-/** "2026-12-03" as "3 दिस॰" or "3 Dec", for lists of dates. */
+/** "2026-12-03" as "3 दिसं" or "3 Dec", for lists of dates. */
 export function formatShortDate(iso: string): string {
-  return format(iso, 'short');
+  const [, month, day] = iso.split('-').map(Number);
+  return `${day} ${SHORT_MONTHS[getLang()][month - 1]}`;
+}
+
+const SHORT_MONTHS = {
+  hi: ['जन', 'फ़र', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुल', 'अग', 'सितं', 'अक्तू', 'नवं', 'दिसं'], // TODO(verify) Hindi
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+const WEEKDAYS = {
+  hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'], // TODO(verify) Hindi
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+};
+
+/** "2026-11-29" as "रविवार, 29 नवंबर 2026" or "Sunday, 29 Nov 2026". */
+export function formatWeekdayDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${WEEKDAYS[getLang()][new Date(Date.UTC(year, month - 1, day)).getUTCDay()]}, ${formatFullDate(iso)}`;
 }
 
 /** "2026-11-28" as "28 नवंबर" or "28 November". Built from parts, so no time zone shift. */
 export function formatDate(iso: string): string {
-  return format(iso, 'long');
+  const [year, month, day] = iso.split('-').map(Number);
+  const locale = getLang() === 'hi' ? 'hi-IN' : 'en-IN';
+  return new Date(year, month - 1, day).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
 }
 
 // The same month names as the backend's records (record_words.py): one date style per language.
@@ -39,10 +57,4 @@ export function formatMonth(month: string): string {
   const [year, number] = month.split('-').map(Number);
   const locale = getLang() === 'hi' ? 'hi-IN' : 'en-IN';
   return new Date(year, number - 1, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
-}
-
-function format(iso: string, monthStyle: 'long' | 'short'): string {
-  const [year, month, day] = iso.split('-').map(Number);
-  const locale = getLang() === 'hi' ? 'hi-IN' : 'en-IN';
-  return new Date(year, month - 1, day).toLocaleDateString(locale, { day: 'numeric', month: monthStyle });
 }

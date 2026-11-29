@@ -52,11 +52,16 @@ def prepared(session, today=TODAY) -> list[Asha]:
     return session.exec(select(Asha).where(Asha.is_demo == True).order_by(Asha.id)).all()  # noqa: E712
 
 
-def test_the_normal_seed_makes_no_visits_or_health_entries(session) -> None:
+def visit_ids(session) -> set[int]:
+    return {v.id for v in session.exec(select(Visit))}
+
+
+def test_the_normal_seed_makes_only_mock_visits_and_no_other_health_entries(session) -> None:
     prepared(session)
-    assert session.exec(select(Visit)).all() == session.exec(select(CareEntry)).all() == []
-    assert session.exec(select(Pregnancy)).all() == []
-    assert {r.event for r in session.exec(select(AuditLog))} == {"mother_linked"}
+    visits = session.exec(select(Visit)).all()
+    assert visits and all(v.is_mock is True for v in visits)
+    assert session.exec(select(CareEntry)).all() == session.exec(select(Pregnancy)).all() == []
+    assert {r.event for r in session.exec(select(AuditLog))} == {"mother_linked", "visit_confirmed"}
 
 
 def test_nothing_runs_it_by_default() -> None:
@@ -99,8 +104,9 @@ def test_the_report_has_something_to_show_for_every_count(session, no_ai) -> Non
 
 def test_every_demo_visit_is_marked_mock_and_dated_in_the_past(session, no_ai) -> None:
     ashas = prepared(session)
+    earlier = visit_ids(session)
     seed_demo(session, TODAY)
-    visits = session.exec(select(Visit)).all()
+    visits = [v for v in session.exec(select(Visit)) if v.id not in earlier]
     assert visits and all(v.is_mock is True and v.status == "saved" for v in visits)
     assert {v.asha_id for v in visits} == {a.id for a in ashas}
     assert all(v.saved_at.date() <= TODAY for v in visits)
@@ -111,21 +117,23 @@ def test_every_demo_visit_is_marked_mock_and_dated_in_the_past(session, no_ai) -
 def test_every_demo_record_has_its_audit_rows_stamped_with_the_real_time(session, no_ai) -> None:
     prepared(session)
     earlier = len(session.exec(select(AuditLog)).all())
+    seeded = visit_ids(session)
     before = datetime.now(timezone.utc).replace(tzinfo=None)
     seed_demo(session, TODAY)
     after = datetime.now(timezone.utc).replace(tzinfo=None)
     rows = session.exec(select(AuditLog).order_by(AuditLog.id)).all()[earlier:]
     assert all(before <= naive(row.created_at) <= after for row in rows)  # never backdated
     confirmed = {r.visit_id: json.loads(r.payload_json) for r in rows if r.event == "visit_confirmed"}
-    assert set(confirmed) == {v.id for v in session.exec(select(Visit))}
-    for visit in session.exec(select(Visit)):
+    added = [v for v in session.exec(select(Visit)) if v.id not in seeded]
+    assert set(confirmed) == {v.id for v in added}
+    for visit in added:
         payload = confirmed[visit.id]
         assert payload["ai_source"] == "mock" and payload["model"] is None
         assert payload["recap_text"] == visit.raw_text
         assert payload["mock_visit_dated"].startswith(visit.saved_at.date().isoformat())
         assert before.date() <= datetime.fromisoformat(payload["time"]).date() <= after.date()
     registered = {r.household_id for r in rows if r.event == "baby_registered"}
-    assert registered == {v.household_id for v in session.exec(select(Visit))}
+    assert registered == {v.household_id for v in added}
     for statement in ("DELETE FROM auditlog", "UPDATE auditlog SET event = 'x'"):
         with pytest.raises(DatabaseError, match="append only"):
             session.exec(text(statement))

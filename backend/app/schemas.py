@@ -1,6 +1,7 @@
 """Pydantic schemas for LLM output, verified output, gaps, visit states and copy blocks."""
 
 from datetime import date, datetime
+from datetime import date as Day
 from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, create_model, field_validator
@@ -141,6 +142,8 @@ class VisitStatus(BaseModel):
     visit_day: int
     due_date: date
     state: VisitState
+    done_on: Optional[date] = None  # the day it was saved
+    days_late: Optional[int] = None  # only for an overdue visit
 
 
 DueState = Literal["overdue", "due", "later"]
@@ -176,6 +179,32 @@ class HouseholdSummary(HomeNames):
     next_visit_day: int
     next_visit_due: date
     due_state: DueState
+
+
+class TodayCard(HomeNames):
+    """One baby on the Today page, with the one visit the card is about."""
+
+    household_id: int
+    mother_name: str
+    baby_name: str
+    twin_order: Optional[int]
+    baby_sex: Optional[str]
+    village: str
+    age_days: int
+    visit_day: int
+    due_date: date
+    days_late: int = 0
+    visit_id: Optional[int] = None  # the record saved today
+
+
+class TodayView(BaseModel):
+    """GET /api/today. Each baby is in one list at most."""
+
+    date: Day
+    overdue: list[TodayCard]
+    due_today: list[TodayCard]
+    done_today: list[TodayCard]
+    coming: list[TodayCard]
 
 
 BabySex = Literal["girl", "boy", "not_told"]
@@ -259,6 +288,8 @@ class RecordRow(HomeNames):
     status: RecordStatus
     next_visit_day: Optional[int]
     next_visit_due: Optional[date]
+    last_visit_day: Optional[int] = None  # the latest visit day saved
+    last_visit_on: Optional[date] = None
 
 
 class SavedVisitRow(BaseModel):

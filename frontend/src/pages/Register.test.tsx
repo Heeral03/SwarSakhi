@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import App from '../App';
+import { todayCard, todayView } from '../test/today';
 import { api, ApiError } from '../lib/api';
 import { AuthProvider } from '../lib/auth';
 import { DraftProvider } from '../lib/draft';
@@ -22,7 +23,7 @@ const detail = (over: Partial<BabyDetail> = {}): BabyDetail => ({
   delivery_place: 'home', village: 'मानपुरा', family_note: '', twin_order: null, age_days: 3, hbnc_closed: false,
   can_correct: true,
   visits: [
-    { visit_day: 1, due_date: '2026-12-01', state: 'overdue' },
+    { visit_day: 1, due_date: '2026-12-01', state: 'overdue', days_late: 2 },
     { visit_day: 3, due_date: '2026-12-03', state: 'due_today' },
     { visit_day: 7, due_date: '2026-12-07', state: 'upcoming' },
   ],
@@ -275,11 +276,10 @@ test('the confirmation page says saved, lists every visit date, and offers one w
   await screen.findByText(t('baby.of', { mother: 'मीरा' }), { exact: false });
   const visits = within(screen.getByRole('list', { name: t('baby.visits') })).getAllByRole('listitem');
   expect(visits.map((li) => li.textContent)).toEqual([
-    expect.stringContaining('दिन 1: 1 दिस'),
-    expect.stringContaining('दिन 3: 3 दिस'),
-    expect.stringContaining('दिन 7: 7 दिस'),
+    'दिन 1 · 1 दिसंदेर, 2 दिन',
+    'दिन 3 · 3 दिसंआज',
+    'दिन 7 · 7 दिसंआगे, 7 दिसं',
   ]);
-  expect(visits[0].textContent).toContain(t('pill.overdue'));
   expect(screen.getByTestId('saved-banner').textContent).toContain(t('saved.findIt', { place: t('cat.babies') }));
   expect(screen.queryByRole('dialog')).toBeNull();
   // No second way to start a visit: that is done from Today's visits.
@@ -373,7 +373,9 @@ test('a duplicate also says how to add a twin', async () => {
 });
 
 test('twins are told apart on Today and on their own page', async () => {
-  vi.mocked(api.households).mockResolvedValue([{ ...row, id: 4, twin_order: 1 }, { ...row, id: 5, twin_order: 2 }]);
+  vi.spyOn(api, 'today').mockResolvedValue(todayView({
+    due_today: [4, 5].map((id) => todayCard(id, { mother_name: 'गीता', twin_order: id - 3 })),
+  }));
   await open('/today');
   await screen.findByText('गीता (जुड़वाँ 1)');
   expect(screen.getByText('गीता (जुड़वाँ 2)')).toBeTruthy();

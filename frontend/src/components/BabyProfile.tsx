@@ -14,6 +14,7 @@ import Button from './Button';
 import DetailList from './DetailList';
 import PdfButton from './PdfButton';
 import StatusPill from './StatusPill';
+import VisitSchedule from './VisitSchedule';
 
 const card = 'break-words rounded-card border border-border bg-surface p-3 shadow-card';
 const KIND_NAMES: Record<BabyEntryKind, TranslationKey> = {
@@ -141,6 +142,13 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
         )}
         {baby.hbnc_closed && <p className="text-muted">{t('register.over42')}</p>}
       </div>
+
+      {baby.visits.length > 0 && (
+        <section className="mt-5">
+          <h2>{t('baby.visits')}</h2>
+          <VisitSchedule visits={baby.visits} />
+        </section>
+      )}
 
       <DetailList
         title={t('saved.details')}

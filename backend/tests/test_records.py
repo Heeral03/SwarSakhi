@@ -35,6 +35,7 @@ def test_a_row_holds_what_the_list_shows(api, session) -> None:
         "mother_id": None, "baby_sex": None, "birth_date": (TODAY - timedelta(days=3)).isoformat(),
         "display_name": "A", "mother_display_name": "माँ A", "display_village": "V",
         "status": "pending", "next_visit_day": 3, "next_visit_due": TODAY.isoformat(),
+        "last_visit_day": None, "last_visit_on": None,
     }
 
 

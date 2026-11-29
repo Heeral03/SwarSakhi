@@ -10,6 +10,7 @@ import { DraftProvider } from '../lib/draft';
 import { formatDate } from '../lib/format';
 import { t, type TranslationKey } from '../lib/i18n';
 import { todayIso } from '../lib/register';
+import { todayCard, todayView } from '../test/today';
 import type {
   BabyDetail, CareEntry, HouseholdSummary, MotherDetail, MotherRow, RecordRow, SavedField, SavedVisit, VisitOutput,
 } from '../lib/types';
@@ -88,6 +89,10 @@ beforeEach(() => {
   vi.spyOn(api, 'households').mockResolvedValue([
     due(1, 'overdue'), due(2, 'due', { baby_name: 'मुन्नी' }), due(3, 'later'), due(4, 'due', { twin_order: 2 }),
   ]);
+  vi.spyOn(api, 'today').mockResolvedValue(todayView({
+    overdue: [todayCard(1, { days_late: 2 })],
+    due_today: [todayCard(2, { baby_name: 'मुन्नी' }), todayCard(4, { twin_order: 2 })],
+  }));
   vi.spyOn(api, 'records').mockResolvedValue(babies);
   vi.spyOn(api, 'mothers').mockResolvedValue(mothers);
   vi.spyOn(api, 'mother').mockImplementation(async (id) => (id === 7 ? delivered : pregnant));
@@ -168,16 +173,13 @@ test.each([
 
 // --- today ---
 
-test('today’s visits show only houses to visit now, by the mother; a tap starts the visit', async () => {
+test('today’s visits lead with late houses, by the mother; the button starts that visit', async () => {
   await open('/today');
   await screen.findByText('महिला 1');
-  const rows = items(t('menu.today'));
-  expect(rows).toHaveLength(3);
-  expect(rows.join()).not.toContain('महिला 3'); // later
-  expect(rows[0]).toContain(t('pill.overdue'));
-  expect(rows[1]).toContain('बच्चा: मुन्नी');
-  expect(rows[2]).toContain('महिला 4 (जुड़वाँ 2)');
-  fireEvent.click(within(screen.getByRole('list', { name: t('menu.today') })).getAllByRole('button')[0]);
+  expect(items(t('today.overdue'))[0]).toContain('देर, 2 दिन');
+  expect(items(t('today.due'))[0]).toContain('बच्चा: मुन्नी');
+  expect(items(t('today.due'))[1]).toContain('महिला 4 (जुड़वाँ 2)');
+  tap(`${t('today.start')}: महिला 1`);
   expect(at).toBe('/visit/1');
 });
 

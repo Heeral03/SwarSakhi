@@ -1,7 +1,7 @@
 import { getLang } from './i18n';
 import { mockExtract } from './mock';
 import type {
-  BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ReportVisit, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
+  BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ReportVisit, TodayView, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
   HouseholdSummary, Me, MonthlySummary, RecordRow, RegisterBaby, SavedVisit, SavedVisitRow, VisitOutput, VisitRecords,
 } from './types';
 
@@ -76,6 +76,8 @@ export const api = {
   demoAccounts: () => apiFetch<DemoAccount[]>('/api/auth/demo-accounts'),
 
   households: () => apiFetch<HouseholdSummary[]>('/api/households'),
+
+  today: () => apiFetch<TodayView>('/api/today'),
 
   register: (baby: RegisterBaby) =>
     apiFetch<BabyDetail>('/api/households', { method: 'POST', body: JSON.stringify(baby) }),

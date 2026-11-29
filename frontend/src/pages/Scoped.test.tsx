@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 import { DraftProvider, useDraft } from '../lib/draft';
 import { t } from '../lib/i18n';
 import type { HouseholdSummary, SavedVisit } from '../lib/types';
+import { todayCard, todayView } from '../test/today';
 import Today from './Today';
 import Recap from './Recap';
 import FiveRecords from './FiveRecords';
@@ -50,13 +51,16 @@ function at(path: string, route: string, page: React.ReactElement) {
 }
 
 test('a new ASHA with no babies is told nothing is due today', async () => {
-  vi.mocked(api.households).mockResolvedValue([]);
+  vi.spyOn(api, 'today').mockResolvedValue(todayView());
   at('/today', '/today', <Today />);
   await screen.findByText(t('home.nothingNow'));
-  expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+  // Only the four counts, all zero; no house.
+  expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(
+    ['0देर हो गई', '0आज की विज़िट', '0आज पूरी हुई', '0आगे']);
 });
 
 test('Today leads with the mother, and the recap page names an unnamed baby after her', async () => {
+  vi.spyOn(api, 'today').mockResolvedValue(todayView({ due_today: [todayCard(4, unnamed)] }));
   at('/today', '/today', <Today />);
   await screen.findByText('मीरा'); // the list leads with the mother
   cleanup();

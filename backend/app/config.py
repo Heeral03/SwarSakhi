@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     # Signs the login session. Required, at least 32 characters, never committed.
     SESSION_SECRET: str = ""
 
+    # Which day it is, for due visits and saved dates, wherever the server runs.
+    APP_TIMEZONE: str = "Asia/Kolkata"
+
     DATABASE_URL: str = "sqlite:///./asha.db"
     CORS_ORIGINS: str = "http://localhost:5173"
 

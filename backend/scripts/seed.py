@@ -1,13 +1,18 @@
-"""Seed the two demo ASHAs and 8 fictional babies, 4 each.
+"""Seed the two demo ASHAs, each with 6 fictional babies and the saved mock visits their ages
+call for. Birth dates are counted back from today, so on the day you seed, each ASHA has
+1 late visit, 2 due today, 1 done today and 2 coming this week.
 
 Run from backend/:  python -m scripts.seed
 
-Safe to run twice. On a database made before logins existed, it gives the mock babies (and
-their saved visits) to the demo ASHAs and changes nothing else. The audit log is not touched.
+Safe to run twice: babies are only made in an empty database. They get older each day; for
+a set dated from today again, start from a new database file (see the README). On a database
+made before logins existed, it gives the mock babies (and their saved visits) to the demo
+ASHAs. The audit log is only added to.
 """
 
 import re
 from datetime import date, timedelta
+from typing import NamedTuple
 
 from sqlmodel import Session, select
 
@@ -16,24 +21,34 @@ from app.demo import DEMO_ASHAS, ENGLISH, MOTHERS, OLD_NAMES
 from app.models import Asha, Household, Mother, Visit
 from app.services import audit
 from app.services.auth import hash_pin
+from app.services.clock import app_today
 from app.services.mothers import link_mothers
+from app.services.rules import load_rules
+from app.services.scheduling import visit_due_date
+from scripts.demo_visits import FULL, NO_TEMPERATURE, save_demo_visit
 
-# (days old today, delivery). Offsets from today, so some visits are due, overdue or later.
-_BABIES = [
-    (3, "institutional"),  # 1: day-3 visit due today
-    (0, "home"),  # 2: day-1 visit due today
-    (10, "home"),  # 3: overdue
-    (20, "institutional"),  # 4: overdue
-    (1, "home"),  # 5: due today
-    (6, "institutional"),  # 6: later
-    (40, "home"),  # 7: overdue
-    (15, "institutional"),  # 8: later
-]
+
+class _Baby(NamedTuple):
+    age: int  # days old on the day of seeding
+    delivery: str
+    saved: tuple[int, ...]  # visit days already saved, each on the day it was due
+
+
+# The same six for each demo ASHA. A visit whose day is the baby's age is saved today.
+_BABIES = (
+    _Baby(14, "institutional", (3, 7)),  # day 14 due today
+    _Baby(7, "home", (1, 3)),  # day 7 due today
+    _Baby(10, "institutional", (3,)),  # day 7 is 3 days late
+    _Baby(5, "institutional", (3,)),  # day 7 in 2 days
+    _Baby(18, "home", (1, 3, 7, 14)),  # day 21 in 3 days
+    _Baby(21, "institutional", (3, 7, 14, 21)),  # day 21 done today
+)
+_WITHOUT_TEMPERATURE = 7  # one visit day saved as "not taken", so reports have one to show
 _MOCK_NAME = re.compile(r"Mock Mother ([1-8])")
 
 
 def _owner(number: int, ashas: list[Asha]) -> Asha:
-    """Odd numbers go to the first ASHA, even to the second: each gets a mix of due dates."""
+    """For rows of earlier versions: odd numbers to the first ASHA, even to the second."""
     return ashas[(number - 1) % len(ashas)]
 
 
@@ -93,21 +108,37 @@ def fill_demo_names(session: Session) -> None:
     session.commit()
 
 
+def _save_earlier_visits(session: Session, made: list, today: date) -> int:
+    rules = load_rules()
+    count = 0
+    for home, plan in made:
+        for day in plan.saved:
+            answers = NO_TEMPERATURE if plan.age == 10 and day < _WITHOUT_TEMPERATURE else FULL
+            due = visit_due_date(home.birth_date, day, rules)
+            save_demo_visit(session, home, day, answers, due, today, rules)
+            count += 1
+    return count
+
+
 def seed(session: Session, today: date) -> str:
     ashas = _demo_ashas(session)
     homes = session.exec(select(Household)).all()
     if not homes:
-        for number, (age, delivery) in enumerate(_BABIES, start=1):
-            asha = _owner(number, ashas)
-            session.add(Household(
-                mother_name=MOTHERS[number - 1], baby_name="",
-                village=asha.village_or_ward, delivery_type=delivery,
-                birth_date=today - timedelta(days=age), asha_id=asha.id,
-            ))
+        made = []
+        for asha, mothers in zip(ashas, MOTHERS):
+            for mother, plan in zip(mothers, _BABIES):
+                home = Household(
+                    mother_name=mother, baby_name="", village=asha.village_or_ward,
+                    delivery_type=plan.delivery, birth_date=today - timedelta(days=plan.age), asha_id=asha.id,
+                )
+                session.add(home)
+                made.append((home, plan))
         session.commit()
         link_mothers(session)
         fill_demo_names(session)
-        return "Seeded 2 demo ASHAs and 8 mock babies."
+        visits = _save_earlier_visits(session, made, today)
+        return (f"Seeded 2 demo ASHAs, {len(made)} mock babies and {visits} mock visits, "
+                f"dated from {today.isoformat()}.")
 
     adopted = 0
     for home in homes:
@@ -124,13 +155,14 @@ def seed(session: Session, today: date) -> str:
     link_mothers(session)
     fill_demo_names(session)
     return (f"Demo ASHAs are ready. Gave {adopted} existing mock babies an owner and renamed "
-            f"{renamed} placeholder rows.")
+            f"{renamed} placeholder rows. No new babies: this database already has some. For a demo "
+            f"set dated from today, see \"Demo data for today\" in the README.")
 
 
 def main() -> None:
     create_db_and_tables()
     with Session(engine) as session:
-        print(seed(session, date.today()))
+        print(seed(session, app_today()))
 
 
 if __name__ == "__main__":

@@ -334,15 +334,16 @@ def test_the_visit_and_its_audit_rows_record_the_asha(world, session) -> None:
 ORPHAN_AUDIT = "INSERT INTO auditlog (visit_id, event, payload_json, created_at) VALUES (1,'visit_confirmed','{}','2026-01-01')"
 
 
-def test_seed_makes_two_demo_ashas_with_four_babies_each(session, clock) -> None:
+def test_seed_makes_two_demo_ashas_with_six_babies_each(session, clock) -> None:
     seed(session, TODAY)
     seed(session, TODAY)  # safe to run twice
     ashas = session.exec(select(Asha).order_by(Asha.id)).all()
     assert [(a.name, a.village_or_ward, a.is_demo) for a in ashas] == [
         ("आशा देवी", "मानपुरा", True), ("सुनीता", "रामगढ़", True)]
-    homes = session.exec(select(Household)).all()
-    assert sorted(h.asha_id for h in homes) == [ashas[0].id] * 4 + [ashas[1].id] * 4
+    homes = session.exec(select(Household).order_by(Household.id)).all()
+    assert sorted(h.asha_id for h in homes) == [ashas[0].id] * 6 + [ashas[1].id] * 6
     assert [h.mother_name for h in homes][:3] == ["पूजा देवी", "रेखा कुमारी", "कविता देवी"]
+    assert len({h.mother_name for h in homes}) == 12
     assert all(h.baby_name == "" for h in homes)  # babies are known by their mother
     assert {h.village for h in homes if h.asha_id == ashas[0].id} == {"मानपुरा"}
 

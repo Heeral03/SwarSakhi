@@ -12,7 +12,7 @@ from sqlmodel import Session
 
 from app.config import get_settings
 from app.db import create_db_and_tables, engine
-from app.routers import auth, followups, form, households, mothers, numbers, reports, visits
+from app.routers import auth, followups, form, households, mothers, numbers, reports, today, visits
 from app.schemas import HealthResponse
 from app.services.auth import check_secret
 from app.services.mothers import link_mothers
@@ -65,3 +65,4 @@ app.include_router(followups.router)
 app.include_router(form.router)
 app.include_router(numbers.router)
 app.include_router(reports.router)
+app.include_router(today.router)

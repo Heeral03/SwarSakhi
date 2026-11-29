@@ -7,7 +7,7 @@ import PersonCard from '../components/PersonCard';
 import StatusPill, { type PillStatus } from '../components/StatusPill';
 import { api } from '../lib/api';
 import { formatDate, formatShortDate } from '../lib/format';
-import { t } from '../lib/i18n';
+import { t, type TranslationKey } from '../lib/i18n';
 import { babyGiven, babyName, babyWord, motherTitle, womanName, womanVillage } from '../lib/register';
 import type { MotherRow, RecordRow, RecordStatus } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
@@ -19,6 +19,9 @@ const plain = (text: string) =>
   text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[\s.।!,?]+$/u, '');
 
 const contains = (names: string[], query: string) => !query || names.some((name) => plain(name).includes(query));
+
+const visitText = (day: number | null | undefined, date: string | null | undefined, none: TranslationKey) =>
+  day && date ? t('records.dayDate', { day, date: formatShortDate(date) }) : t(none);
 
 /** Everyone she has saved: mothers or babies. Tap a name to see the record. */
 export default function Records() {
@@ -56,6 +59,12 @@ export default function Records() {
     <li key={baby.id}>
       <PersonCard name={motherTitle(baby)} chip={<StatusPill status={PILL[baby.status]} />} onClick={() => navigate(`/baby/${baby.id}`)}>
         <span className="block break-words text-small text-muted">{babyWord(baby)}</span>
+        <span className="block text-small font-semibold text-primary">
+          {t('records.lastNext', {
+            last: visitText(baby.last_visit_day, baby.last_visit_on, 'records.noLast'),
+            next: visitText(baby.next_visit_day, baby.next_visit_due, 'records.noNext'),
+          })}
+        </span>
         {baby.birth_date && (
           <span className="block text-small text-muted">
             {t('records.addedBirth', { date: formatShortDate(baby.birth_date), days: baby.age_days })}
