@@ -10,9 +10,10 @@ import { DraftProvider } from '../lib/draft';
 import { formatDate } from '../lib/format';
 import { t, type TranslationKey } from '../lib/i18n';
 import { todayIso } from '../lib/register';
+import replies from '../test/fixtures/records.json';
 import { todayCard, todayView } from '../test/today';
 import type {
-  BabyDetail, CareEntry, HouseholdSummary, MotherDetail, MotherRow, RecordRow, SavedField, SavedVisit, VisitOutput,
+  BabyDetail, CareEntry, HouseholdSummary, MotherDetail, MotherRow, RecordRow, SavedField, SavedVisit, VisitOutput, VisitRecords,
 } from '../lib/types';
 import { useLoad } from '../lib/useLoad';
 
@@ -192,10 +193,10 @@ test('the speak page says whose house it is, the step, and goes back to today', 
   expect(screen.getByRole('link', { name: t('back') }).getAttribute('href')).toBe('/today');
 });
 
-test('an old saved link opens the five records of that visit', async () => {
-  vi.spyOn(api, 'visitRecords').mockResolvedValue({ visit_id: 12, blocks: [] });
+test('an old saved link opens the result page of that visit', async () => {
+  vi.spyOn(api, 'visitRecords').mockResolvedValue(replies.hi as VisitRecords);
   await open('/saved/12');
-  await screen.findByRole('heading', { name: t('five.heading') });
+  await screen.findByRole('region', { name: replies.hi.summary.title });
   expect(at).toBe('/visit/12/records');
 });
 

@@ -1,4 +1,5 @@
-"""One saved visit, shown as five records. Plain code, no AI, and nothing is written.
+"""One saved visit: what she said, and four records made from it. Plain code, no AI, and
+nothing is written.
 
 The records are views of what was saved for this one visit. A blank is never filled from
 another visit, a default or a guess: it says to fill it by hand. Only the next visit
@@ -12,8 +13,8 @@ from datetime import date, tzinfo
 from sqlmodel import Session, select
 
 from app.models import FollowUp, Household, Visit
-from app.schemas import RecordBlock, RecordLine, RecordSection, VisitRecords
-from app.services.annexure import Form, load_form
+from app.schemas import RecordBlock, RecordLine, RecordSection, SummaryCard, VisitRecords
+from app.services.annexure import load_form
 from app.services.extraction import DANGER_SIGN_FIELD
 from app.services.monthly_summary import monthly_summary
 from app.services.record_words import Lang, Saved, Value, baby_name, long_date, month_name, quoted, say
@@ -22,12 +23,15 @@ from app.services.rules import Rules
 from app.services.visits import visit_after
 
 _COUNTS = ("visits_done", "babies_visited", "danger_sign_present", "with_not_taken")
+# Card 1 of the result page.
+MAIN_ROWS = ("baby_weight", "baby_temperature", "feeding", "cord", DANGER_SIGN_FIELD, "mother_bleeding")
+MAX_ROWS = 8
 
 
 def _copy_line(line: RecordLine) -> str:
     if line.compare:
         return f"{line.label}: {line.compare[0]} → {line.compare[1]}"
-    words = f"{line.words_caption}: {line.words}" if line.words else None
+    words = (f"{line.words_caption}: {line.words}" if line.words_caption else line.words) if line.words else None
     return f"{line.label}: {' · '.join(part for part in (line.value, words) if part)}"
 
 
@@ -65,8 +69,8 @@ def _saved_line(saved: Saved, label: str, value: Value) -> RecordLine:
     )
 
 
-def _blank(saved: Saved, label: str, key: str = "by_hand", *, hand: bool = False) -> RecordLine:
-    return RecordLine(label=label, value=say(saved.lang, key), blank=True, hand=hand)
+def _blank(saved: Saved, label: str, key: str = "by_hand") -> RecordLine:
+    return RecordLine(label=label, value=say(saved.lang, key), blank=True)
 
 
 def _field_line(saved: Saved, label: str, key: str) -> RecordLine:
@@ -74,56 +78,25 @@ def _field_line(saved: Saved, label: str, key: str) -> RecordLine:
     return _saved_line(saved, label, value) if value else _blank(saved, label)
 
 
-def _form_line(saved: Saved, form: Form, visit_day: int) -> RecordBlock:
-    lang = saved.lang
-    groups: dict[str, list[RecordLine]] = {}
-    used, off_day = set(), []
-    for row in form.rows:
-        key = row.field
-        label = f"{row.number}. {row.label_hi if lang == 'hi' else row.label_en}"
-        # The app holds one answer for all danger signs, so it never answers a single sign.
-        if key is None or key == DANGER_SIGN_FIELD:
-            line = _blank(saved, label, hand=True)
-        elif row.days and visit_day not in row.days:
-            off_day.append(key)
-            line = _blank(saved, label, "not_this_day")
-        elif (value := saved.value(key)) is None:
-            line = _blank(saved, label, hand=True)
-        else:
-            used.add(key)
-            line = _saved_line(saved, label, value)
-            if row.number in form.approximate:
-                # An approximate mapping is not the form's question, so say what the app asked.
-                line.label = f"{label} [{saved.label(key)}]"
-        groups.setdefault(row.group, []).append(line)
-
-    sections = []
-    for group, lines in groups.items():
-        count = sum(line.hand for line in lines)
-        title = say(lang, "hand_one" if count == 1 else "hand_many", count=count) if count else None
-        sections.append(RecordSection(
-            heading=f"{group}. {say(lang, f'group.{group}')}", lines=lines, hand_title=title
-        ))
-
-    # What the app holds that no row of the form takes: only what was saved. A reading saved
-    # on a day the form does not ask it belongs here too, so it is not lost.
-    first = [DANGER_SIGN_FIELD] if any(row.field == DANGER_SIGN_FIELD for row in form.rows) else []
-    apart = []
-    for key in dict.fromkeys([*first, *form.extras, *off_day]):
-        if value := saved.value(key):
-            used.add(key)
-            label = saved.label(key)
-            if key == DANGER_SIGN_FIELD:
-                label = f"{label} ({say(lang, 'one_answer')})"
-            apart.append(_saved_line(saved, label, value))
-    if apart:
-        sections.append(RecordSection(heading=say(lang, "apart"), lines=apart))
-
-    unsure = [str(row.number) for row in form.rows if row.number in form.approximate and row.field in used
-              and row.field != DANGER_SIGN_FIELD]
-    notes = [] if form.checked else [say(lang, "note.unchecked")]
-    notes += [say(lang, "note.unsure", rows=", ".join(unsure))] if unsure else []
-    return _block(saved, "form_line", sections, saved.used(used), note=" · ".join(notes) or None)
+def _summary(saved: Saved) -> SummaryCard:
+    """The main rows, saved or not, then other filled ones, up to MAX_ROWS. A value that does
+    not fit is counted, never silently left out."""
+    keys = [*MAIN_ROWS, *(key for key in saved.used(saved.specs) if key not in MAIN_ROWS)]
+    lines = []
+    for key in keys[:MAX_ROWS]:
+        value = saved.value(key)
+        if value is None:
+            lines.append(_blank(saved, saved.label(key), "not_said"))
+            continue
+        # A number's own saved value holds no words, so her words come from the recap quote.
+        words = value.quotes() or saved.number_words(key)
+        lines.append(RecordLine(label=saved.label(key), value=value.answer, words=words))
+    more = len(keys) - len(lines)
+    note = say(saved.lang, "more_one" if more == 1 else "more_many", count=more) if more else None
+    return SummaryCard(
+        title=say(saved.lang, "title.summary"), lines=lines, more=more, more_note=note,
+        text=copy_text([RecordSection(lines=lines)]),
+    )
 
 
 def _due_words(coming, today: date, lang: Lang) -> str:
@@ -212,18 +185,17 @@ def visit_records(
     session: Session, visit: Visit, home: Household, today: date, rules: Rules,
     zone: tzinfo | None = None, *, lang: Lang = "hi",
 ) -> VisitRecords:
-    """All five records, always in this order. Call only after checking the visit is hers.
-
-    Raises FormFormatError when the form's format file cannot be used.
-    """
-    form = load_form(rules)
+    """The summary and the other records, always in this order. Call only after checking the
+    visit is hers."""
+    load_form(rules)  # an unusable form file is an error here too
     saved = Saved(session, visit, rules, lang)
     saved_on = local_time(visit.saved_at, zone).date()
     coming = visit_after(session, home, visit.visit_day, today, rules)
     return VisitRecords(
         visit_id=visit.id,
+        saved_on=saved_on,
+        summary=_summary(saved),
         blocks=[
-            _form_line(saved, form, visit.visit_day),
             _diary_line(session, saved, home, visit, saved_on, today, coming),
             _history_entry(saved, home, visit, saved_on),
             _next_visit(session, saved, home, saved_on, today, coming),

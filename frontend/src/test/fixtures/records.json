@@ -1,351 +1,80 @@
 {
  "hi": {
   "visit_id": 1,
+  "saved_on": "2026-03-10",
+  "summary": {
+   "title": "आपने क्या बोला",
+   "lines": [
+    {
+     "label": "बच्चे का वज़न",
+     "value": "3.2 किग्रा",
+     "words": null,
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "बच्चे का तापमान",
+     "value": "98.6 °F",
+     "words": null,
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "दूध पिलाना: स्तनपान और पकड़",
+     "value": null,
+     "words": "“बच्चा दूध पी रहा है”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "नाल",
+     "value": null,
+     "words": "“naal sookhi hai”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "बच्चे में खतरे के लक्षण",
+     "value": "हाँ",
+     "words": "“दूध नहीं पी रहा”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "माँ को रक्तस्राव",
+     "value": "नहीं",
+     "words": "“ब्लीडिंग नहीं है”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "आँखें",
+     "value": null,
+     "words": "“आँखें साफ़ हैं”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "बच्चे की हलचल और रोना",
+     "value": null,
+     "words": "“बच्चा हिल रहा है”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    }
+   ],
+   "text": "बच्चे का वज़न: 3.2 किग्रा\nबच्चे का तापमान: 98.6 °F\nदूध पिलाना: स्तनपान और पकड़: “बच्चा दूध पी रहा है”\nनाल: “naal sookhi hai”\nबच्चे में खतरे के लक्षण: हाँ · “दूध नहीं पी रहा”\nमाँ को रक्तस्राव: नहीं · “ब्लीडिंग नहीं है”\nआँखें: “आँखें साफ़ हैं”\nबच्चे की हलचल और रोना: “बच्चा हिल रहा है”",
+   "more": 4,
+   "more_note": "4 और बातें ‘बच्चे का इतिहास’ में हैं"
+  },
   "blocks": [
-   {
-    "key": "form_line",
-    "title": "फॉर्म की एंट्री",
-    "status": "generated",
-    "text": "A. माँ से पूछो\n1. 24 घंटे में माँ कितनी बार पूरा खाना खाती है: (हाथ से भरो)\n2. रक्तस्राव, दिन में कितने पैड बदलती है: (हाथ से भरो)\n3. ठंड के मौसम में क्या बच्चे को गरम रखा जा रहा है (माँ के पास, कपड़े पहनाकर और ठीक से लपेटकर): (हाथ से भरो)\n4. क्या बच्चे को ठीक से दूध पिलाया जा रहा है (भूख लगने पर या 24 घंटे में कम से कम 7-8 बार): आपके शब्द: “बच्चा दूध पी रहा है”\n5. क्या बच्चा लगातार रो रहा है या दिन में 6 बार से कम पेशाब कर रहा है: (हाथ से भरो)\n\nB. माँ की जाँच\n6. तापमान, नापें और लिखें: 99.1 °F\n7. बदबूदार स्राव और 100°F (37.8°C) से ज़्यादा बुखार: (हाथ से भरो)\n8. क्या माँ अजीब तरह से बोल रही है या उसे दौरे पड़ रहे हैं: (हाथ से भरो)\n9. प्रसव के बाद से दूध नहीं आया या माँ को दूध कम लगता है: (हाथ से भरो)\n10. निप्पल में दरार / स्तनों में दर्द और/या भारीपन: (हाथ से भरो)\n\nC. बच्चे की जाँच\n11. क्या आँखें सूजी हैं या उनमें मवाद है: आपके शब्द: “आँखें साफ़ हैं”\n12. वज़न (दिन 7, 14, 21, 28, 42): 3.2 किग्रा\n13. तापमान, नापें और लिखें: 98.6 °F\n14. त्वचा पर मवाद भरे दाने: (हाथ से भरो)\n15. त्वचा की सिलवट (जाँघ/बगल/कूल्हे) में दरार या लाली: (हाथ से भरो)\n16. आँखों या त्वचा में पीलापन (पीलिया): (हाथ से भरो)\n\nD. संक्रमण के संकेत और आगे का काम\n17. सभी हाथ-पैर ढीले: (हाथ से भरो)\n18. दूध पीना कम / बंद: (हाथ से भरो)\n19. रोना कमज़ोर / बंद: (हाथ से भरो)\n20. पेट फूला हुआ या \"माँ कहती है कि बच्चा बार-बार उल्टी करता है\": (हाथ से भरो)\n21. माँ कहती है \"बच्चा छूने पर ठंडा है\" या बच्चे का तापमान 99°F (37.2°C) से ऊपर: (हाथ से भरो)\n22. छाती का अंदर धँसना: (हाथ से भरो)\n23. नाभि पर मवाद: (हाथ से भरो)\n24. आशा की कार्रवाई / क्या किया गया: आपके शब्द: “अस्पताल जाने को कहा”\n\nऐप में दर्ज, फॉर्म की पंक्ति नहीं\nबच्चे में खतरे के लक्षण (सभी संकेतों का एक जवाब): हाँ · आपके शब्द: “दूध नहीं पी रहा”\nबच्चे की हलचल और रोना: आपके शब्द: “बच्चा हिल रहा है”\nआशा के अनुसार दी गई सलाह: आपके शब्द: “गरम रखने को कहा”\nनाल: आपके शब्द: “naal sookhi hai”\nमाँ को रक्तस्राव: नहीं · आपके शब्द: “ब्लीडिंग नहीं है”\nमाँ की सामान्य हालत: आपके शब्द: “माँ ठीक है”",
-    "sections": [
-     {
-      "heading": "A. माँ से पूछो",
-      "columns": null,
-      "hand_title": "इन्हें हाथ से भरो: 4 बातें",
-      "lines": [
-       {
-        "label": "1. 24 घंटे में माँ कितनी बार पूरा खाना खाती है",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "2. रक्तस्राव, दिन में कितने पैड बदलती है",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "3. ठंड के मौसम में क्या बच्चे को गरम रखा जा रहा है (माँ के पास, कपड़े पहनाकर और ठीक से लपेटकर)",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "4. क्या बच्चे को ठीक से दूध पिलाया जा रहा है (भूख लगने पर या 24 घंटे में कम से कम 7-8 बार)",
-        "value": null,
-        "words": "“बच्चा दूध पी रहा है”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "5. क्या बच्चा लगातार रो रहा है या दिन में 6 बार से कम पेशाब कर रहा है",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "B. माँ की जाँच",
-      "columns": null,
-      "hand_title": "इन्हें हाथ से भरो: 4 बातें",
-      "lines": [
-       {
-        "label": "6. तापमान, नापें और लिखें",
-        "value": "99.1 °F",
-        "words": null,
-        "words_caption": null,
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "7. बदबूदार स्राव और 100°F (37.8°C) से ज़्यादा बुखार",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "8. क्या माँ अजीब तरह से बोल रही है या उसे दौरे पड़ रहे हैं",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "9. प्रसव के बाद से दूध नहीं आया या माँ को दूध कम लगता है",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "10. निप्पल में दरार / स्तनों में दर्द और/या भारीपन",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "C. बच्चे की जाँच",
-      "columns": null,
-      "hand_title": "इन्हें हाथ से भरो: 3 बातें",
-      "lines": [
-       {
-        "label": "11. क्या आँखें सूजी हैं या उनमें मवाद है",
-        "value": null,
-        "words": "“आँखें साफ़ हैं”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "12. वज़न (दिन 7, 14, 21, 28, 42)",
-        "value": "3.2 किग्रा",
-        "words": null,
-        "words_caption": null,
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "13. तापमान, नापें और लिखें",
-        "value": "98.6 °F",
-        "words": null,
-        "words_caption": null,
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "14. त्वचा पर मवाद भरे दाने",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "15. त्वचा की सिलवट (जाँघ/बगल/कूल्हे) में दरार या लाली",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "16. आँखों या त्वचा में पीलापन (पीलिया)",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "D. संक्रमण के संकेत और आगे का काम",
-      "columns": null,
-      "hand_title": "इन्हें हाथ से भरो: 7 बातें",
-      "lines": [
-       {
-        "label": "17. सभी हाथ-पैर ढीले",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "18. दूध पीना कम / बंद",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "19. रोना कमज़ोर / बंद",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "20. पेट फूला हुआ या \"माँ कहती है कि बच्चा बार-बार उल्टी करता है\"",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "21. माँ कहती है \"बच्चा छूने पर ठंडा है\" या बच्चे का तापमान 99°F (37.2°C) से ऊपर",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "22. छाती का अंदर धँसना",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "23. नाभि पर मवाद",
-        "value": "(हाथ से भरो)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "24. आशा की कार्रवाई / क्या किया गया",
-        "value": null,
-        "words": "“अस्पताल जाने को कहा”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "ऐप में दर्ज, फॉर्म की पंक्ति नहीं",
-      "columns": null,
-      "hand_title": null,
-      "lines": [
-       {
-        "label": "बच्चे में खतरे के लक्षण (सभी संकेतों का एक जवाब)",
-        "value": "हाँ",
-        "words": "“दूध नहीं पी रहा”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "बच्चे की हलचल और रोना",
-        "value": null,
-        "words": "“बच्चा हिल रहा है”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "आशा के अनुसार दी गई सलाह",
-        "value": null,
-        "words": "“गरम रखने को कहा”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "नाल",
-        "value": null,
-        "words": "“naal sookhi hai”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "माँ को रक्तस्राव",
-        "value": "नहीं",
-        "words": "“ब्लीडिंग नहीं है”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "माँ की सामान्य हालत",
-        "value": null,
-        "words": "“माँ ठीक है”",
-        "words_caption": "आपके शब्द",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       }
-      ]
-     }
-    ],
-    "sources": [
-     "baby_weight",
-     "baby_temperature",
-     "feeding",
-     "cord",
-     "eyes",
-     "activity",
-     "baby_danger_signs",
-     "mother_bleeding",
-     "mother_temperature",
-     "mother_general",
-     "advice_given",
-     "referral_noted"
-    ],
-    "source_labels": [
-     "बच्चे का वज़न",
-     "बच्चे का तापमान",
-     "दूध पिलाना: स्तनपान और पकड़",
-     "नाल",
-     "आँखें",
-     "बच्चे की हलचल और रोना",
-     "बच्चे में खतरे के लक्षण",
-     "माँ को रक्तस्राव",
-     "माँ का तापमान",
-     "माँ की सामान्य हालत",
-     "आशा के अनुसार दी गई सलाह",
-     "आशा ने रेफ़रल के बारे में जो कहा"
-    ],
-    "copyable": true,
-    "note": "फॉर्म से मिलान अभी जाँचा नहीं",
-    "link": null
-   },
    {
     "key": "diary_line",
     "title": "ASHA डायरी",
@@ -355,7 +84,6 @@
      {
       "heading": null,
       "columns": null,
-      "hand_title": null,
       "lines": [
        {
         "label": "तारीख",
@@ -363,7 +91,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -372,7 +99,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -381,7 +107,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -390,7 +115,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -399,7 +123,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -408,7 +131,6 @@
         "words": "“बच्चा दूध पी रहा है”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -417,7 +139,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -426,7 +147,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        }
       ]
@@ -457,7 +177,6 @@
      {
       "heading": "विज़िट दिन 7 · 10 मार्च 2026 को सेव",
       "columns": null,
-      "hand_title": null,
       "lines": [
        {
         "label": "बच्चे का वज़न",
@@ -465,7 +184,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -474,7 +192,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -483,7 +200,6 @@
         "words": "“बच्चा दूध पी रहा है”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -492,7 +208,6 @@
         "words": "“naal sookhi hai”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -501,7 +216,6 @@
         "words": "“आँखें साफ़ हैं”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -510,7 +224,6 @@
         "words": "“बच्चा हिल रहा है”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -519,7 +232,6 @@
         "words": "“दूध नहीं पी रहा”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -528,7 +240,6 @@
         "words": "“ब्लीडिंग नहीं है”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -537,7 +248,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -546,7 +256,6 @@
         "words": "“माँ ठीक है”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -555,7 +264,6 @@
         "words": "“गरम रखने को कहा”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -564,7 +272,6 @@
         "words": "“अस्पताल जाने को कहा”",
         "words_caption": "आपके शब्द",
         "blank": false,
-        "hand": false,
         "compare": null
        }
       ]
@@ -611,7 +318,6 @@
      {
       "heading": null,
       "columns": null,
-      "hand_title": null,
       "lines": [
        {
         "label": "विज़िट दिन 14",
@@ -619,7 +325,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -628,7 +333,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        }
       ]
@@ -652,7 +356,6 @@
        "इस विज़िट के बिना",
        "इस विज़िट के साथ"
       ],
-      "hand_title": null,
       "lines": [
        {
         "label": "हो चुकी विज़िट",
@@ -660,7 +363,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "1"
@@ -672,7 +374,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "1"
@@ -684,7 +385,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "1"
@@ -696,7 +396,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "0"
@@ -715,361 +414,89 @@
  },
  "en": {
   "visit_id": 1,
+  "saved_on": "2026-03-10",
+  "summary": {
+   "title": "What you said",
+   "lines": [
+    {
+     "label": "Baby weight",
+     "value": "3.2 kg",
+     "words": null,
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "Baby temperature",
+     "value": "98.6 °F",
+     "words": null,
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "Feeding: breastfeeding and attachment",
+     "value": null,
+     "words": "“बच्चा दूध पी रहा है”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "Cord",
+     "value": null,
+     "words": "“naal sookhi hai”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "Baby danger signs",
+     "value": "Yes",
+     "words": "“दूध नहीं पी रहा”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "Mother's bleeding",
+     "value": "No",
+     "words": "“ब्लीडिंग नहीं है”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "Eyes",
+     "value": null,
+     "words": "“आँखें साफ़ हैं”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    },
+    {
+     "label": "Baby's movement and cry",
+     "value": null,
+     "words": "“बच्चा हिल रहा है”",
+     "words_caption": null,
+     "blank": false,
+     "compare": null
+    }
+   ],
+   "text": "Baby weight: 3.2 kg\nBaby temperature: 98.6 °F\nFeeding: breastfeeding and attachment: “बच्चा दूध पी रहा है”\nCord: “naal sookhi hai”\nBaby danger signs: Yes · “दूध नहीं पी रहा”\nMother's bleeding: No · “ब्लीडिंग नहीं है”\nEyes: “आँखें साफ़ हैं”\nBaby's movement and cry: “बच्चा हिल रहा है”",
+   "more": 4,
+   "more_note": "4 more items are in ‘Baby's history’"
+  },
   "blocks": [
-   {
-    "key": "form_line",
-    "title": "Form entry",
-    "status": "generated",
-    "text": "A. Ask the mother\n1. No. of times mother takes full meal in 24 hrs: (fill by hand)\n2. Bleeding, how many pads are changed in a day: (fill by hand)\n3. During the cold season is the baby being kept warm (near mother, clothed and wrapped properly): (fill by hand)\n4. Is the baby being fed properly (whenever hungry or at least 7-8 times in 24 hrs): In your words: “बच्चा दूध पी रहा है”\n5. Is baby crying incessantly or passing urine less than 6 times a day: (fill by hand)\n\nB. Examination of mother\n6. Temperature, measure and record: 99.1 °F\n7. Foul-smelling discharge and fever more than 100°F (37.8°C): (fill by hand)\n8. Is mother speaking abnormally or having fits: (fill by hand)\n9. No milk since delivery or perceives breast milk to be less: (fill by hand)\n10. Cracked nipples / painful and/or engorged breast: (fill by hand)\n\nC. Examination of baby\n11. Are the eyes swollen or with pus: In your words: “आँखें साफ़ हैं”\n12. Weight (day 7, 14, 21, 28, 42): 3.2 kg\n13. Temperature, measure and record: 98.6 °F\n14. Skin, pus-filled pustules: (fill by hand)\n15. Cracks or redness on the skin fold (thigh/axilla/buttock): (fill by hand)\n16. Yellowness in eyes or skin (jaundice): (fill by hand)\n\nD. Signs of sepsis and follow-up\n17. All limbs limp: (fill by hand)\n18. Feeding less / stopped: (fill by hand)\n19. Cry weak / stopped: (fill by hand)\n20. Distended abdomen or \"mother says baby vomits often\": (fill by hand)\n21. Mother says \"baby is cold to touch\" or baby's temperature above 99°F (37.2°C): (fill by hand)\n22. Chest indrawing: (fill by hand)\n23. Pus on umbilicus: (fill by hand)\n24. Action by the ASHA / Action taken: In your words: “अस्पताल जाने को कहा”\n\nRecorded in the app, not a line of the form\nBaby danger signs (one answer for all signs): Yes · In your words: “दूध नहीं पी रहा”\nBaby's movement and cry: In your words: “बच्चा हिल रहा है”\nAdvice the ASHA says she gave: In your words: “गरम रखने को कहा”\nCord: In your words: “naal sookhi hai”\nMother's bleeding: No · In your words: “ब्लीडिंग नहीं है”\nMother's general condition: In your words: “माँ ठीक है”",
-    "sections": [
-     {
-      "heading": "A. Ask the mother",
-      "columns": null,
-      "hand_title": "Fill by hand: 4 items",
-      "lines": [
-       {
-        "label": "1. No. of times mother takes full meal in 24 hrs",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "2. Bleeding, how many pads are changed in a day",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "3. During the cold season is the baby being kept warm (near mother, clothed and wrapped properly)",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "4. Is the baby being fed properly (whenever hungry or at least 7-8 times in 24 hrs)",
-        "value": null,
-        "words": "“बच्चा दूध पी रहा है”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "5. Is baby crying incessantly or passing urine less than 6 times a day",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "B. Examination of mother",
-      "columns": null,
-      "hand_title": "Fill by hand: 4 items",
-      "lines": [
-       {
-        "label": "6. Temperature, measure and record",
-        "value": "99.1 °F",
-        "words": null,
-        "words_caption": null,
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "7. Foul-smelling discharge and fever more than 100°F (37.8°C)",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "8. Is mother speaking abnormally or having fits",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "9. No milk since delivery or perceives breast milk to be less",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "10. Cracked nipples / painful and/or engorged breast",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "C. Examination of baby",
-      "columns": null,
-      "hand_title": "Fill by hand: 3 items",
-      "lines": [
-       {
-        "label": "11. Are the eyes swollen or with pus",
-        "value": null,
-        "words": "“आँखें साफ़ हैं”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "12. Weight (day 7, 14, 21, 28, 42)",
-        "value": "3.2 kg",
-        "words": null,
-        "words_caption": null,
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "13. Temperature, measure and record",
-        "value": "98.6 °F",
-        "words": null,
-        "words_caption": null,
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "14. Skin, pus-filled pustules",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "15. Cracks or redness on the skin fold (thigh/axilla/buttock)",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "16. Yellowness in eyes or skin (jaundice)",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "D. Signs of sepsis and follow-up",
-      "columns": null,
-      "hand_title": "Fill by hand: 7 items",
-      "lines": [
-       {
-        "label": "17. All limbs limp",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "18. Feeding less / stopped",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "19. Cry weak / stopped",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "20. Distended abdomen or \"mother says baby vomits often\"",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "21. Mother says \"baby is cold to touch\" or baby's temperature above 99°F (37.2°C)",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "22. Chest indrawing",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "23. Pus on umbilicus",
-        "value": "(fill by hand)",
-        "words": null,
-        "words_caption": null,
-        "blank": true,
-        "hand": true,
-        "compare": null
-       },
-       {
-        "label": "24. Action by the ASHA / Action taken",
-        "value": null,
-        "words": "“अस्पताल जाने को कहा”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       }
-      ]
-     },
-     {
-      "heading": "Recorded in the app, not a line of the form",
-      "columns": null,
-      "hand_title": null,
-      "lines": [
-       {
-        "label": "Baby danger signs (one answer for all signs)",
-        "value": "Yes",
-        "words": "“दूध नहीं पी रहा”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "Baby's movement and cry",
-        "value": null,
-        "words": "“बच्चा हिल रहा है”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "Advice the ASHA says she gave",
-        "value": null,
-        "words": "“गरम रखने को कहा”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "Cord",
-        "value": null,
-        "words": "“naal sookhi hai”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "Mother's bleeding",
-        "value": "No",
-        "words": "“ब्लीडिंग नहीं है”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       },
-       {
-        "label": "Mother's general condition",
-        "value": null,
-        "words": "“माँ ठीक है”",
-        "words_caption": "In your words",
-        "blank": false,
-        "hand": false,
-        "compare": null
-       }
-      ]
-     }
-    ],
-    "sources": [
-     "baby_weight",
-     "baby_temperature",
-     "feeding",
-     "cord",
-     "eyes",
-     "activity",
-     "baby_danger_signs",
-     "mother_bleeding",
-     "mother_temperature",
-     "mother_general",
-     "advice_given",
-     "referral_noted"
-    ],
-    "source_labels": [
-     "Baby weight",
-     "Baby temperature",
-     "Feeding: breastfeeding and attachment",
-     "Cord",
-     "Eyes",
-     "Baby's movement and cry",
-     "Baby danger signs",
-     "Mother's bleeding",
-     "Mother's temperature",
-     "Mother's general condition",
-     "Advice the ASHA says she gave",
-     "Referral the ASHA mentions"
-    ],
-    "copyable": true,
-    "note": "Not yet compared with the form",
-    "link": null
-   },
    {
     "key": "diary_line",
     "title": "ASHA diary",
     "status": "draft",
-    "text": "Date: 10 Mar 2026\nBaby: मुन्नी\nVisit day: 7\nWeight: 3.2 kg\nTemperature: 98.6 °F\nFeeding: In your words: “बच्चा दूध पी रहा है”\nDanger signs: Yes\nNext visit: Visit day 14, 24 Mar 2026",
+    "text": "Date: 10 Mar 2026\nBaby: Munni\nVisit day: 7\nWeight: 3.2 kg\nTemperature: 98.6 °F\nFeeding: In your words: “बच्चा दूध पी रहा है”\nDanger signs: Yes\nNext visit: Visit day 14, 24 Mar 2026",
     "sections": [
      {
       "heading": null,
       "columns": null,
-      "hand_title": null,
       "lines": [
        {
         "label": "Date",
@@ -1077,16 +504,14 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
         "label": "Baby",
-        "value": "मुन्नी",
+        "value": "Munni",
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1095,7 +520,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1104,7 +528,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1113,7 +536,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1122,7 +544,6 @@
         "words": "“बच्चा दूध पी रहा है”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1131,7 +552,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1140,7 +560,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        }
       ]
@@ -1171,7 +590,6 @@
      {
       "heading": "Visit day 7 · saved 10 Mar 2026",
       "columns": null,
-      "hand_title": null,
       "lines": [
        {
         "label": "Baby weight",
@@ -1179,7 +597,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1188,7 +605,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1197,7 +613,6 @@
         "words": "“बच्चा दूध पी रहा है”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1206,7 +621,6 @@
         "words": "“naal sookhi hai”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1215,7 +629,6 @@
         "words": "“आँखें साफ़ हैं”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1224,7 +637,6 @@
         "words": "“बच्चा हिल रहा है”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1233,7 +645,6 @@
         "words": "“दूध नहीं पी रहा”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1242,7 +653,6 @@
         "words": "“ब्लीडिंग नहीं है”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1251,7 +661,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1260,7 +669,6 @@
         "words": "“माँ ठीक है”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1269,7 +677,6 @@
         "words": "“गरम रखने को कहा”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1278,7 +685,6 @@
         "words": "“अस्पताल जाने को कहा”",
         "words_caption": "In your words",
         "blank": false,
-        "hand": false,
         "compare": null
        }
       ]
@@ -1325,7 +731,6 @@
      {
       "heading": null,
       "columns": null,
-      "hand_title": null,
       "lines": [
        {
         "label": "Visit day 14",
@@ -1333,7 +738,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        },
        {
@@ -1342,7 +746,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": null
        }
       ]
@@ -1366,7 +769,6 @@
        "Without this visit",
        "With this visit"
       ],
-      "hand_title": null,
       "lines": [
        {
         "label": "Visits done",
@@ -1374,7 +776,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "1"
@@ -1386,7 +787,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "1"
@@ -1398,7 +798,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "1"
@@ -1410,7 +809,6 @@
         "words": null,
         "words_caption": null,
         "blank": false,
-        "hand": false,
         "compare": [
          "0",
          "0"

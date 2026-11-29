@@ -6,7 +6,6 @@ import { useAuth } from './lib/auth';
 import { getLang, setLang, t, type Lang } from './lib/i18n';
 import AddNew from './pages/AddNew';
 import Baby from './pages/Baby';
-import FiveRecords from './pages/FiveRecords';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Mother from './pages/Mother';
@@ -18,6 +17,7 @@ import Report from './pages/Report';
 import Review from './pages/Review';
 import Today from './pages/Today';
 import VisitRecord from './pages/VisitRecord';
+import VisitResult from './pages/VisitResult';
 
 /** Where a logged-out visitor was heading. */
 interface Wanted {
@@ -32,7 +32,7 @@ function AfterLogin({ ashaId }: { ashaId: number }) {
   return <Navigate to={back ? wanted.from : '/'} replace />;
 }
 
-/** The old confirmation page. A kept link or the back button lands on the five records. */
+/** The old confirmation page. A kept link or the back button lands on the result page. */
 function OldSaved() {
   return <Navigate to={`/visit/${useParams().visitId}/records`} replace />;
 }
@@ -67,7 +67,7 @@ function Screens() {
       <Route path="/visit/:householdId" element={<Recap />} />
       <Route path="/visit/:householdId/review" element={<Review />} />
       <Route path="/saved/:visitId" element={<OldSaved />} />
-      <Route path="/visit/:visitId/records" element={<FiveRecords />} />
+      <Route path="/visit/:visitId/records" element={<VisitResult />} />
       <Route path="/today" element={<Today />} />
       <Route path="/add" element={<AddNew />} />
       <Route path="/register" element={<Register />} />

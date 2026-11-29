@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { t } from '../lib/i18n';
 import type { RecordLine, RecordSection } from '../lib/types';
 
 const label = 'min-w-0 text-small text-muted';
@@ -55,40 +53,12 @@ function Compare({ columns, lines }: { columns: string[]; lines: RecordLine[] })
   );
 }
 
-/** Rows she fills on paper: counted in one grey line, listed only when asked. */
-function ByHand({ title, lines }: { title: string; lines: RecordLine[] }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="py-1">
-      <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 text-small text-muted">{title}</p>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-label={`${t(open ? 'five.hide' : 'five.show')}: ${title}`}
-          onClick={() => setOpen(!open)}
-          className="min-h-tap shrink-0 rounded-card px-3 text-small font-semibold text-primary underline"
-        >
-          {t(open ? 'five.hide' : 'five.show')}
-        </button>
-      </div>
-      {open && (
-        <ul className="space-y-1 pb-2 text-small text-muted">
-          {lines.map((line) => <li key={line.label}>{line.label}</li>)}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 /** One part of a record: a heading and its "label | value" lines. */
 export default function RecordTable({ section }: { section: RecordSection }) {
-  const shown = section.lines.filter((line) => !line.hand);
   return (
     <div>
       {section.heading && <h3 className="text-base font-bold text-primary">{section.heading}</h3>}
-      {section.columns ? <Compare columns={section.columns} lines={shown} /> : shown.length > 0 && <Rows lines={shown} />}
-      {section.hand_title && <ByHand title={section.hand_title} lines={section.lines.filter((line) => line.hand)} />}
+      {section.columns ? <Compare columns={section.columns} lines={section.lines} /> : <Rows lines={section.lines} />}
     </div>
   );
 }

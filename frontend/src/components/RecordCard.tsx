@@ -7,15 +7,13 @@ import RecordTable from './RecordTable';
 
 interface RecordCardProps {
   record: RecordBlock;
-  /** Open when the page opens. */
-  startOpen?: boolean;
   /** A way on to an existing screen, shown when the card is open. */
   children?: ReactNode;
 }
 
-/** One of the five records. Closed it shows only its name and whether it is ready or a draft. */
-export default function RecordCard({ record, startOpen = false, children }: RecordCardProps) {
-  const [open, setOpen] = useState(startOpen);
+/** One of the other records. Closed it shows only its name and whether it is ready or a draft. */
+export default function RecordCard({ record, children }: RecordCardProps) {
+  const [open, setOpen] = useState(false);
   const body = useId();
   const draft = record.status === 'draft';
   return (
@@ -54,10 +52,6 @@ export default function RecordCard({ record, startOpen = false, children }: Reco
             <CopyButton variant="secondary" text={record.text} label={t('copy')} name={`${t('copy')}: ${record.title}`} />
           )}
           {children}
-          <p className="text-small text-muted">
-            {t('five.source')}
-            {record.source_labels.length > 0 && `: ${record.source_labels.join(', ')}`}
-          </p>
         </div>
       )}
     </section>

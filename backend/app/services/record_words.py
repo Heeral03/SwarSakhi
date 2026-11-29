@@ -21,13 +21,15 @@ from app.services.rules import FieldSpec, Rules, field_specs
 
 TEXT: dict[str, dict[str, str]] = {
     "hi": {
-        "title.form_line": "फॉर्म की एंट्री",
+        "title.summary": "आपने क्या बोला",
+        "not_said": "नहीं बोला",
+        "more_one": "{count} और बात ‘बच्चे का इतिहास’ में है",
+        "more_many": "{count} और बातें ‘बच्चे का इतिहास’ में हैं",
         "title.diary_line": "ASHA डायरी",
         "title.history_entry": "बच्चे का इतिहास",
         "title.next_visit": "अगली विज़िट",
         "title.monthly_effect": "इस महीने का काम",
         "by_hand": "(हाथ से भरो)",
-        "not_this_day": "(इस दिन फॉर्म में नहीं)",
         "no_next_date": "अगली तारीख तय नहीं",
         "no_other_work": "ऐप में कोई और काम दर्ज नहीं",
         "work": "बाकी काम",
@@ -41,7 +43,6 @@ TEXT: dict[str, dict[str, str]] = {
         "twin": "{name} (जुड़वाँ {order})",
         "visit_day": "विज़िट दिन {day}",
         "saved_line": "विज़िट दिन {day} · {date} को सेव",
-        "apart": "ऐप में दर्ज, फॉर्म की पंक्ति नहीं",
         "one_answer": "सभी संकेतों का एक जवाब",
         "date": "तारीख",
         "baby": "बच्चा",
@@ -59,8 +60,6 @@ TEXT: dict[str, dict[str, str]] = {
         "group.B": "माँ की जाँच",
         "group.C": "बच्चे की जाँच",
         "group.D": "संक्रमण के संकेत और आगे का काम",
-        "hand_one": "इन्हें हाथ से भरो: {count} बात",
-        "hand_many": "इन्हें हाथ से भरो: {count} बातें",
         "visits_done": "हो चुकी विज़िट",
         "babies_visited": "जिन बच्चों की विज़िट हुई",
         "danger_sign_present": "विज़िट जिनमें खतरे का निशान ‘है’ लिखा",
@@ -86,19 +85,20 @@ TEXT: dict[str, dict[str, str]] = {
         "pdf.nothing": "कुछ दर्ज नहीं",
         "pdf.trainer": "प्रशिक्षक / फ़ैसिलिटेटर का नाम",
         "pdf.footer": "ASHA की पुष्टि की हुई जानकारी से बना। सरकारी फॉर्म नहीं।",
-        "note.unsure": "पंक्ति {rows} का मिलान पक्का नहीं",
         "note.diary": "फॉर्मेट जाँचा नहीं",
         "note.next": "आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से",
         "note.month": "आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है",
     },
     "en": {
-        "title.form_line": "Form entry",
+        "title.summary": "What you said",
+        "not_said": "Not said",
+        "more_one": "{count} more item is in ‘Baby's history’",
+        "more_many": "{count} more items are in ‘Baby's history’",
         "title.diary_line": "ASHA diary",
         "title.history_entry": "Baby's history",
         "title.next_visit": "Next visit",
         "title.monthly_effect": "This month's work",
         "by_hand": "(fill by hand)",
-        "not_this_day": "(not on the form on this day)",
         "no_next_date": "Next date not decided",
         "no_other_work": "No other work is recorded in the app",
         "work": "Work left",
@@ -112,7 +112,6 @@ TEXT: dict[str, dict[str, str]] = {
         "twin": "{name} (twin {order})",
         "visit_day": "Visit day {day}",
         "saved_line": "Visit day {day} · saved {date}",
-        "apart": "Recorded in the app, not a line of the form",
         "one_answer": "one answer for all signs",
         "date": "Date",
         "baby": "Baby",
@@ -130,8 +129,6 @@ TEXT: dict[str, dict[str, str]] = {
         "group.B": "Examination of mother",
         "group.C": "Examination of baby",
         "group.D": "Signs of sepsis and follow-up",
-        "hand_one": "Fill by hand: {count} item",
-        "hand_many": "Fill by hand: {count} items",
         "visits_done": "Visits done",
         "babies_visited": "Babies visited",
         "danger_sign_present": "Visits with a danger sign recorded as Yes",
@@ -157,7 +154,6 @@ TEXT: dict[str, dict[str, str]] = {
         "pdf.nothing": "Nothing recorded",
         "pdf.trainer": "Name of Trainer/Facilitator",
         "pdf.footer": "Made from information the ASHA confirmed. Not a government form.",
-        "note.unsure": "The match is not certain for line {rows}",
         "note.diary": "Format not checked",
         "note.next": "As of today · date from the app's visit schedule",
         "note.month": "Count as of today · not a government report",
@@ -266,6 +262,19 @@ class Saved:
             return say(self.lang, "not_taken")
         known = _YES_NO.get(row.polarity)
         return say(self.lang, known) if known else None
+
+    def number_words(self, key: str) -> str | None:
+        """What she said for a number. Not shown once she typed another number over it: the
+        old words would then say something else."""
+        row, spec = self.rows.get(key), self.specs[key]
+        if row is None or spec.kind != "number":
+            return None
+        said = None
+        if row.source in ("ai_verified", "accepted_flagged"):
+            said = _one_line(row.quote)
+        elif row.source == "dictated_fix" and row.value != row.number:
+            said = _one_line(row.value)
+        return quoted(said) if said else None
 
     def used(self, keys: Iterable[str]) -> list[str]:
         """These fields, in the rules order, that have something saved."""

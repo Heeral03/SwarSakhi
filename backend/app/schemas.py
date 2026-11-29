@@ -575,21 +575,19 @@ class RecordLine(BaseModel):
     words: Optional[str] = None  # her words, quoted; never translated
     words_caption: Optional[str] = None
     blank: bool = False  # nothing saved to show here; shown grey
-    hand: bool = False  # a form row to fill by hand; the card folds these away
     compare: Optional[list[str]] = None  # monthly: without and with this visit
 
 
 class RecordSection(BaseModel):
     heading: Optional[str] = None
     columns: Optional[list[str]] = None  # headings over `compare`
-    hand_title: Optional[str] = None  # how many lines are folded away
     lines: list[RecordLine]
 
 
 class RecordBlock(BaseModel):
-    """One of the five records made from a saved visit."""
+    """One of the other records made from a saved visit."""
 
-    key: Literal["form_line", "diary_line", "history_entry", "next_visit", "monthly_effect"]
+    key: Literal["diary_line", "history_entry", "next_visit", "monthly_effect"]
     title: str  # in the language asked for, like the note, text and source labels
     status: Literal["generated", "draft"]
     text: Optional[str]  # what is copied, made from `sections`
@@ -601,10 +599,22 @@ class RecordBlock(BaseModel):
     link: Optional[str] = None  # an existing screen of the app
 
 
+class SummaryCard(BaseModel):
+    """What she said on this visit, as saved: at most 8 rows."""
+
+    title: str
+    lines: list[RecordLine]
+    text: str  # what is copied: these rows
+    more: int = 0  # saved values that did not fit; the history record has them all
+    more_note: Optional[str] = None
+
+
 class VisitRecords(BaseModel):
     """GET /api/visits/{id}/records"""
 
     visit_id: int
+    saved_on: Day
+    summary: SummaryCard
     blocks: list[RecordBlock]
 
 

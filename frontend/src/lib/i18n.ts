@@ -74,17 +74,15 @@ const en = {
   'review.next': 'Next',
   'review.done': 'Back to the list',
   'review.listTitle': 'Look once before saving',
-  'five.heading': 'One visit, five records',
-  'pdf.download': 'Download PDF',
+  'pdf.download': 'Download form PDF',
   'pdf.making': 'Making the PDF…',
   'pdf.failed': 'The PDF was not downloaded. Try again.',
-  'five.show': 'Show',
-  'five.hide': 'Hide',
+  'result.saved': 'Day {day} · Saved',
+  'result.copySummary': 'Copy the summary',
+  'result.moreRecords': 'More records ({count})',
   'five.ready': 'Ready',
   'five.draft': 'Draft',
-  'five.source': 'From the information you recorded',
   'five.empty': 'There is nothing to write here.',
-  'five.fullCopy': 'Full copy (order not checked)',
   'five.openBaby': 'Open the baby’s record',
   'five.nextHouse': 'Next house: {name}',
   'five.backToday': 'Back to Today',
@@ -479,17 +477,15 @@ const hi: Record<TranslationKey, string> = {
   'review.next': 'आगे बढ़ो',
   'review.done': 'सूची पर वापस',
   'review.listTitle': 'सेव करने से पहले एक बार देखो',
-  'five.heading': 'एक विज़िट, पाँच रिकॉर्ड', // TODO(verify) Hindi
-  'pdf.download': 'PDF डाउनलोड करो', // TODO(verify) Hindi
+  'pdf.download': 'फॉर्म PDF डाउनलोड करो', // TODO(verify) Hindi
   'pdf.making': 'PDF बन रही है…', // TODO(verify) Hindi
   'pdf.failed': 'PDF डाउनलोड नहीं हुई। दोबारा कोशिश करो।', // TODO(verify) Hindi
-  'five.show': 'दिखाओ', // TODO(verify) Hindi
-  'five.hide': 'छिपाओ', // TODO(verify) Hindi
+  'result.saved': 'दिन {day} · सेव हो गई', // TODO(verify) Hindi
+  'result.copySummary': 'सारांश कॉपी करो', // TODO(verify) Hindi
+  'result.moreRecords': 'और रिकॉर्ड ({count})', // TODO(verify) Hindi
   'five.ready': 'तैयार', // TODO(verify) Hindi
   'five.draft': 'मसौदा', // TODO(verify) Hindi
-  'five.source': 'आपकी दर्ज की गई जानकारी से', // TODO(verify) Hindi
   'five.empty': 'इसमें लिखने को कुछ नहीं है।', // TODO(verify) Hindi
-  'five.fullCopy': 'पूरी कॉपी (क्रम बिना जाँचा)', // TODO(verify) Hindi
   'five.openBaby': 'बच्चे का रिकॉर्ड खोलो', // TODO(verify) Hindi
   'five.nextHouse': 'अगला घर: {name}', // TODO(verify) Hindi
   'five.backToday': 'आज पर वापस', // TODO(verify) Hindi

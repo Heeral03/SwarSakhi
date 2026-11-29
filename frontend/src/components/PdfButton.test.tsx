@@ -1,8 +1,8 @@
-/* P12 part C: the form PDF button, on the form card and the baby's profile. */
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+/* The form PDF button, on the result page and the baby's profile. */
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import FiveRecords from '../pages/FiveRecords';
+import VisitResult from '../pages/VisitResult';
 import replies from '../test/fixtures/records.json';
 import { api, ApiError, onSessionLost } from '../lib/api';
 import * as download from '../lib/download';
@@ -31,7 +31,7 @@ afterEach(() => {
   setLang('hi');
 });
 
-const tap = () => fireEvent.click(screen.getByRole('button', { name: 'PDF डाउनलोड करो' }));
+const tap = () => fireEvent.click(screen.getByRole('button', { name: 'फॉर्म PDF डाउनलोड करो' }));
 
 test('a tap gets this baby’s form in the language on screen and saves it under its name', async () => {
   const get = vi.spyOn(api, 'formPdf').mockResolvedValue(file);
@@ -71,10 +71,10 @@ test('the file keeps the server’s name; a refusal is an error and a lost login
 
 test('the baby’s profile has the button', async () => {
   render(<MemoryRouter><BabyProfile baby={baby} /></MemoryRouter>);
-  expect(screen.getByRole('button', { name: 'PDF डाउनलोड करो' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'फॉर्म PDF डाउनलोड करो' })).toBeTruthy();
 });
 
-test('the form card has the button, for the baby of that visit', async () => {
+test('the result page has the button, for the baby of that visit', async () => {
   const visit: SavedVisit = {
     id: 12, household_id: 4, mother_name: 'सीता', baby_name: '', visit_day: 7, recap_text: 'x',
     saved_at: '2026-03-10T06:00:00', next_visit_day: null, next_visit_date: null, next_visit_state: null, fields: [],
@@ -87,12 +87,11 @@ test('the form card has the button, for the baby of that visit', async () => {
   render(
     <MemoryRouter initialEntries={['/visit/12/records']}>
       <DraftProvider>
-        <Routes><Route path="/visit/:visitId/records" element={<FiveRecords />} /></Routes>
+        <Routes><Route path="/visit/:visitId/records" element={<VisitResult />} /></Routes>
       </DraftProvider>
     </MemoryRouter>,
   );
-  const form = await screen.findByRole('region', { name: replies.hi.blocks[0].title });
-  fireEvent.click(within(form).getByRole('button', { name: 'PDF डाउनलोड करो' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'फॉर्म PDF डाउनलोड करो' }));
   await waitFor(() => expect(get).toHaveBeenCalledWith(4, 'hi'));
-  expect(screen.getAllByRole('button', { name: 'PDF डाउनलोड करो' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'फॉर्म PDF डाउनलोड करो' })).toHaveLength(1);
 });
