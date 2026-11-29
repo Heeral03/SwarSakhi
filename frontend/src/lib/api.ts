@@ -1,7 +1,7 @@
 import { mockExtract } from './mock';
 import type {
   BabyDetail, CareEntry, DeliveryPlace, MotherDetail, MotherRow, NewEntry, RegisterPregnancy, ReportVisit, ConfirmRequest, ConfirmResponse, DemoAccount, ExtractionResult, FormField,
-  HouseholdSummary, Me, MonthlySummary, RecordRow, RegisterBaby, SavedVisit, SavedVisitRow, VisitOutput,
+  HouseholdSummary, Me, MonthlySummary, RecordRow, RegisterBaby, SavedVisit, SavedVisitRow, VisitOutput, VisitRecords,
 } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
@@ -116,6 +116,8 @@ export const api = {
     apiFetch<ConfirmResponse>('/api/visits/confirm', { method: 'POST', body: JSON.stringify(request) }),
 
   visit: (visitId: number) => apiFetch<SavedVisit>(`/api/visits/${visitId}`),
+
+  visitRecords: (visitId: number) => apiFetch<VisitRecords>(`/api/visits/${visitId}/records`),
 
   output: (visitId: number, lang: 'en' | 'hi') =>
     apiFetch<VisitOutput>(`/api/visits/${visitId}/output?lang=${lang}`),

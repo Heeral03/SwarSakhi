@@ -263,6 +263,25 @@ export interface FollowUpItem {
   state: 'done' | 'due_today' | 'overdue' | 'upcoming' | null;
 }
 
+/** One of the five records made from a saved visit. */
+export interface RecordBlock {
+  key: 'form_line' | 'diary_line' | 'history_entry' | 'next_visit' | 'monthly_effect';
+  title_hi: string;
+  status: 'generated' | 'draft';
+  text: string | null;
+  /** The saved field ids whose values are in the text. */
+  sources: string[];
+  copyable: boolean;
+  note_hi: string | null;
+  link: string | null;
+}
+
+/** GET /api/visits/{id}/records */
+export interface VisitRecords {
+  visit_id: number;
+  blocks: RecordBlock[];
+}
+
 /** GET /api/visits/{id}/output */
 export interface VisitOutput {
   visit_id: number;

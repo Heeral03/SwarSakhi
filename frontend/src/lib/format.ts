@@ -10,6 +10,12 @@ export function formatDate(iso: string): string {
   return format(iso, 'long');
 }
 
+/** The server's time (UTC, sent without a zone) as the phone's date, "YYYY-MM-DD". */
+export function localDay(stored: string): string {
+  const at = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(stored) ? stored : `${stored}Z`);
+  return [at.getFullYear(), at.getMonth() + 1, at.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+}
+
 /** The month `back` months before the phone's month, as "YYYY-MM". */
 export function monthsBack(back: number, now = new Date()): string {
   const first = new Date(now.getFullYear(), now.getMonth() - back, 1); // day 1: no overflow

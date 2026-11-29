@@ -7,7 +7,7 @@ import Collapsible from '../components/Collapsible';
 import CopyBlock from '../components/CopyBlock';
 import CopyButton from '../components/CopyButton';
 import { api } from '../lib/api';
-import { formatDate } from '../lib/format';
+import { formatDate, localDay } from '../lib/format';
 import { fieldLabel, getLang, t } from '../lib/i18n';
 import { babyName } from '../lib/register';
 import type { SavedField } from '../lib/types';
@@ -82,9 +82,7 @@ export default function VisitRecord() {
 
   const said = data?.fields.filter(recorded) ?? [];
   const unsaid = data?.fields.filter((field) => !recorded(field)) ?? [];
-  // The server's UTC time without a zone: shown as the phone's date.
-  const savedOn = data?.saved_at ? new Date(/[zZ]|[+-]\d\d:\d\d$/.test(data.saved_at) ? data.saved_at : `${data.saved_at}Z`) : null;
-  const day = savedOn && [savedOn.getFullYear(), savedOn.getMonth() + 1, savedOn.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const day = data?.saved_at ? localDay(data.saved_at) : null;
 
   return (
     <main>

@@ -58,6 +58,16 @@ const en = {
   'review.listTitle': 'Look once before saving',
   'saved.nextHouse': 'Go to the next house',
   'saved.seeAndCopy': 'See and copy this visit',
+  'five.heading': 'One visit, five records',
+  'five.ready': 'Ready',
+  'five.draft': 'Draft',
+  'five.source': 'From the information you recorded',
+  'five.empty': 'There is nothing to write here.',
+  'five.fullCopy': 'Full copy (order not checked)',
+  'five.openBaby': 'Open the baby’s record',
+  'five.nextHouse': 'Next house: {name}',
+  'five.backToday': 'Back to Today',
+  'five.loadError': 'Saved, but the records could not be made.',
   'visit.copyHint': 'Copy, then paste it in the government app.',
   'visit.copyParts': 'Copy in parts',
   'report.visitsTitle': 'Visits to report',
@@ -432,6 +442,16 @@ const hi: Record<TranslationKey, string> = {
   'review.listTitle': 'सेव करने से पहले एक बार देखो',
   'saved.nextHouse': 'अगले घर पर जाओ',
   'saved.seeAndCopy': 'यह विज़िट देखो और कॉपी करो',
+  'five.heading': 'एक विज़िट, पाँच रिकॉर्ड', // TODO(verify) Hindi
+  'five.ready': 'तैयार', // TODO(verify) Hindi
+  'five.draft': 'मसौदा', // TODO(verify) Hindi
+  'five.source': 'आपकी दर्ज की गई जानकारी से', // TODO(verify) Hindi
+  'five.empty': 'इसमें लिखने को कुछ नहीं है।', // TODO(verify) Hindi
+  'five.fullCopy': 'पूरी कॉपी (क्रम बिना जाँचा)', // TODO(verify) Hindi
+  'five.openBaby': 'बच्चे का रिकॉर्ड खोलो', // TODO(verify) Hindi
+  'five.nextHouse': 'अगला घर: {name}', // TODO(verify) Hindi
+  'five.backToday': 'आज पर वापस', // TODO(verify) Hindi
+  'five.loadError': 'सेव हो गया है, पर रिकॉर्ड नहीं बन पाए।', // TODO(verify) Hindi
   'visit.copyHint': 'कॉपी करो, फिर सरकारी ऐप में चिपकाओ।',
   'visit.copyParts': 'हिस्सों में कॉपी करो',
   'report.visitsTitle': 'रिपोर्ट करने की विज़िट',

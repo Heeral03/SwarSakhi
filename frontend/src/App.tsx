@@ -6,6 +6,7 @@ import { useAuth } from './lib/auth';
 import { getLang, setLang, t, type Lang } from './lib/i18n';
 import AddNew from './pages/AddNew';
 import Baby from './pages/Baby';
+import FiveRecords from './pages/FiveRecords';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Mother from './pages/Mother';
@@ -62,6 +63,7 @@ function Screens() {
       <Route path="/visit/:householdId" element={<Recap />} />
       <Route path="/visit/:householdId/review" element={<Review />} />
       <Route path="/saved/:visitId" element={<Saved />} />
+      <Route path="/visit/:visitId/records" element={<FiveRecords />} />
       <Route path="/today" element={<Today />} />
       <Route path="/add" element={<AddNew />} />
       <Route path="/register" element={<Register />} />
