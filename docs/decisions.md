@@ -873,3 +873,18 @@ Replaces items 232, 240, 242, 264-268 and 273 where they differ.
 284. **Reports** lists the month's saved visits first, each opening the saved visit with "सब कॉपी करो" (new route `GET /api/reports/visits`), then the monthly counts. The separate copy page and its follow-up list are removed; the saved visit page copies everything or part by part. The unused week page is removed.
 285. **Forms** show only what is needed (mother's name, birth date, place; or woman's name and expected date). The rest is under "और जानकारी", which opens itself if something in it needs attention.
 
+## One visit, five records (29 Nov 2026)
+
+Replaces the "Saved" page, and item 281 where it mentions what follows Save.
+
+286. **Five views of one saved visit, not five records in the database.** `GET /api/visits/{id}/records` builds all five on each read and writes nothing. One saved visit stays the only thing to correct and audit; stored copies could drift from it or from each other, and a second history table would be one more place to be wrong. No AI: the ASHA confirmed the visit, so no new wording should appear after it.
+287. **The diary line is a draft** because no ASHA diary format has been checked. The line is our own template. "Draft" and "फॉर्मेट जाँचा नहीं" stay until the real format is verified.
+288. **The form order comes only from `docs/formats/annexure9.md`,** read on each request. Missing or unreadable: the endpoint answers 503, with no fallback to the order in `hbnc.yaml`. The file says "NOT CHECKED", so the card says so; the note goes when the file's "Checked by" line names a person.
+289. **One danger answer never fills one sign's line.** Rows 17-19, 21 and 22 always say "(हाथ से भरो)". The saved overall answer is shown once below the form lines. Writing it beside "Chest indrawing" would state something the ASHA never said.
+290. **Rows the file calls approximate (2, 10, 23)** show the app's field name before the words, and the note lists the ones that hold a value. Row 10 is the weakest: the general condition of the mother is not an answer about nipples or breasts.
+291. **Weight on days 1 and 3,** which the file says the form does not ask: the row says "(इस दिन फॉर्म में नहीं)" and a saved weight is shown below the form lines. The app's own required-field rules are unchanged.
+292. **Follow-ups:** the app itself stores only next-visit rows, which are the date already shown, so the card says "ऐप में कोई और काम दर्ज नहीं" instead of "कोई बाकी काम नहीं": a referral the ASHA spoke of is not a stored follow-up. Other open rows are listed if their date is on or after the day this visit was saved (they do not record which visit made them).
+293. **Month:** `monthly_summary` gained `exclude_visit_id`; "before" and "after" are the same service with and without this visit. Four counts are shown. "Late now" is left out, as it depends on today, not on this visit. Only the visit count is sure to rise by one. The counts include later visits of the same month.
+294. **Screen:** `/visit/:id/records` replaces the Saved page; `/saved/:id` redirects. Cards start closed. "पूरी कॉपी (क्रम बिना जाँचा)" on the first card opens the existing copy page, whose order is from `hbnc.yaml` and is also unchecked. In an open card, lines to fill by hand are grey; the text is unchanged.
+295. **Two buttons:** "अगला घर: <mother>" opens the next house due or late, and "आज पर वापस" opens the list. ("अगली विज़िट" is already a card's name, and both buttons opening the list would be one too many.) With no house waiting, only the second shows. This is a second way to start a speaking screen, beside the Today list.
+296. **Mock mode** reads the records from the backend like the real app, so they always match the saved visit. There are no canned records.

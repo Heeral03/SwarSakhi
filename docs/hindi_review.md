@@ -472,3 +472,47 @@ button does without help?
 | recap.sampleButton | Demo: fill a sample | डेमो के लिए नमूना भरो | TODO(verify) |
 | review.confirm | Save | सेव करो | TODO(verify) |
 | yesno.unknown | Not answered | जवाब बाकी | TODO(verify) |
+
+## 11. One visit, five records. Every line is TODO(verify).
+
+Screen text is in `lib/i18n.ts`; the rest is in `backend/app/services/visit_records.py` and is what gets copied. The form lines themselves stay in English, as in the format file. The old strings `saved.nextHouse`, `saved.seeAndCopy`, `saved.noLaterVisit` and `saved.loadError` were removed with the Saved page.
+
+| Where | English meaning | Hindi | Checked |
+|---|---|---|---|
+| five.heading | One visit, five records | एक विज़िट, पाँच रिकॉर्ड | TODO(verify) |
+| five.ready | Ready | तैयार | TODO(verify) |
+| five.draft | Draft | मसौदा | TODO(verify) |
+| five.source | From the information you recorded | आपकी दर्ज की गई जानकारी से | TODO(verify) |
+| five.empty | There is nothing to write here. | इसमें लिखने को कुछ नहीं है। | TODO(verify) |
+| five.fullCopy | Full copy (order not checked) | पूरी कॉपी (क्रम बिना जाँचा) | TODO(verify) |
+| five.openBaby | Open the baby’s record | बच्चे का रिकॉर्ड खोलो | TODO(verify) |
+| five.nextHouse | Next house: {name} | अगला घर: {name} | TODO(verify) |
+| five.backToday | Back to Today | आज पर वापस | TODO(verify) |
+| five.loadError | Saved, but the records could not be made. | सेव हो गया है, पर रिकॉर्ड नहीं बन पाए। | TODO(verify) |
+| card title | Form entry | फॉर्म की एंट्री | TODO(verify) |
+| card title | ASHA diary | ASHA डायरी | TODO(verify) |
+| card title | Baby’s history | बच्चे का इतिहास | TODO(verify) |
+| card title | Next visit | अगली विज़िट | TODO(verify) |
+| card title | This month’s work | इस महीने का काम | TODO(verify) |
+| record text | (fill by hand) | (हाथ से भरो) | TODO(verify) |
+| record text | (not on the form on this day) | (इस दिन फॉर्म में नहीं) | TODO(verify) |
+| record text | Next date not decided | अगली तारीख तय नहीं | TODO(verify) |
+| record text | No other work is recorded in the app | ऐप में कोई और काम दर्ज नहीं | TODO(verify) |
+| record text | Work left: | बाकी काम: | TODO(verify) |
+| record text | Apart from the form lines, recorded in the app: | फॉर्म की पंक्तियों से अलग, ऐप में दर्ज: | TODO(verify) |
+| record text | (one answer for all signs) | (सब लक्षणों का एक जवाब) | TODO(verify) |
+| record text | Visit day {n} · saved {date} | विज़िट दिन {n} · {date} को सेव | TODO(verify) |
+| diary | Weight / Temperature / Milk | वज़न / तापमान / दूध | TODO(verify) |
+| diary | Danger signs: Yes / No / Not taken | खतरे के लक्षण: हाँ / नहीं / नहीं लिया | TODO(verify) |
+| diary | Next: … | अगला: … | TODO(verify) |
+| diary / name | {mother}’s baby (twin {n}) | {mother} का बच्चा (जुड़वाँ {n}) | TODO(verify) |
+| month | Month: {month} | महीना: {month} | TODO(verify) |
+| month | Without this visit → with this visit | इस विज़िट के बिना → इस विज़िट के साथ | TODO(verify) |
+| month | Visits done / Babies visited | हो चुकी विज़िट / जिन बच्चों की विज़िट हुई | TODO(verify) |
+| month | Visits with a danger sign recorded as Yes | विज़िट जिनमें खतरे का निशान ‘है’ लिखा | TODO(verify) |
+| month | Visits with a needed item “Not taken” | विज़िट जिनमें कोई ज़रूरी बात ‘नहीं लिया’ | TODO(verify) |
+| note | Not yet compared with the form | फॉर्म से मिलान अभी जाँचा नहीं | TODO(verify) |
+| note | The match of lines {n} is not certain | पंक्ति {n} का मिलान पक्का नहीं | TODO(verify) |
+| note | Format not checked | फॉर्मेट जाँचा नहीं | TODO(verify) |
+| note | Position as of today · date from the app’s visit schedule | आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से | TODO(verify) |
+| note | Count as of today · this is not a government report | आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है | TODO(verify) |

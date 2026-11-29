@@ -42,6 +42,15 @@
 - A half-filled pregnancy form or note is lost on reload or when the language is switched.
 - Voice recap extraction covers only the HBNC visit. ANC, PNC and HBYC notes are saved exactly as typed, with no AI.
 
+## One visit, five records
+
+- **No format here is verified.** `docs/formats/annexure9.md` is a typed copy not yet compared with the source, and the diary line is our own template. TODO(verify) both.
+- Most form lines must be filled by hand: the app holds 12 fields, and its single danger answer fills no single sign's line.
+- Row 10 (cracked nipples or painful breast) is filled from the app's "mother's general condition", as the format file maps it. **That text may not answer the form's question.** Rows 2 and 23 are also approximate.
+- The form lines are in English and long: about six screens on a small phone.
+- The first card's full copy page uses a different, also unchecked, order (`hbnc.yaml`).
+- The next visit and the monthly counts show today's position. Open an old visit and they can differ from what was shown just after saving.
+
 ## The simpler layout
 
 - **A visit made before its day cannot be recorded yet.** Today's visits shows only visits due today or late.

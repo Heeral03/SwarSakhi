@@ -23,6 +23,26 @@ What works now (hackathon prototype, mock data only):
 Not built yet: the week page. See also `docs/product.md`, the known limits below and the
 [roadmap](docs/roadmap.md) (ideas only).
 
+## One visit, many records
+
+After Save, the app shows **one saved visit as five records** (`/visit/:id/records`, from
+`GET /api/visits/{id}/records`). They are views of the same saved visit: nothing new is saved, there
+is no second history table, and no AI writes them. Each card starts closed. Where there is text, the
+copy button copies exactly the text on screen.
+
+| Card | Marked | What it is |
+|---|---|---|
+| फॉर्म की एंट्री (form entry) | generated ("तैयार") | The 24 lines of [docs/formats/annexure9.md](docs/formats/annexure9.md), in its order. **That file has not been compared with the source yet, and the card says so.** A line the app does not hold, or has nothing saved for, says "(हाथ से भरो)" (fill by hand). The app has one answer for all danger signs, so it never answers a single sign's line. |
+| ASHA डायरी (diary) | **draft ("मसौदा")** | One line from a fixed template. **The diary format has not been checked.** |
+| बच्चे का इतिहास (baby's history) | generated | What was saved in this visit, with a link to the baby's profile. |
+| अगली विज़िट (next visit) | generated | The date from the app's visit schedule, and the baby's open follow-ups. It shows today's position, so it can change later. |
+| इस महीने का काम (this month) | generated | Four monthly counts without and with this visit, from the monthly count service. Not a government report. |
+
+"Generated" means plain code built the text from saved data. **It does not mean the format was
+checked.** The text is Hindi (TODO(verify): [hindi_review.md](docs/hindi_review.md)); the form's
+lines are in English, as written in the format file. If that file is missing or cannot be read, the
+page says the records could not be made. The app never uses another order instead.
+
 ## Requirements
 
 - Python 3.11+

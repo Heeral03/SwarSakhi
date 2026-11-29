@@ -33,8 +33,12 @@ flowchart TD
 | Services | `backend/app/services/` | extraction, llm_client, llm_cache, sentences, snapping, numbers, number_checks, confirm, visits, auth, registration, records, monthly_summary, daily_cap, mothers, mother_links, names, verifier, gaps, scheduling, output_blocks, audit |
 | API | `backend/app/routers/` | auth, households, mothers, visits, followups, form, numbers, reports. All but health and login need a session (`deps.py`) |
 | Data | `backend/app/models.py` | SQLModel tables |
-| UI | `frontend/src/pages/` | Login, Home, Today, AddNew, Recap, Review, Saved, Records, Mother, Baby, VisitRecord, Report, Register, MotherNew |
+| UI | `frontend/src/pages/` | Login, Home, Today, AddNew, Recap, Review, FiveRecords, Records, Mother, Baby, VisitRecord, Report, Register, MotherNew |
 
 ## Open items
 
 See the `TODO(verify)` markers in `backend/app/rules/hbnc.yaml`.
+
+After saving, `GET /api/visits/{id}/records` (`services/visit_records.py`) builds five read-only
+views of that one visit. The form's order comes only from `docs/formats/annexure9.md`
+(`services/annexure.py`). No AI, and nothing is written.

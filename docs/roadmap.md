@@ -52,6 +52,15 @@ fields are our guesses.
 - **Add a new baby by voice.** Today the new-baby page has ordinary text boxes that dictation can
   fill one at a time. Filling the whole form from one recap is not built.
 
+## Not built around the five records
+
+The formats for all three have **not been verified**.
+
+- **ASHA diary format:** the diary card is one draft line from our own template. The real diary or
+  register layout has not been seen or checked.
+- **Supervisor review:** there is no supervisor login, review, approval or sharing of records.
+- **Printable PDF:** there is no printing or PDF. The records are only copied as text.
+
 ## Before any of this
 
 Test with real ASHAs, have Hindi checked, check each format against its official source, and for
