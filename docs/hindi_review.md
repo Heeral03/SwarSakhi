@@ -516,3 +516,34 @@ Screen text is in `lib/i18n.ts`; the rest is in `backend/app/services/visit_reco
 | note | Format not checked | फॉर्मेट जाँचा नहीं | TODO(verify) |
 | note | Position as of today · date from the app’s visit schedule | आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से | TODO(verify) |
 | note | Count as of today · this is not a government report | आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है | TODO(verify) |
+
+## 12. Form items in Hindi (`docs/formats/annexure9.md`). Every line is TODO(verify).
+
+A draft translation by the team, **not taken from the handbook**. A Hindi speaker and a health worker should compare each with the Hindi form, if there is one. They appear on the form card and the PDF.
+
+| Row | English, as in the file | Hindi | Checked |
+|---|---|---|---|
+| 1 | A. Ask mother: No. of times mother takes full meal in 24 hrs | A. माँ से पूछो: 24 घंटे में माँ कितनी बार पूरा खाना खाती है | TODO(verify) |
+| 2 | A. Ask mother: Bleeding, how many pads are changed in a day | A. माँ से पूछो: रक्तस्राव, दिन में कितने पैड बदलती है | TODO(verify) |
+| 3 | A. Ask mother: During the cold season is the baby being kept warm (near mother, clothed and wrapped properly) | A. माँ से पूछो: ठंड के मौसम में क्या बच्चे को गरम रखा जा रहा है (माँ के पास, कपड़े पहनाकर और ठीक से लपेटकर) | TODO(verify) |
+| 4 | A. Ask mother: Is the baby being fed properly (whenever hungry or at least 7-8 times in 24 hrs) | A. माँ से पूछो: क्या बच्चे को ठीक से दूध पिलाया जा रहा है (भूख लगने पर या 24 घंटे में कम से कम 7-8 बार) | TODO(verify) |
+| 5 | A. Ask mother: Is baby crying incessantly or passing urine less than 6 times a day | A. माँ से पूछो: क्या बच्चा लगातार रो रहा है या दिन में 6 बार से कम पेशाब कर रहा है | TODO(verify) |
+| 6 | B. Examination of mother: Temperature, measure and record | B. माँ की जाँच: तापमान, नापें और लिखें | TODO(verify) |
+| 7 | B. Examination of mother: Foul-smelling discharge and fever more than 100°F (37.8°C) | B. माँ की जाँच: बदबूदार स्राव और 100°F (37.8°C) से ज़्यादा बुखार | TODO(verify) |
+| 8 | B. Examination of mother: Is mother speaking abnormally or having fits | B. माँ की जाँच: क्या माँ अजीब तरह से बोल रही है या उसे दौरे पड़ रहे हैं | TODO(verify) |
+| 9 | B. Examination of mother: No milk since delivery or perceives breast milk to be less | B. माँ की जाँच: प्रसव के बाद से दूध नहीं आया या माँ को दूध कम लगता है | TODO(verify) |
+| 10 | B. Examination of mother: Cracked nipples / painful and/or engorged breast | B. माँ की जाँच: निप्पल में दरार / स्तनों में दर्द और/या भारीपन | TODO(verify) |
+| 11 | C. Examination of baby: Are the eyes swollen or with pus | C. बच्चे की जाँच: क्या आँखें सूजी हैं या उनमें मवाद है | TODO(verify) |
+| 12 | C. Examination of baby: Weight (day 7, 14, 21, 28, 42) | C. बच्चे की जाँच: वज़न (दिन 7, 14, 21, 28, 42) | TODO(verify) |
+| 13 | C. Examination of baby: Temperature, measure and record | C. बच्चे की जाँच: तापमान, नापें और लिखें | TODO(verify) |
+| 14 | C. Examination of baby: Skin, pus-filled pustules | C. बच्चे की जाँच: त्वचा पर मवाद भरे दाने | TODO(verify) |
+| 15 | C. Examination of baby: Cracks or redness on the skin fold (thigh/axilla/buttock) | C. बच्चे की जाँच: त्वचा की सिलवट (जाँघ/बगल/कूल्हे) में दरार या लाली | TODO(verify) |
+| 16 | C. Examination of baby: Yellowness in eyes or skin (jaundice) | C. बच्चे की जाँच: आँखों या त्वचा में पीलापन (पीलिया) | TODO(verify) |
+| 17 | D. Signs of sepsis: All limbs limp | D. संक्रमण के संकेत: सभी हाथ-पैर ढीले | TODO(verify) |
+| 18 | D. Signs of sepsis: Feeding less / stopped | D. संक्रमण के संकेत: दूध पीना कम / बंद | TODO(verify) |
+| 19 | D. Signs of sepsis: Cry weak / stopped | D. संक्रमण के संकेत: रोना कमज़ोर / बंद | TODO(verify) |
+| 20 | D. Signs of sepsis: Distended abdomen or "mother says baby vomits often" | D. संक्रमण के संकेत: पेट फूला हुआ या "माँ कहती है कि बच्चा बार-बार उल्टी करता है" | TODO(verify) |
+| 21 | Follow-up: Mother says "baby is cold to touch" or baby's temperature above 99°F (37.2°C) | आगे की जाँच: माँ कहती है "बच्चा छूने पर ठंडा है" या बच्चे का तापमान 99°F (37.2°C) से ऊपर | TODO(verify) |
+| 22 | Follow-up: Chest indrawing | आगे की जाँच: छाती का अंदर धँसना | TODO(verify) |
+| 23 | Follow-up: Pus on umbilicus | आगे की जाँच: नाभि पर मवाद | TODO(verify) |
+| 24 | Action by the ASHA / Action taken | आशा की कार्रवाई / क्या किया गया | TODO(verify) |

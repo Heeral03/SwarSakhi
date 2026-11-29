@@ -1,5 +1,6 @@
 """P11 part A: one saved visit, shown as five records. Reads only, no AI, invented data."""
 
+import re
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -110,8 +111,30 @@ def test_the_form_order_comes_from_the_format_file() -> None:
     assert form.rows[0].item.startswith("A. Ask mother: No. of times")
     assert form.rows[-1].item.startswith("Action by the ASHA")
     assert form.checked is False  # the file says NOT CHECKED
-    assert form.extras == ("activity", "advice_given")
-    assert form.approximate == {2, 10, 21, 22, 23}
+    # The two the file lists, then the saved fields that now have no row.
+    assert form.extras[:2] == ("activity", "advice_given")
+    assert set(form.extras) == {"activity", "advice_given", "cord", "mother_bleeding", "mother_general"}
+    assert form.approximate == {21, 22}
+
+
+def test_rows_our_values_do_not_answer_have_no_app_field() -> None:
+    rows = {row.number: row for row in annexure.load_form(load_rules()).rows}
+    assert [rows[n].field for n in (2, 10, 23)] == [None, None, None]
+    assert "100°F (37.8°C)" in rows[7].item
+    text = annexure.FORMAT_PATH.read_text(encoding="utf-8")
+    assert "57.8" not in text and text.splitlines()[0].startswith("Open check:")
+
+
+def test_every_row_has_its_group_and_a_hindi_item() -> None:
+    rows = annexure.load_form(load_rules()).rows
+    assert "".join(row.group for row in rows) == "AAAAA" + "BBBBB" + "CCCCCC" + "DDDDDDDD"
+    for row in rows:
+        assert re.search(r"[\u0900-\u097F]", row.label_hi), row.number
+        latin = re.sub(r"°[FC]", "", row.label_hi)
+        assert not re.search(r"[A-Za-z]", latin), (row.number, row.label_hi)
+    assert rows[0].label_en == "No. of times mother takes full meal in 24 hrs"
+    assert rows[20].label_en.startswith("Mother says")
+    assert rows[23].label_en == "Action by the ASHA / Action taken"
 
 
 def test_every_app_field_has_a_place_in_the_form_or_below_it() -> None:
@@ -199,7 +222,7 @@ def test_form_lines_hold_saved_fields_and_leave_the_rest_to_her_hand(session) ->
         assert rows[unsupported].endswith(f": {BY_HAND}"), unsupported
     assert "57.8" not in block.text
     assert set(block.sources) == set(FULL)
-    assert block.note_hi == "फॉर्म से मिलान अभी जाँचा नहीं · पंक्ति 2, 10, 23 का मिलान पक्का नहीं"
+    assert block.note_hi == "फॉर्म से मिलान अभी जाँचा नहीं"
 
 
 def test_one_danger_answer_never_fills_a_single_sign(session) -> None:
@@ -212,11 +235,14 @@ def test_one_danger_answer_never_fills_a_single_sign(session) -> None:
     assert "बच्चा हिल रहा है" in below and "गरम रखने को कहा" in below
 
 
-def test_an_approximate_row_names_the_app_field_it_came_from(session) -> None:
-    rows = form_rows(records(session, visit(session, baby(session), fields=FULL))["form_line"].text)
-    assert rows[10].endswith(": माँ की सामान्य हालत: माँ ठीक है")
-    assert rows[23].endswith(": नाल: नाल सूखी है")
-    assert ": माँ को रक्तस्राव: नहीं है (ब्लीडिंग नहीं है)" in rows[2]
+def test_values_that_answer_another_question_stay_off_the_form_rows(session) -> None:
+    text = records(session, visit(session, baby(session), fields=FULL))["form_line"].text
+    rows = form_rows(text)
+    for number in (2, 10, 23):
+        assert rows[number].endswith(f": {BY_HAND}"), number
+    below = text.split("\n\n")[1]
+    for kept in ("माँ ठीक है", "नाल सूखी है", "ब्लीडिंग नहीं है"):
+        assert kept in below
 
 
 def test_weight_is_not_put_on_a_day_the_form_does_not_ask_it(session) -> None:

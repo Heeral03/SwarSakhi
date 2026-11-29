@@ -12,7 +12,12 @@ from app.services.rules import Rules, field_specs
 
 FORMAT_PATH = Path(__file__).resolve().parents[3] / "docs" / "formats" / "annexure9.md"
 
-_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([a-z_]+|-)\s*\|\s*$")
+# | number | item as on the form | item in Hindi | app field |
+_ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([a-z_]+|-)\s*\|\s*$")
+# The form's heading for a row, read from how its English item starts.
+_GROUPS = {"A.": "A", "B.": "B", "C.": "C", "D.": "D", "Follow-up:": "D", "Action": "D"}
+# A row's own words, without the heading it sits under.
+_PREFIXED = ("A.", "B.", "C.", "D.", "Follow-up:")
 _EXTRAS = re.compile(r"^Not on the form, kept as app fields below the form lines:\s*(.+?)\.\s*$", re.M)
 _APPROXIMATE = re.compile(r"^Mappings in rows ([\d, and]+?) are approximate", re.M)
 _ONLY_DAYS = re.compile(r"\(day ([\d, ]+)\)")
@@ -26,8 +31,23 @@ class FormFormatError(Exception):
 class FormRow:
     number: int
     item: str  # as written on the form
+    item_hi: str  # the file's Hindi translation
+    group: str  # "A", "B", "C" or "D"
     field: str | None  # the app field, or None: the app does not hold it
     days: frozenset[int] | None  # the visit days the form asks it on; None = every visit
+
+    @property
+    def label_en(self) -> str:
+        return _short(self.item, self.item)
+
+    @property
+    def label_hi(self) -> str:
+        return _short(self.item, self.item_hi)
+
+
+def _short(english: str, item: str) -> str:
+    """Without "A. Ask mother: " and the like, which the heading above the row already says."""
+    return item.split(": ", 1)[1] if english.startswith(_PREFIXED) and ": " in item else item
 
 
 @dataclass(frozen=True)
@@ -42,12 +62,15 @@ def _row(line: str, known: set[str]) -> FormRow:
     found = _ROW.match(line)
     if not found:
         raise FormFormatError(f"cannot read this table row: {line!r}")
-    number, item, field = found.groups()
+    number, item, item_hi, field = found.groups()
     if field != "-" and field not in known:
         raise FormFormatError(f"row {number}: unknown app field {field!r}")
+    group = next((name for start, name in _GROUPS.items() if item.startswith(start)), None)
+    if group is None:
+        raise FormFormatError(f"row {number}: cannot tell which heading it is under")
     days = _ONLY_DAYS.search(item)
     return FormRow(
-        int(number), item, None if field == "-" else field,
+        int(number), item, item_hi, group, None if field == "-" else field,
         frozenset(int(day) for day in re.findall(r"\d+", days[1])) if days else None,
     )
 
