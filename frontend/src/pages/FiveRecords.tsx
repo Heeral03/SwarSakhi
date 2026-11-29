@@ -7,8 +7,8 @@ import RecordCard from '../components/RecordCard';
 import StepBar from '../components/StepBar';
 import { api } from '../lib/api';
 import { useDraft } from '../lib/draft';
-import { formatDate, localDay } from '../lib/format';
-import { fieldLabel, t } from '../lib/i18n';
+import { formatFullDate, localDay } from '../lib/format';
+import { getLang, t } from '../lib/i18n';
 import { babyName, motherTitle } from '../lib/register';
 import { useLoad } from '../lib/useLoad';
 
@@ -20,7 +20,8 @@ export default function FiveRecords() {
   const navigate = useNavigate();
   const { clear } = useDraft();
   const loadVisit = useCallback(() => api.visit(visitId), [visitId]);
-  const loadRecords = useCallback(() => api.visitRecords(visitId), [visitId]);
+  // The language switch redraws the screen, so this is read again in the new language.
+  const loadRecords = useCallback(() => api.visitRecords(visitId, getLang()), [visitId]);
   const visit = useLoad(loadVisit);
   const records = useLoad(loadRecords);
   const houses = useLoad(api.households);
@@ -33,7 +34,6 @@ export default function FiveRecords() {
 
   const data = visit.data;
   const day = data?.saved_at ? localDay(data.saved_at) : null;
-  const labels = new Map(data?.fields.map((field) => [field.id, fieldLabel(field)]));
   const next = data && houses.data?.find(
     (house) => house.id !== data.household_id && (house.due_state === 'overdue' || house.due_state === 'due'),
   );
@@ -50,7 +50,7 @@ export default function FiveRecords() {
       {data && (
         <p className="mt-1 break-words">
           {babyName(data)} · {t('home.visitDay', { day: data.visit_day })}
-          {day && <> · <span className="whitespace-nowrap">{formatDate(day)}</span></>}
+          {day && <> · <span className="whitespace-nowrap">{formatFullDate(day)}</span></>}
         </p>
       )}
       <DemoNotice />
@@ -65,7 +65,7 @@ export default function FiveRecords() {
       {!failed && data && (
         <div className="mt-3 space-y-2">
           {records.data?.blocks.map((record) => (
-            <RecordCard key={record.key} record={record} sources={record.sources.map((id) => labels.get(id) ?? id)}>
+            <RecordCard key={record.key} record={record}>
               {record.key === 'form_line' && (
                 <Link className={link} to={`/record/visit/${visitId}`} state={{ backTo: `/visit/${visitId}/records` }}>
                   {t('five.fullCopy')}

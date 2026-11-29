@@ -1,0 +1,246 @@
+{
+ "hi": {
+  "visit_id": 1,
+  "blocks": [
+   {
+    "key": "form_line",
+    "title": "फॉर्म की एंट्री",
+    "status": "generated",
+    "text": "1. A. माँ से पूछो: 24 घंटे में माँ कितनी बार पूरा खाना खाती है: (हाथ से भरो)\n2. A. माँ से पूछो: रक्तस्राव, दिन में कितने पैड बदलती है: (हाथ से भरो)\n3. A. माँ से पूछो: ठंड के मौसम में क्या बच्चे को गरम रखा जा रहा है (माँ के पास, कपड़े पहनाकर और ठीक से लपेटकर): (हाथ से भरो)\n4. A. माँ से पूछो: क्या बच्चे को ठीक से दूध पिलाया जा रहा है (भूख लगने पर या 24 घंटे में कम से कम 7-8 बार): आपके शब्द: “बच्चा दूध पी रहा है”\n5. A. माँ से पूछो: क्या बच्चा लगातार रो रहा है या दिन में 6 बार से कम पेशाब कर रहा है: (हाथ से भरो)\n6. B. माँ की जाँच: तापमान, नापें और लिखें: 99.1 °F\n7. B. माँ की जाँच: बदबूदार स्राव और 100°F (37.8°C) से ज़्यादा बुखार: (हाथ से भरो)\n8. B. माँ की जाँच: क्या माँ अजीब तरह से बोल रही है या उसे दौरे पड़ रहे हैं: (हाथ से भरो)\n9. B. माँ की जाँच: प्रसव के बाद से दूध नहीं आया या माँ को दूध कम लगता है: (हाथ से भरो)\n10. B. माँ की जाँच: निप्पल में दरार / स्तनों में दर्द और/या भारीपन: (हाथ से भरो)\n11. C. बच्चे की जाँच: क्या आँखें सूजी हैं या उनमें मवाद है: आपके शब्द: “आँखें साफ़ हैं”\n12. C. बच्चे की जाँच: वज़न (दिन 7, 14, 21, 28, 42): 3.2 किग्रा\n13. C. बच्चे की जाँच: तापमान, नापें और लिखें: 98.6 °F\n14. C. बच्चे की जाँच: त्वचा पर मवाद भरे दाने: (हाथ से भरो)\n15. C. बच्चे की जाँच: त्वचा की सिलवट (जाँघ/बगल/कूल्हे) में दरार या लाली: (हाथ से भरो)\n16. C. बच्चे की जाँच: आँखों या त्वचा में पीलापन (पीलिया): (हाथ से भरो)\n17. D. संक्रमण के संकेत: सभी हाथ-पैर ढीले: (हाथ से भरो)\n18. D. संक्रमण के संकेत: दूध पीना कम / बंद: (हाथ से भरो)\n19. D. संक्रमण के संकेत: रोना कमज़ोर / बंद: (हाथ से भरो)\n20. D. संक्रमण के संकेत: पेट फूला हुआ या \"माँ कहती है कि बच्चा बार-बार उल्टी करता है\": (हाथ से भरो)\n21. आगे की जाँच: माँ कहती है \"बच्चा छूने पर ठंडा है\" या बच्चे का तापमान 99°F (37.2°C) से ऊपर: (हाथ से भरो)\n22. आगे की जाँच: छाती का अंदर धँसना: (हाथ से भरो)\n23. आगे की जाँच: नाभि पर मवाद: (हाथ से भरो)\n24. आशा की कार्रवाई / क्या किया गया: आपके शब्द: “अस्पताल जाने को कहा”\n\nऐप में दर्ज, फॉर्म की पंक्ति नहीं:\nबच्चे में खतरे के लक्षण (सभी संकेतों का एक जवाब): हाँ · आपके शब्द: “दूध नहीं पी रहा”\nबच्चे की हलचल और रोना: आपके शब्द: “बच्चा हिल रहा है”\nआशा के अनुसार दी गई सलाह: आपके शब्द: “गरम रखने को कहा”\nनाल: आपके शब्द: “naal sookhi hai”\nमाँ को रक्तस्राव: नहीं · आपके शब्द: “ब्लीडिंग नहीं है”\nमाँ की सामान्य हालत: आपके शब्द: “माँ ठीक है”",
+    "sources": [
+     "baby_weight",
+     "baby_temperature",
+     "feeding",
+     "cord",
+     "eyes",
+     "activity",
+     "baby_danger_signs",
+     "mother_bleeding",
+     "mother_temperature",
+     "mother_general",
+     "advice_given",
+     "referral_noted"
+    ],
+    "source_labels": [
+     "बच्चे का वज़न",
+     "बच्चे का तापमान",
+     "दूध पिलाना: स्तनपान और पकड़",
+     "नाल",
+     "आँखें",
+     "बच्चे की हलचल और रोना",
+     "बच्चे में खतरे के लक्षण",
+     "माँ को रक्तस्राव",
+     "माँ का तापमान",
+     "माँ की सामान्य हालत",
+     "आशा के अनुसार दी गई सलाह",
+     "आशा ने रेफ़रल के बारे में जो कहा"
+    ],
+    "copyable": true,
+    "note": "फॉर्म से मिलान अभी जाँचा नहीं",
+    "link": null
+   },
+   {
+    "key": "diary_line",
+    "title": "ASHA डायरी",
+    "status": "draft",
+    "text": "तारीख: 10 मार्च 2026 · बच्चा: मुन्नी · विज़िट दिन: 7 · वज़न: 3.2 किग्रा · तापमान: 98.6 °F · दूध पिलाना: आपके शब्द: “बच्चा दूध पी रहा है” · खतरे के लक्षण: हाँ · अगली विज़िट: विज़िट दिन 14, 24 मार्च 2026",
+    "sources": [
+     "baby_weight",
+     "baby_temperature",
+     "feeding",
+     "baby_danger_signs"
+    ],
+    "source_labels": [
+     "बच्चे का वज़न",
+     "बच्चे का तापमान",
+     "दूध पिलाना: स्तनपान और पकड़",
+     "बच्चे में खतरे के लक्षण"
+    ],
+    "copyable": true,
+    "note": "फॉर्मेट जाँचा नहीं",
+    "link": null
+   },
+   {
+    "key": "history_entry",
+    "title": "बच्चे का इतिहास",
+    "status": "generated",
+    "text": "विज़िट दिन 7 · 10 मार्च 2026 को सेव\nबच्चे का वज़न: 3.2 किग्रा\nबच्चे का तापमान: 98.6 °F\nदूध पिलाना: स्तनपान और पकड़: आपके शब्द: “बच्चा दूध पी रहा है”\nनाल: आपके शब्द: “naal sookhi hai”\nआँखें: आपके शब्द: “आँखें साफ़ हैं”\nबच्चे की हलचल और रोना: आपके शब्द: “बच्चा हिल रहा है”\nबच्चे में खतरे के लक्षण: हाँ · आपके शब्द: “दूध नहीं पी रहा”\nमाँ को रक्तस्राव: नहीं · आपके शब्द: “ब्लीडिंग नहीं है”\nमाँ का तापमान: 99.1 °F\nमाँ की सामान्य हालत: आपके शब्द: “माँ ठीक है”\nआशा के अनुसार दी गई सलाह: आपके शब्द: “गरम रखने को कहा”\nआशा ने रेफ़रल के बारे में जो कहा: आपके शब्द: “अस्पताल जाने को कहा”",
+    "sources": [
+     "baby_weight",
+     "baby_temperature",
+     "feeding",
+     "cord",
+     "eyes",
+     "activity",
+     "baby_danger_signs",
+     "mother_bleeding",
+     "mother_temperature",
+     "mother_general",
+     "advice_given",
+     "referral_noted"
+    ],
+    "source_labels": [
+     "बच्चे का वज़न",
+     "बच्चे का तापमान",
+     "दूध पिलाना: स्तनपान और पकड़",
+     "नाल",
+     "आँखें",
+     "बच्चे की हलचल और रोना",
+     "बच्चे में खतरे के लक्षण",
+     "माँ को रक्तस्राव",
+     "माँ का तापमान",
+     "माँ की सामान्य हालत",
+     "आशा के अनुसार दी गई सलाह",
+     "आशा ने रेफ़रल के बारे में जो कहा"
+    ],
+    "copyable": true,
+    "note": null,
+    "link": "/baby/1"
+   },
+   {
+    "key": "next_visit",
+    "title": "अगली विज़िट",
+    "status": "generated",
+    "text": "विज़िट दिन 14: 24 मार्च 2026\nऐप में कोई और काम दर्ज नहीं",
+    "sources": [],
+    "source_labels": [],
+    "copyable": true,
+    "note": "आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से",
+    "link": null
+   },
+   {
+    "key": "monthly_effect",
+    "title": "इस महीने का काम",
+    "status": "generated",
+    "text": "महीना: मार्च 2026\nइस विज़िट के बिना → इस विज़िट के साथ\nहो चुकी विज़िट: 0 → 1\nजिन बच्चों की विज़िट हुई: 0 → 1\nविज़िट जिनमें खतरे का निशान ‘है’ लिखा: 0 → 1\nविज़िट जिनमें कोई ज़रूरी बात ‘नहीं लिया’: 0 → 0",
+    "sources": [],
+    "source_labels": [],
+    "copyable": true,
+    "note": "आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है",
+    "link": null
+   }
+  ]
+ },
+ "en": {
+  "visit_id": 1,
+  "blocks": [
+   {
+    "key": "form_line",
+    "title": "Form entry",
+    "status": "generated",
+    "text": "1. A. Ask mother: No. of times mother takes full meal in 24 hrs: (fill by hand)\n2. A. Ask mother: Bleeding, how many pads are changed in a day: (fill by hand)\n3. A. Ask mother: During the cold season is the baby being kept warm (near mother, clothed and wrapped properly): (fill by hand)\n4. A. Ask mother: Is the baby being fed properly (whenever hungry or at least 7-8 times in 24 hrs): In your words: “बच्चा दूध पी रहा है”\n5. A. Ask mother: Is baby crying incessantly or passing urine less than 6 times a day: (fill by hand)\n6. B. Examination of mother: Temperature, measure and record: 99.1 °F\n7. B. Examination of mother: Foul-smelling discharge and fever more than 100°F (37.8°C): (fill by hand)\n8. B. Examination of mother: Is mother speaking abnormally or having fits: (fill by hand)\n9. B. Examination of mother: No milk since delivery or perceives breast milk to be less: (fill by hand)\n10. B. Examination of mother: Cracked nipples / painful and/or engorged breast: (fill by hand)\n11. C. Examination of baby: Are the eyes swollen or with pus: In your words: “आँखें साफ़ हैं”\n12. C. Examination of baby: Weight (day 7, 14, 21, 28, 42): 3.2 kg\n13. C. Examination of baby: Temperature, measure and record: 98.6 °F\n14. C. Examination of baby: Skin, pus-filled pustules: (fill by hand)\n15. C. Examination of baby: Cracks or redness on the skin fold (thigh/axilla/buttock): (fill by hand)\n16. C. Examination of baby: Yellowness in eyes or skin (jaundice): (fill by hand)\n17. D. Signs of sepsis: All limbs limp: (fill by hand)\n18. D. Signs of sepsis: Feeding less / stopped: (fill by hand)\n19. D. Signs of sepsis: Cry weak / stopped: (fill by hand)\n20. D. Signs of sepsis: Distended abdomen or \"mother says baby vomits often\": (fill by hand)\n21. Follow-up: Mother says \"baby is cold to touch\" or baby's temperature above 99°F (37.2°C): (fill by hand)\n22. Follow-up: Chest indrawing: (fill by hand)\n23. Follow-up: Pus on umbilicus: (fill by hand)\n24. Action by the ASHA / Action taken: In your words: “अस्पताल जाने को कहा”\n\nRecorded in the app, not a line of the form:\nBaby danger signs (one answer for all signs): Yes · In your words: “दूध नहीं पी रहा”\nBaby's movement and cry: In your words: “बच्चा हिल रहा है”\nAdvice the ASHA says she gave: In your words: “गरम रखने को कहा”\nCord: In your words: “naal sookhi hai”\nMother's bleeding: No · In your words: “ब्लीडिंग नहीं है”\nMother's general condition: In your words: “माँ ठीक है”",
+    "sources": [
+     "baby_weight",
+     "baby_temperature",
+     "feeding",
+     "cord",
+     "eyes",
+     "activity",
+     "baby_danger_signs",
+     "mother_bleeding",
+     "mother_temperature",
+     "mother_general",
+     "advice_given",
+     "referral_noted"
+    ],
+    "source_labels": [
+     "Baby weight",
+     "Baby temperature",
+     "Feeding: breastfeeding and attachment",
+     "Cord",
+     "Eyes",
+     "Baby's movement and cry",
+     "Baby danger signs",
+     "Mother's bleeding",
+     "Mother's temperature",
+     "Mother's general condition",
+     "Advice the ASHA says she gave",
+     "Referral the ASHA mentions"
+    ],
+    "copyable": true,
+    "note": "Not yet compared with the form",
+    "link": null
+   },
+   {
+    "key": "diary_line",
+    "title": "ASHA diary",
+    "status": "draft",
+    "text": "Date: 10 Mar 2026 · Baby: मुन्नी · Visit day: 7 · Weight: 3.2 kg · Temperature: 98.6 °F · Feeding: In your words: “बच्चा दूध पी रहा है” · Danger signs: Yes · Next visit: Visit day 14, 24 Mar 2026",
+    "sources": [
+     "baby_weight",
+     "baby_temperature",
+     "feeding",
+     "baby_danger_signs"
+    ],
+    "source_labels": [
+     "Baby weight",
+     "Baby temperature",
+     "Feeding: breastfeeding and attachment",
+     "Baby danger signs"
+    ],
+    "copyable": true,
+    "note": "Format not checked",
+    "link": null
+   },
+   {
+    "key": "history_entry",
+    "title": "Baby's history",
+    "status": "generated",
+    "text": "Visit day 7 · saved 10 Mar 2026\nBaby weight: 3.2 kg\nBaby temperature: 98.6 °F\nFeeding: breastfeeding and attachment: In your words: “बच्चा दूध पी रहा है”\nCord: In your words: “naal sookhi hai”\nEyes: In your words: “आँखें साफ़ हैं”\nBaby's movement and cry: In your words: “बच्चा हिल रहा है”\nBaby danger signs: Yes · In your words: “दूध नहीं पी रहा”\nMother's bleeding: No · In your words: “ब्लीडिंग नहीं है”\nMother's temperature: 99.1 °F\nMother's general condition: In your words: “माँ ठीक है”\nAdvice the ASHA says she gave: In your words: “गरम रखने को कहा”\nReferral the ASHA mentions: In your words: “अस्पताल जाने को कहा”",
+    "sources": [
+     "baby_weight",
+     "baby_temperature",
+     "feeding",
+     "cord",
+     "eyes",
+     "activity",
+     "baby_danger_signs",
+     "mother_bleeding",
+     "mother_temperature",
+     "mother_general",
+     "advice_given",
+     "referral_noted"
+    ],
+    "source_labels": [
+     "Baby weight",
+     "Baby temperature",
+     "Feeding: breastfeeding and attachment",
+     "Cord",
+     "Eyes",
+     "Baby's movement and cry",
+     "Baby danger signs",
+     "Mother's bleeding",
+     "Mother's temperature",
+     "Mother's general condition",
+     "Advice the ASHA says she gave",
+     "Referral the ASHA mentions"
+    ],
+    "copyable": true,
+    "note": null,
+    "link": "/baby/1"
+   },
+   {
+    "key": "next_visit",
+    "title": "Next visit",
+    "status": "generated",
+    "text": "Visit day 14: 24 Mar 2026\nNo other work is recorded in the app",
+    "sources": [],
+    "source_labels": [],
+    "copyable": true,
+    "note": "As of today · date from the app's visit schedule",
+    "link": null
+   },
+   {
+    "key": "monthly_effect",
+    "title": "This month's work",
+    "status": "generated",
+    "text": "Month: Mar 2026\nWithout this visit → with this visit\nVisits done: 0 → 1\nBabies visited: 0 → 1\nVisits with a danger sign recorded as Yes: 0 → 1\nVisits with a needed item ‘Not taken’: 0 → 0",
+    "sources": [],
+    "source_labels": [],
+    "copyable": true,
+    "note": "Count as of today · not a government report",
+    "link": null
+   }
+  ]
+ }
+}

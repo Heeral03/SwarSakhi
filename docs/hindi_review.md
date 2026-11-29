@@ -547,3 +547,54 @@ A draft translation by the team, **not taken from the handbook**. A Hindi speake
 | 22 | Follow-up: Chest indrawing | आगे की जाँच: छाती का अंदर धँसना | TODO(verify) |
 | 23 | Follow-up: Pus on umbilicus | आगे की जाँच: नाभि पर मवाद | TODO(verify) |
 | 24 | Action by the ASHA / Action taken | आशा की कार्रवाई / क्या किया गया | TODO(verify) |
+
+## 13. Records in Hindi (`services/record_words.py`). Every line is TODO(verify).
+
+This replaces the record wording in section 11. Section 11's screen strings still apply.
+
+| Key | English | Hindi | Checked |
+|---|---|---|---|
+| title.form_line | Form entry | फॉर्म की एंट्री | TODO(verify) |
+| title.diary_line | ASHA diary | ASHA डायरी | TODO(verify) |
+| title.history_entry | Baby's history | बच्चे का इतिहास | TODO(verify) |
+| title.next_visit | Next visit | अगली विज़िट | TODO(verify) |
+| title.monthly_effect | This month's work | इस महीने का काम | TODO(verify) |
+| by_hand | (fill by hand) | (हाथ से भरो) | TODO(verify) |
+| not_this_day | (not on the form on this day) | (इस दिन फॉर्म में नहीं) | TODO(verify) |
+| no_next_date | Next date not decided | अगली तारीख तय नहीं | TODO(verify) |
+| no_other_work | No other work is recorded in the app | ऐप में कोई और काम दर्ज नहीं | TODO(verify) |
+| work | Work left | बाकी काम | TODO(verify) |
+| yes | Yes | हाँ | TODO(verify) |
+| no | No | नहीं | TODO(verify) |
+| not_taken | Not taken | नहीं लिया | TODO(verify) |
+| chosen | you chose this | आपने चुना | TODO(verify) |
+| added | added by ASHA | आशा ने जोड़ा | TODO(verify) |
+| your_words | In your words | आपके शब्द | TODO(verify) |
+| baby_of | {mother}'s baby | {mother} का बच्चा | TODO(verify) |
+| twin | {name} (twin {order}) | {name} (जुड़वाँ {order}) | TODO(verify) |
+| visit_day | Visit day {day} | विज़िट दिन {day} | TODO(verify) |
+| saved_line | Visit day {day} · saved {date} | विज़िट दिन {day} · {date} को सेव | TODO(verify) |
+| apart | Recorded in the app, not a line of the form | ऐप में दर्ज, फॉर्म की पंक्ति नहीं | TODO(verify) |
+| one_answer | one answer for all signs | सभी संकेतों का एक जवाब | TODO(verify) |
+| date | Date | तारीख | TODO(verify) |
+| baby | Baby | बच्चा | TODO(verify) |
+| day | Visit day | विज़िट दिन | TODO(verify) |
+| weight | Weight | वज़न | TODO(verify) |
+| temperature | Temperature | तापमान | TODO(verify) |
+| feeding | Feeding | दूध पिलाना | TODO(verify) |
+| danger | Danger signs | खतरे के लक्षण | TODO(verify) |
+| next | Next visit | अगली विज़िट | TODO(verify) |
+| month | Month | महीना | TODO(verify) |
+| compare | Without this visit → with this visit | इस विज़िट के बिना → इस विज़िट के साथ | TODO(verify) |
+| visits_done | Visits done | हो चुकी विज़िट | TODO(verify) |
+| babies_visited | Babies visited | जिन बच्चों की विज़िट हुई | TODO(verify) |
+| danger_sign_present | Visits with a danger sign recorded as Yes | विज़िट जिनमें खतरे का निशान ‘है’ लिखा | TODO(verify) |
+| with_not_taken | Visits with a needed item ‘Not taken’ | विज़िट जिनमें कोई ज़रूरी बात ‘नहीं लिया’ | TODO(verify) |
+| note.unchecked | Not yet compared with the form | फॉर्म से मिलान अभी जाँचा नहीं | TODO(verify) |
+| note.unsure | The match is not certain for line {rows} | पंक्ति {rows} का मिलान पक्का नहीं | TODO(verify) |
+| note.diary | Format not checked | फॉर्मेट जाँचा नहीं | TODO(verify) |
+| note.next | As of today · date from the app's visit schedule | आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से | TODO(verify) |
+| note.month | Count as of today · not a government report | आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है | TODO(verify) |
+| activity label | Baby's movement and cry | बच्चे की हलचल और रोना | TODO(verify) |
+| unit | kg | किग्रा | TODO(verify) |
+| months | Jan … Dec | जनवरी, फ़रवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्तूबर, नवंबर, दिसंबर | TODO(verify) |

@@ -10,6 +10,18 @@ export function formatDate(iso: string): string {
   return format(iso, 'long');
 }
 
+// The same month names as the backend's records (record_words.py): one date style per language.
+const MONTHS = {
+  hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्तूबर', 'नवंबर', 'दिसंबर'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+
+/** "2026-11-29" as "29 नवंबर 2026" or "29 Nov 2026". */
+export function formatFullDate(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${day} ${MONTHS[getLang()][month - 1]} ${year}`;
+}
+
 /** The server's time (UTC, sent without a zone) as the phone's date, "YYYY-MM-DD". */
 export function localDay(stored: string): string {
   const at = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(stored) ? stored : `${stored}Z`);

@@ -25,6 +25,14 @@ def _tidy(words: str | None) -> str:
     return " ".join((words or "").split()).rstrip(" .।!,")
 
 
+def words_agree(row: VisitField, rules: Rules) -> bool:
+    """May her words be shown beside the yes/no answer? Not when they say the opposite."""
+    said = _tidy(row.value)
+    found_by_ai = row.polarity == "present" and row.value == row.ai_sign_words
+    negated = bool(negation_words(rules).intersection(normalize(said).split()))
+    return bool(said) and (found_by_ai or negated == (row.polarity == "absent"))
+
+
 def _yes_no_line(row: VisitField, rules: Rules, words: dict) -> str:
     """The yes/no word, with her own words in brackets so amounts like "zyada" are not lost.
 
@@ -36,10 +44,7 @@ def _yes_no_line(row: VisitField, rules: Rules, words: dict) -> str:
     ASHA added herself, each marked.
     """
     said = _tidy(row.value)
-    found_by_ai = row.polarity == "present" and row.value == row.ai_sign_words
-    negated = bool(negation_words(rules).intersection(normalize(said).split()))
-    agrees = bool(said) and (found_by_ai or negated == (row.polarity == "absent"))
-    line = f"{words[row.polarity]} ({said if agrees else words['chosen']})"
+    line = f"{words[row.polarity]} ({said if words_agree(row, rules) else words['chosen']})"
     for sign in json.loads(row.added_signs or "[]"):
         line += f"; {_tidy(sign)} ({words['added']})"
     return line

@@ -521,12 +521,13 @@ class RecordBlock(BaseModel):
     """One of the five records made from a saved visit."""
 
     key: Literal["form_line", "diary_line", "history_entry", "next_visit", "monthly_effect"]
-    title_hi: str
+    title: str  # in the language asked for, like the note, text and source labels
     status: Literal["generated", "draft"]
     text: Optional[str]
     sources: list[str]  # the saved field keys whose values are in the text
+    source_labels: list[str]
     copyable: bool  # only when there is text
-    note_hi: Optional[str] = None  # what has not been checked, or what the text depends on
+    note: Optional[str] = None  # what has not been checked, or what the text depends on
     link: Optional[str] = None  # an existing screen of the app
 
 

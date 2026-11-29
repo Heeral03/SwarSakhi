@@ -1,6 +1,9 @@
 """P11 part A: one saved visit, shown as five records. Reads only, no AI, invented data."""
 
+import json
+import os
 import re
+from pathlib import Path
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -83,9 +86,14 @@ FULL = {
 }
 
 
-def records(session, row, zone=IST) -> dict:
+def records(session, row, zone=IST, lang="hi") -> dict:
     home = session.get(Household, row.household_id)
-    return {b.key: b for b in visit_records(session, row, home, TODAY, load_rules(), zone).blocks}
+    return {b.key: b for b in visit_records(session, row, home, TODAY, load_rules(), zone, lang=lang).blocks}
+
+
+def own(words: str) -> str:
+    """Her words, as every record shows them."""
+    return f"आपके शब्द: “{words}”"
 
 
 def form_rows(text: str) -> dict[int, str]:
@@ -165,7 +173,7 @@ def test_all_five_blocks_in_order_even_when_everything_is_missing(client, sessio
     body = client.get(f"/api/visits/{row.id}/records").json()
     assert [b["key"] for b in body["blocks"]] == KEYS
     assert [b["status"] for b in body["blocks"]] == ["generated", "draft", "generated", "generated", "generated"]
-    assert [b["title_hi"] for b in body["blocks"]] == [
+    assert [b["title"] for b in body["blocks"]] == [
         "फॉर्म की एंट्री", "ASHA डायरी", "बच्चे का इतिहास", "अगली विज़िट", "इस महीने का काम"]
     for block in body["blocks"]:
         assert block["copyable"] is bool(block["text"])
@@ -215,14 +223,14 @@ def test_form_lines_hold_saved_fields_and_leave_the_rest_to_her_hand(session) ->
     block = records(session, visit(session, baby(session), fields=FULL))["form_line"]
     rows = form_rows(block.text)
     assert list(rows) == list(range(1, 25))
-    assert rows[4].endswith(": बच्चा दूध पी रहा है")
+    assert rows[4].endswith(f": {own('बच्चा दूध पी रहा है')}")
     assert rows[13].endswith(": 98.6 °F")
-    assert rows[24].endswith(": अस्पताल जाने को कहा")
+    assert rows[24].endswith(f": {own('अस्पताल जाने को कहा')}")
     for unsupported in (1, 3, 5, 7, 8, 9, 14, 15, 16, 20):
         assert rows[unsupported].endswith(f": {BY_HAND}"), unsupported
     assert "57.8" not in block.text
     assert set(block.sources) == set(FULL)
-    assert block.note_hi == "फॉर्म से मिलान अभी जाँचा नहीं"
+    assert block.note == "फॉर्म से मिलान अभी जाँचा नहीं"
 
 
 def test_one_danger_answer_never_fills_a_single_sign(session) -> None:
@@ -231,7 +239,7 @@ def test_one_danger_answer_never_fills_a_single_sign(session) -> None:
     for one_sign in (17, 18, 19, 21, 22):
         assert rows[one_sign].endswith(f": {BY_HAND}"), one_sign
     below = text.split("\n\n")[1]
-    assert "दूध नहीं पी रहा" in below and "है (" in below
+    assert f"हाँ · {own('दूध नहीं पी रहा')}" in below
     assert "बच्चा हिल रहा है" in below and "गरम रखने को कहा" in below
 
 
@@ -248,7 +256,7 @@ def test_values_that_answer_another_question_stay_off_the_form_rows(session) -> 
 def test_weight_is_not_put_on_a_day_the_form_does_not_ask_it(session) -> None:
     text = records(session, visit(session, baby(session), day=3, fields=FULL))["form_line"].text
     assert form_rows(text)[12].endswith(": (इस दिन फॉर्म में नहीं)")
-    assert "3.2 kg" in text.split("\n\n")[1]
+    assert "3.2 किग्रा" in text.split("\n\n")[1]
 
 
 def test_not_taken_is_shown_as_saved_and_missing_is_never_filled(session) -> None:
@@ -258,7 +266,7 @@ def test_not_taken_is_shown_as_saved_and_missing_is_never_filled(session) -> Non
     assert rows[13].endswith(": नहीं लिया")
     assert rows[4].endswith(f": {BY_HAND}")
     assert block.sources == ["baby_temperature"]
-    assert block.note_hi and "जाँचा नहीं" in block.note_hi
+    assert block.note and "जाँचा नहीं" in block.note
 
 
 # --- the diary line ---
@@ -266,10 +274,11 @@ def test_not_taken_is_shown_as_saved_and_missing_is_never_filled(session) -> Non
 
 def test_the_diary_line_is_one_draft_line(session) -> None:
     block = records(session, visit(session, baby(session, name="मुन्नी"), fields=FULL))["diary_line"]
-    assert block.status == "draft" and block.note_hi == "फॉर्मेट जाँचा नहीं"
+    assert block.status == "draft" and block.note == "फॉर्मेट जाँचा नहीं"
     assert block.text == (
-        "10/03/2026 · मुन्नी · विज़िट दिन 7 · वज़न: 3.2 kg · तापमान: 98.6 °F · दूध: बच्चा दूध पी रहा है"
-        " · खतरे के लक्षण: हाँ · अगला: विज़िट दिन 14, 24/03/2026"
+        "तारीख: 10 मार्च 2026 · बच्चा: मुन्नी · विज़िट दिन: 7 · वज़न: 3.2 किग्रा · तापमान: 98.6 °F · "
+        f"दूध पिलाना: {own('बच्चा दूध पी रहा है')} · खतरे के लक्षण: हाँ · "
+        "अगली विज़िट: विज़िट दिन 14, 24 मार्च 2026"
     )
 
 
@@ -309,7 +318,7 @@ def test_no_block_fills_a_blank_from_another_visit(session) -> None:
 def test_the_history_entry_is_this_visit_and_links_to_the_baby(session) -> None:
     home = baby(session)
     block = records(session, visit(session, home, fields={"cord": said("नाल सूखी है")}))["history_entry"]
-    assert block.text == "विज़िट दिन 7 · 10/03/2026 को सेव\nनाल: नाल सूखी है"
+    assert block.text == f"विज़िट दिन 7 · 10 मार्च 2026 को सेव\nनाल: {own('नाल सूखी है')}"
     assert (block.link, block.sources) == (f"/baby/{home.id}", ["cord"])
 
 
@@ -319,7 +328,7 @@ def test_the_history_entry_is_this_visit_and_links_to_the_baby(session) -> None:
 def test_next_visit_date_comes_from_the_schedule(session) -> None:
     block = records(session, visit(session, baby(session), day=7))["next_visit"]
     # Born 10 March. Day 3 is not saved, but the next visit after day 7 is day 14.
-    assert block.text == "विज़िट दिन 14: 24/03/2026\nऐप में कोई और काम दर्ज नहीं"
+    assert block.text == "विज़िट दिन 14: 24 मार्च 2026\nऐप में कोई और काम दर्ज नहीं"
 
 
 def test_no_next_date_is_said_plainly(session) -> None:
@@ -341,7 +350,7 @@ def test_only_this_babys_open_follow_ups_from_this_visit_on_are_listed(session) 
     follow(other.id, 12, "other baby")
     session.commit()
     text = records(session, row)["next_visit"].text
-    assert "shown" in text and "12/03/2026" in text
+    assert "shown" in text and "12 मार्च 2026" in text
     for hidden in ("before this visit", "finished", "visit day 14", "other baby", "कोई और काम"):
         assert hidden not in text
 
@@ -385,7 +394,7 @@ def test_the_month_is_the_local_month_the_visit_was_saved(session) -> None:
     visit(session, home, 3, when="2026-02-10T06:00")
     late = visit(session, home, 7, when="2026-02-28T19:00")  # 1 March in India
     text = records(session, late)["monthly_effect"].text
-    assert text.startswith("महीना: 03/2026")
+    assert text.startswith("महीना: मार्च 2026")
     assert counted(text)["हो चुकी विज़िट"] == (0, 1)
     assert counted(records(session, late, timezone.utc)["monthly_effect"].text)["हो चुकी विज़िट"] == (1, 2)
 
@@ -396,3 +405,105 @@ def test_leaving_a_visit_out_changes_only_that_count(session) -> None:
     count = lambda **extra: monthly_summary(session, TEST_ASHA_ID, "2026-03", TODAY, load_rules(), IST, **extra)
     assert (count().visits_done, count(exclude_visit_id=mine.id).visits_done) == (1, 0)
     assert count().visits_done == 1  # nothing was changed
+
+
+# --- one language for the whole page ---
+
+NAMES = ("सीता", "मुन्नी")
+UNITS = r"ASHA|PDF|kg|°F|°C"
+
+
+def ours(block: dict) -> str:
+    """Every string we wrote in a block: her quoted words and people's names taken out."""
+    parts = [block["title"], block["note"] or "", block["text"] or "", *block["source_labels"]]
+    text = re.sub(r"“[^”]*”", "“”", "\n".join(parts))
+    for name in NAMES:
+        text = text.replace(name, "")
+    return text
+
+
+@pytest.fixture
+def both(client, session):
+    """One full visit read in each language. Her words are Hindi in one field, Hinglish in one."""
+    home = baby(session, name="मुन्नी")
+    fields = {**FULL, "cord": said("naal sookhi hai")}
+    row = visit(session, home, fields=fields)
+    return {lang: client.get(f"/api/visits/{row.id}/records?lang={lang}").json()["blocks"] for lang in ("hi", "en")}
+
+
+def test_the_english_records_hold_no_devanagari_of_ours(both) -> None:
+    for block in both["en"]:
+        assert not re.findall(r"[\u0900-\u097F]+", ours(block)), block["key"]
+
+
+def test_the_hindi_records_hold_no_latin_of_ours(both) -> None:
+    for block in both["hi"]:
+        text = re.sub(UNITS, "", ours(block))
+        if block["key"] == "form_line":
+            text = re.sub(r"(?m)^(\d+\. )[ABCD]\. ", r"\1", text)  # the form's heading letters
+        assert not re.findall(r"[A-Za-z]+", text), block["key"]
+
+
+def test_every_string_changes_with_the_language_and_her_words_do_not(both) -> None:
+    for hindi, english in zip(both["hi"], both["en"]):
+        assert hindi["title"] != english["title"]
+        assert hindi["text"] != english["text"]
+        assert hindi["note"] != english["note"] or hindi["note"] is None
+        assert re.findall(r"“[^”]*”", hindi["text"] or "") == re.findall(r"“[^”]*”", english["text"] or "")
+    assert "“naal sookhi hai”" in both["hi"][2]["text"] and "“बच्चा दूध पी रहा है”" in both["en"][2]["text"]
+
+
+def test_dates_units_and_answers_in_english(session) -> None:
+    home = baby(session)
+    fields = {**FULL, "baby_temperature": {"source": "skipped"}}
+    blocks = records(session, visit(session, home, fields=fields), lang="en")
+    assert blocks["diary_line"].text == (
+        "Date: 10 Mar 2026 · Baby: सीता's baby · Visit day: 7 · Weight: 3.2 kg · Temperature: Not taken · "
+        "Feeding: In your words: “बच्चा दूध पी रहा है” · Danger signs: Yes · "
+        "Next visit: Visit day 14, 24 Mar 2026"
+    )
+    assert blocks["monthly_effect"].text.startswith("Month: Mar 2026")
+    assert "Mother's bleeding: No · In your words" in blocks["history_entry"].text
+
+
+def test_an_answer_she_chose_does_not_quote_words_that_say_otherwise(session) -> None:
+    fields = {"mother_bleeding": said("ब्लीडिंग है", polarity="absent")}
+    text = records(session, visit(session, baby(session), fields=fields))["history_entry"].text
+    assert "माँ को रक्तस्राव: नहीं (आपने चुना)" in text and "ब्लीडिंग है" not in text
+
+
+def test_signs_she_added_are_her_words_and_are_marked(session) -> None:
+    fields = {"baby_danger_signs": {**said("दूध नहीं पी रहा", polarity="present", ai_sign_words="दूध नहीं पी रहा"),
+                                    "added_signs": '["saans tez"]'}}
+    row = visit(session, baby(session), fields=fields)
+    for lang, tag in (("hi", "आशा ने जोड़ा"), ("en", "added by ASHA")):
+        assert f"“दूध नहीं पी रहा”; “saans tez” ({tag})" in records(session, row, lang=lang)["history_entry"].text
+
+
+def test_an_unknown_language_is_refused_and_hindi_is_the_default(client, session) -> None:
+    row = visit(session, baby(session), fields=FULL)
+    assert client.get(f"/api/visits/{row.id}/records?lang=fr").status_code == 422
+    assert client.get(f"/api/visits/{row.id}/records").json()["blocks"][0]["title"] == "फॉर्म की एंट्री"
+
+
+def test_the_activity_label_is_the_plain_one(session) -> None:
+    row = visit(session, baby(session), fields={"activity": said("हिल रहा है")})
+    assert records(session, row)["history_entry"].source_labels == ["बच्चे की हलचल और रोना"]
+    assert records(session, row, lang="en")["history_entry"].source_labels == ["Baby's movement and cry"]
+
+
+FIXTURE = Path(__file__).resolve().parents[2] / "frontend" / "src" / "test" / "fixtures" / "records.json"
+
+
+def test_the_screen_tests_use_what_the_server_really_sends(session) -> None:
+    """The screen's language scan reads this file. To remake it after a wording change:
+    UPDATE_FIXTURES=1 pytest tests/test_visit_records.py"""
+    home = baby(session, name="मुन्नी")
+    row = visit(session, home, fields={**FULL, "cord": said("naal sookhi hai")})
+    now = {lang: visit_records(session, row, home, TODAY, load_rules(), IST, lang=lang).model_dump(mode="json")
+           for lang in ("hi", "en")}
+    text = json.dumps(now, ensure_ascii=False, indent=1) + "\n"
+    if os.environ.get("UPDATE_FIXTURES"):
+        FIXTURE.parent.mkdir(parents=True, exist_ok=True)
+        FIXTURE.write_text(text, encoding="utf-8")
+    assert FIXTURE.read_text(encoding="utf-8") == text

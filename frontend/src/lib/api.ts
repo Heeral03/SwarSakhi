@@ -117,7 +117,8 @@ export const api = {
 
   visit: (visitId: number) => apiFetch<SavedVisit>(`/api/visits/${visitId}`),
 
-  visitRecords: (visitId: number) => apiFetch<VisitRecords>(`/api/visits/${visitId}/records`),
+  visitRecords: (visitId: number, lang: 'en' | 'hi') =>
+    apiFetch<VisitRecords>(`/api/visits/${visitId}/records?lang=${lang}`),
 
   output: (visitId: number, lang: 'en' | 'hi') =>
     apiFetch<VisitOutput>(`/api/visits/${visitId}/output?lang=${lang}`),

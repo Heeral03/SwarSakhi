@@ -1,0 +1,222 @@
+"""Saved fields as Hindi or English, for the five records and the form PDF. Plain code.
+
+Everything here is the app's own wording, in one language at a time. Her own words are never
+translated or changed: they are kept apart and shown in quotation marks after a caption.
+
+TODO(verify) all the Hindi: see docs/hindi_review.md.
+"""
+
+import json
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
+from typing import Literal
+
+from sqlmodel import Session, select
+
+from app.models import Household, Visit, VisitField
+from app.services.extraction import DANGER_SIGN_FIELD
+from app.services.output_blocks import words_agree
+from app.services.rules import FieldSpec, Rules, field_specs
+
+Lang = Literal["hi", "en"]
+
+TEXT: dict[str, dict[str, str]] = {
+    "hi": {
+        "title.form_line": "फॉर्म की एंट्री",
+        "title.diary_line": "ASHA डायरी",
+        "title.history_entry": "बच्चे का इतिहास",
+        "title.next_visit": "अगली विज़िट",
+        "title.monthly_effect": "इस महीने का काम",
+        "by_hand": "(हाथ से भरो)",
+        "not_this_day": "(इस दिन फॉर्म में नहीं)",
+        "no_next_date": "अगली तारीख तय नहीं",
+        "no_other_work": "ऐप में कोई और काम दर्ज नहीं",
+        "work": "बाकी काम",
+        "yes": "हाँ",
+        "no": "नहीं",
+        "not_taken": "नहीं लिया",
+        "chosen": "आपने चुना",
+        "added": "आशा ने जोड़ा",
+        "your_words": "आपके शब्द",
+        "baby_of": "{mother} का बच्चा",
+        "twin": "{name} (जुड़वाँ {order})",
+        "visit_day": "विज़िट दिन {day}",
+        "saved_line": "विज़िट दिन {day} · {date} को सेव",
+        "apart": "ऐप में दर्ज, फॉर्म की पंक्ति नहीं",
+        "one_answer": "सभी संकेतों का एक जवाब",
+        "date": "तारीख",
+        "baby": "बच्चा",
+        "day": "विज़िट दिन",
+        "weight": "वज़न",
+        "temperature": "तापमान",
+        "feeding": "दूध पिलाना",
+        "danger": "खतरे के लक्षण",
+        "next": "अगली विज़िट",
+        "month": "महीना",
+        "compare": "इस विज़िट के बिना → इस विज़िट के साथ",
+        "visits_done": "हो चुकी विज़िट",
+        "babies_visited": "जिन बच्चों की विज़िट हुई",
+        "danger_sign_present": "विज़िट जिनमें खतरे का निशान ‘है’ लिखा",
+        "with_not_taken": "विज़िट जिनमें कोई ज़रूरी बात ‘नहीं लिया’",
+        "note.unchecked": "फॉर्म से मिलान अभी जाँचा नहीं",
+        "note.unsure": "पंक्ति {rows} का मिलान पक्का नहीं",
+        "note.diary": "फॉर्मेट जाँचा नहीं",
+        "note.next": "आज तक की स्थिति · तारीख ऐप के विज़िट कार्यक्रम से",
+        "note.month": "आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है",
+    },
+    "en": {
+        "title.form_line": "Form entry",
+        "title.diary_line": "ASHA diary",
+        "title.history_entry": "Baby's history",
+        "title.next_visit": "Next visit",
+        "title.monthly_effect": "This month's work",
+        "by_hand": "(fill by hand)",
+        "not_this_day": "(not on the form on this day)",
+        "no_next_date": "Next date not decided",
+        "no_other_work": "No other work is recorded in the app",
+        "work": "Work left",
+        "yes": "Yes",
+        "no": "No",
+        "not_taken": "Not taken",
+        "chosen": "you chose this",
+        "added": "added by ASHA",
+        "your_words": "In your words",
+        "baby_of": "{mother}'s baby",
+        "twin": "{name} (twin {order})",
+        "visit_day": "Visit day {day}",
+        "saved_line": "Visit day {day} · saved {date}",
+        "apart": "Recorded in the app, not a line of the form",
+        "one_answer": "one answer for all signs",
+        "date": "Date",
+        "baby": "Baby",
+        "day": "Visit day",
+        "weight": "Weight",
+        "temperature": "Temperature",
+        "feeding": "Feeding",
+        "danger": "Danger signs",
+        "next": "Next visit",
+        "month": "Month",
+        "compare": "Without this visit → with this visit",
+        "visits_done": "Visits done",
+        "babies_visited": "Babies visited",
+        "danger_sign_present": "Visits with a danger sign recorded as Yes",
+        "with_not_taken": "Visits with a needed item ‘Not taken’",
+        "note.unchecked": "Not yet compared with the form",
+        "note.unsure": "The match is not certain for line {rows}",
+        "note.diary": "Format not checked",
+        "note.next": "As of today · date from the app's visit schedule",
+        "note.month": "Count as of today · not a government report",
+    },
+}
+
+_MONTHS = {
+    "hi": ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्तूबर",
+           "नवंबर", "दिसंबर"),
+    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+}
+_UNITS = {"hi": {"kg": "किग्रा"}, "en": {}}
+# Plainer names than the rules file has. The rules file is not changed.
+_LABELS = {"activity": {"hi": "बच्चे की हलचल और रोना", "en": "Baby's movement and cry"}}
+_YES_NO = {"present": "yes", "absent": "no"}
+
+
+def say(lang: Lang, key: str, **values) -> str:
+    return TEXT[lang][key].format(**values)
+
+
+def long_date(value: date, lang: Lang) -> str:
+    """"29 नवंबर 2026" or "29 Nov 2026"."""
+    return f"{value.day} {_MONTHS[lang][value.month - 1]} {value.year}"
+
+
+def month_name(value: date, lang: Lang) -> str:
+    return f"{_MONTHS[lang][value.month - 1]} {value.year}"
+
+
+def baby_name(home: Household, lang: Lang) -> str:
+    name = home.baby_name or say(lang, "baby_of", mother=home.mother_name)
+    return say(lang, "twin", name=name, order=home.twin_order) if home.twin_order else name
+
+
+def quoted(words: str, tag: str | None = None) -> str:
+    return f"“{words}”" + (f" ({tag})" if tag else "")
+
+
+@dataclass(frozen=True)
+class Value:
+    """What was saved for one field."""
+
+    answer: str | None = None  # in the app's words: yes or no, a number with its unit, not taken
+    words: tuple[tuple[str, str | None], ...] = ()  # her words, each with a mark or None
+
+    def text(self, lang: Lang) -> str:
+        parts = [self.answer] if self.answer else []
+        if self.words:
+            said = "; ".join(quoted(words, tag) for words, tag in self.words)
+            parts.append(f"{say(lang, 'your_words')}: {said}")
+        return " · ".join(parts)
+
+
+def _one_line(words: str | None) -> str:
+    return " ".join((words or "").split())
+
+
+class Saved:
+    """The saved fields of one visit, in one language."""
+
+    def __init__(self, session: Session, visit: Visit, rules: Rules, lang: Lang) -> None:
+        self.rules, self.lang = rules, lang
+        self.specs: dict[str, FieldSpec] = {spec.id: spec for spec in field_specs(rules)}
+        query = select(VisitField).where(VisitField.visit_id == visit.id)
+        self.rows = {row.field_key: row for row in session.exec(query)}
+
+    def label(self, key: str) -> str:
+        spec = self.specs[key]
+        if key in _LABELS:
+            return _LABELS[key][self.lang]
+        return spec.label_hi if self.lang == "hi" else spec.label
+
+    def value(self, key: str) -> Value | None:
+        """None when nothing was saved. Nothing is filled in that was not saved."""
+        row, spec = self.rows.get(key), self.specs[key]
+        if row is None:
+            return None
+        if row.source == "skipped":
+            return Value(say(self.lang, "not_taken"))
+        if key in self.rules["polarity_fields"] and row.polarity:
+            return self._yes_no(key, row)
+        if spec.kind == "number":
+            # Only the number is written. Her other words stay in the saved record.
+            unit = _UNITS[self.lang].get(spec.unit, spec.unit)
+            return Value(f"{row.number} {unit}".strip()) if row.number else None
+        words = _one_line(row.value)
+        return Value(words=((words, None),)) if words else None
+
+    def _yes_no(self, key: str, row: VisitField) -> Value | None:
+        known = _YES_NO.get(row.polarity)
+        answer = say(self.lang, known) if known else None
+        words = []
+        if said := _one_line(row.value).rstrip(" .।!,"):
+            if not known or words_agree(row, self.rules):
+                words.append((said, None))
+        if known and not words:
+            answer = f"{answer} ({say(self.lang, 'chosen')})"
+        if key == DANGER_SIGN_FIELD:
+            words += [(_one_line(sign), say(self.lang, "added")) for sign in json.loads(row.added_signs or "[]")]
+        return Value(answer, tuple(words)) if answer or words else None
+
+    def danger_answer(self) -> str | None:
+        """Only yes, no or not taken."""
+        row = self.rows.get(DANGER_SIGN_FIELD)
+        if row is None:
+            return None
+        if row.source == "skipped":
+            return say(self.lang, "not_taken")
+        known = _YES_NO.get(row.polarity)
+        return say(self.lang, known) if known else None
+
+    def used(self, keys: Iterable[str]) -> list[str]:
+        """These fields, in the rules order, that have something saved."""
+        wanted = set(keys)
+        return [key for key in self.specs if key in wanted and self.value(key) is not None]

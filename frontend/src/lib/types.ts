@@ -266,13 +266,15 @@ export interface FollowUpItem {
 /** One of the five records made from a saved visit. */
 export interface RecordBlock {
   key: 'form_line' | 'diary_line' | 'history_entry' | 'next_visit' | 'monthly_effect';
-  title_hi: string;
+  /** The title, note, text and source labels come in the language asked for. */
+  title: string;
   status: 'generated' | 'draft';
   text: string | null;
   /** The saved field ids whose values are in the text. */
   sources: string[];
+  source_labels: string[];
   copyable: boolean;
-  note_hi: string | null;
+  note: string | null;
   link: string | null;
 }
 

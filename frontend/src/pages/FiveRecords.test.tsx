@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { api, ApiError } from '../lib/api';
 import * as clipboard from '../lib/clipboard';
 import { DraftProvider } from '../lib/draft';
-import { formatDate } from '../lib/format';
+import { formatFullDate } from '../lib/format';
 import { t } from '../lib/i18n';
 import type { HouseholdSummary, RecordBlock, SavedVisit, VisitRecords } from '../lib/types';
 import FiveRecords from './FiveRecords';
@@ -15,10 +15,10 @@ const KEYS: RecordBlock['key'][] = ['form_line', 'diary_line', 'history_entry', 
 const records: VisitRecords = {
   visit_id: 12,
   blocks: KEYS.map((key, index) => ({
-    key, title_hi: TITLES[index], status: key === 'diary_line' ? 'draft' : 'generated',
+    key, title: TITLES[index], status: key === 'diary_line' ? 'draft' : 'generated',
     text: key === 'history_entry' ? null : `${index + 1}. पहली पंक्ति: (हाथ से भरो)\n\n  दूसरी  पंक्ति`,
-    copyable: key !== 'history_entry', sources: key === 'form_line' ? ['cord'] : [],
-    note_hi: key === 'diary_line' ? 'फॉर्मेट जाँचा नहीं' : null,
+    copyable: key !== 'history_entry', sources: key === 'form_line' ? ['cord'] : [], source_labels: key === 'form_line' ? ['नाल'] : [],
+    note: key === 'diary_line' ? 'फॉर्मेट जाँचा नहीं' : null,
     link: key === 'history_entry' ? '/baby/4' : null,
   })),
 };
@@ -80,7 +80,7 @@ test('the heading says whose visit it is, which day and the date', async () => {
   await open();
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('एक विज़िट, पाँच रिकॉर्ड');
   expect(screen.getByText(/पूजा देवी का बच्चा/, { selector: 'p' }).textContent).toBe(
-    `पूजा देवी का बच्चा · ${t('home.visitDay', { day: 3 })} · ${formatDate('2026-11-28')}`,
+    `पूजा देवी का बच्चा · ${t('home.visitDay', { day: 3 })} · ${formatFullDate('2026-11-28')}`,
   );
   expect(screen.getByText(t('saved.banner'))).toBeTruthy();
 });
@@ -199,7 +199,7 @@ test('mock mode shows the same five cards, marked as a demo', async () => {
   await screen.findByRole('region', { name: TITLES[0] });
   expect(screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'))).toEqual(TITLES);
   expect(screen.getByText(t('demo.notice'))).toBeTruthy();
-  expect(read).toHaveBeenCalledWith(12);
+  expect(read).toHaveBeenCalledWith(12, 'hi');
   vi.unstubAllEnvs();
   vi.resetModules();
 });
