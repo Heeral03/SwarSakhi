@@ -190,13 +190,11 @@ test('the speak page says whose house it is, the step, and goes back to today', 
   expect(screen.getByRole('link', { name: t('back') }).getAttribute('href')).toBe('/today');
 });
 
-test('after saving: the next house, or see and copy this visit', async () => {
+test('an old saved link opens the five records of that visit', async () => {
+  vi.spyOn(api, 'visitRecords').mockResolvedValue({ visit_id: 12, blocks: [] });
   await open('/saved/12');
-  await screen.findByRole('heading', { name: 'सेव हो गया' });
-  const buttons = within(screen.getByRole('main')).getAllByRole('button').map((b) => b.textContent);
-  expect(buttons).toEqual([t('saved.nextHouse'), t('saved.seeAndCopy')]);
-  tap(t('saved.nextHouse'));
-  expect(at).toBe('/today');
+  await screen.findByRole('heading', { name: t('five.heading') });
+  expect(at).toBe('/visit/12/records');
 });
 
 // --- add new ---

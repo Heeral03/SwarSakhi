@@ -56,8 +56,6 @@ const en = {
   'review.next': 'Next',
   'review.done': 'Back to the list',
   'review.listTitle': 'Look once before saving',
-  'saved.nextHouse': 'Go to the next house',
-  'saved.seeAndCopy': 'See and copy this visit',
   'five.heading': 'One visit, five records',
   'five.ready': 'Ready',
   'five.draft': 'Draft',
@@ -324,10 +322,8 @@ const en = {
   'sign.conflict': 'You added a danger sign, so the answer cannot be No. Tap Yes, or remove your sign.',
   'saved.title': 'Saved',
   'saved.nextVisit': 'Next visit',
-  'saved.noLaterVisit': 'No visit is planned after this one.',
   'saved.copyBlocks': 'Copy',
   'saved.home': 'Home',
-  'saved.loadError': 'Saved, but the details did not load.',
 
   'field.youSaid': 'You said:',
   'field.fullSentence': 'Full sentence:',
@@ -440,8 +436,6 @@ const hi: Record<TranslationKey, string> = {
   'review.next': 'आगे बढ़ो',
   'review.done': 'सूची पर वापस',
   'review.listTitle': 'सेव करने से पहले एक बार देखो',
-  'saved.nextHouse': 'अगले घर पर जाओ',
-  'saved.seeAndCopy': 'यह विज़िट देखो और कॉपी करो',
   'five.heading': 'एक विज़िट, पाँच रिकॉर्ड', // TODO(verify) Hindi
   'five.ready': 'तैयार', // TODO(verify) Hindi
   'five.draft': 'मसौदा', // TODO(verify) Hindi
@@ -708,10 +702,8 @@ const hi: Record<TranslationKey, string> = {
   'sign.conflict': 'आपने खतरे का निशान जोड़ा है, इसलिए ‘नहीं है’ नहीं हो सकता। ‘है’ दबाओ, या जोड़ा हुआ निशान हटाओ।',
   'saved.title': 'हो गया',
   'saved.nextVisit': 'अगली विज़िट',
-  'saved.noLaterVisit': 'इसके बाद कोई विज़िट तय नहीं है।',
   'saved.copyBlocks': 'कॉपी करो',
   'saved.home': 'होम',
-  'saved.loadError': 'सेव हो गया है, पर जानकारी नहीं मिली।',
 
   'field.youSaid': 'आपने कहा:',
   'field.fullSentence': 'पूरा वाक्य:',

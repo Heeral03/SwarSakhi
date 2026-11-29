@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import Button from './components/Button';
 import TopBar from './components/TopBar';
 import { useAuth } from './lib/auth';
@@ -16,7 +16,6 @@ import Records from './pages/Records';
 import Register from './pages/Register';
 import Report from './pages/Report';
 import Review from './pages/Review';
-import Saved from './pages/Saved';
 import Today from './pages/Today';
 import VisitRecord from './pages/VisitRecord';
 
@@ -31,6 +30,11 @@ function AfterLogin({ ashaId }: { ashaId: number }) {
   const wanted = useLocation().state as Wanted | null;
   const back = wanted && (wanted.ashaId === null || wanted.ashaId === ashaId);
   return <Navigate to={back ? wanted.from : '/'} replace />;
+}
+
+/** The old confirmation page. A kept link or the back button lands on the five records. */
+function OldSaved() {
+  return <Navigate to={`/visit/${useParams().visitId}/records`} replace />;
 }
 
 function Screens() {
@@ -62,7 +66,7 @@ function Screens() {
       <Route path="/" element={<Home />} />
       <Route path="/visit/:householdId" element={<Recap />} />
       <Route path="/visit/:householdId/review" element={<Review />} />
-      <Route path="/saved/:visitId" element={<Saved />} />
+      <Route path="/saved/:visitId" element={<OldSaved />} />
       <Route path="/visit/:visitId/records" element={<FiveRecords />} />
       <Route path="/today" element={<Today />} />
       <Route path="/add" element={<AddNew />} />

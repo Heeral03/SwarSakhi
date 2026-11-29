@@ -50,7 +50,7 @@ function ReviewContent({ draft, result }: { draft: Draft; result: ExtractionResu
     try {
       const request = buildConfirmRequest(draft, result, all, USE_MOCK || draft.sample ? 'mock' : 'llm');
       const saved = await api.confirm(request);
-      navigate(`/saved/${saved.visit_id}`, { replace: true });
+      navigate(`/visit/${saved.visit_id}/records`, { replace: true });
     } catch (failure) {
       // The draft is kept, so nothing she did is lost.
       const already = failure instanceof ApiError && failure.status === 409;

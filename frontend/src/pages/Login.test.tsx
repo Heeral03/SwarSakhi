@@ -66,7 +66,7 @@ async function logIn(account = ASHA) {
   await screen.findByRole('button', { name: t('top.logout') });
 }
 
-test.each(['/', '/visit/1', '/visit/1/review', '/saved/3', '/record/visit/3', '/today', '/register', '/baby/2'])(
+test.each(['/', '/visit/1', '/visit/1/review', '/visit/3/records', '/saved/3', '/record/visit/3', '/today', '/register', '/baby/2'])(
   'without a session %s goes to the login screen',
   async (path) => {
     const households = vi.mocked(api.households);

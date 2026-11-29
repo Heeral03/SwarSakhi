@@ -58,7 +58,7 @@ async function open(draft: Draft = draftWith(filled)) {
       <DraftProvider initial={draft}>
         <Routes>
           <Route path="/visit/:householdId/review" element={<Review />} />
-          <Route path="/saved/:visitId" element={<p>saved page</p>} />
+          <Route path="/visit/:visitId/records" element={<p>saved page</p>} />
         </Routes>
       </DraftProvider>
     </MemoryRouter>,

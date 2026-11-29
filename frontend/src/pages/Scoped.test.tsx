@@ -8,7 +8,7 @@ import { t } from '../lib/i18n';
 import type { HouseholdSummary, SavedVisit } from '../lib/types';
 import Today from './Today';
 import Recap from './Recap';
-import Saved from './Saved';
+import FiveRecords from './FiveRecords';
 
 const unnamed = { baby_name: '', mother_name: 'मीरा' };
 const NAME = 'मीरा का बच्चा';
@@ -69,12 +69,13 @@ test('Today leads with the mother, and the recap page names an unnamed baby afte
   await waitFor(() => expect(checkedFor).toBe(NAME)); // the review page shows this
 });
 
-test('the saved page names an unnamed baby after the mother', async () => {
+test('the five records page names an unnamed baby after the mother', async () => {
   vi.spyOn(api, 'visit').mockResolvedValue({
     id: 1, household_id: 4, ...unnamed, visit_day: 3, recap_text: 'x', saved_at: null,
     next_visit_day: null, next_visit_date: null, next_visit_state: null, fields: [],
   } satisfies SavedVisit);
-  at('/saved/1', '/saved/:visitId', <Saved />);
+  vi.spyOn(api, 'visitRecords').mockResolvedValue({ visit_id: 1, blocks: [] });
+  at('/visit/1/records', '/visit/:visitId/records', <FiveRecords />);
   await screen.findByText(new RegExp(NAME));
 });
 
