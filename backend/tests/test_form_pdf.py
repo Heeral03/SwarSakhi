@@ -1,5 +1,6 @@
 """P12 part C: the home visit form as a PDF. Reads only, invented data."""
 
+import json
 import re
 import shutil
 import subprocess
@@ -7,7 +8,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from app.models import Asha, FollowUp
+from sqlmodel import select
+
+from app.models import Asha, FollowUp, Visit, VisitField
 from app.services import annexure
 from app.services.form_pdf import build_form, render_pdf, to_html
 from app.services.rules import load_rules
@@ -165,6 +168,7 @@ def test_typed_words_cannot_put_markup_into_the_page(session) -> None:
 def test_each_pdf_is_in_one_language_apart_from_her_words_and_names(session, lang) -> None:
     home = baby(session)
     visit(session, home, 7, FULL)
+    answered(session, home, 14, EVERY_ANSWER)
     page = re.sub(r"(?s)<style>.*</style>|<[^>]*>|&\w+;|&#\d+;", " ", to_html(form(session, home, lang)))
     page = re.sub(r"“[^”]*”", "", page)
     for name in ("सीता", "आशा देवी", " V "):
@@ -266,3 +270,114 @@ def test_if_the_pdf_engine_cannot_run_it_says_so(client, session, monkeypatch) -
     monkeypatch.setattr("app.routers.households.render_pdf", broken)
     response = client.get(f"/api/households/{baby(session).id}/form.pdf")
     assert (response.status_code, response.json()["detail"]) == (503, {"code": "pdf_unavailable"})
+
+
+# --- P13 part E: what she answered herself ---
+
+
+def answered(session, home, day, values: dict, fields=None) -> "Visit":
+    row = visit(session, home, day, fields or {})
+    row.form_answers = json.dumps(
+        [{"key": key, "value": value, "by": "asha", "time": "2026-03-10T06:00:00+00:00"}
+         for key, value in values.items()], ensure_ascii=False)
+    session.add(row)
+    session.commit()
+    return row
+
+
+@pytest.mark.parametrize("lang, words", [
+    ("hi", ("3 बार", "2 पैड", "लागू नहीं", "हाँ", "नहीं")),
+    ("en", ("3 times", "2 pads", "NA", "Yes", "No")),
+])
+def test_entered_numbers_and_choices_go_in_their_row_and_day(session, lang, words) -> None:
+    home = baby(session, days_old=30)
+    meals, pads, na, yes, no = words
+    answered(session, home, 7, {"a_meals": "3", "a_pads": "2", "a_warm": "na", "d_limp": "yes", "c_jaundice": "no"})
+    answered(session, home, 14, {"a_pads": "2", "d_umbilicus_pus": "yes"})
+    assert filled(form(session, home, lang)) == {
+        (1, 7): meals, (2, 7): pads, (3, 7): na, (17, 7): yes, (16, 7): no, (2, 14): pads, (23, 14): yes,
+    }
+
+
+def test_one_entered_danger_row_fills_only_that_row(session) -> None:
+    home = baby(session)
+    answered(session, home, 7, {"d_cry_weak": "no"}, FULL)
+    cells = grid(form(session, home, "en"))
+    assert cells[19][DAYS.index(7)] == "No"
+    for number in (17, 18, 20, 21, 22, 23):
+        assert cells[number] == [""] * 7, number
+
+
+def test_entered_text_and_notes_go_to_the_notes_table_with_who_gave_them(session) -> None:
+    home = baby(session)
+    typed = "- अस्पताल   भेजा।।"
+    row = answered(session, home, 7, {"action_taken": typed, "extra_note": "• दादी साथ थीं.."},
+                   {"feeding": said("बच्चा दूध पी रहा है")})
+    data = form(session, home)
+    assert [(n.day, n.row, n.words, n.who) for n in data.notes] == [
+        (7, "4. क्या बच्चे को ठीक से दूध पिलाया जा रहा है (भूख लगने पर या 24 घंटे में कम से कम 7-8 बार)",
+         "“बच्चा दूध पी रहा है”", "बोली हुई बात से"),
+        (7, "क्या किया गया", "“अस्पताल भेजा।”", "ASHA ने भरा"),
+        (7, "जोड़ी गई टिप्पणी", "“दादी साथ थीं.”", "ASHA ने भरा"),
+    ]
+    session.refresh(row)
+    assert typed in [entry["value"] for entry in json.loads(row.form_answers)]  # the original is kept
+    english = form(session, home, "en")
+    assert [(n.row, n.who) for n in english.notes][1:] == [
+        ("What was done", "ASHA filled this in"), ("Added note", "ASHA filled this in")]
+
+
+def test_spoken_words_are_tidied_for_print_and_kept_as_saved(session) -> None:
+    home = baby(session)
+    row = visit(session, home, 7, {"eyes": said("-  आँखें   साफ़ हैं।।")})
+    assert [n.words for n in form(session, home).notes] == ["“आँखें साफ़ हैं।”"]
+    saved = session.exec(select(VisitField).where(VisitField.visit_id == row.id)).one()
+    assert saved.value == "-  आँखें   साफ़ हैं।।"
+
+
+def test_cells_stay_clean_of_who_gave_the_answer(session) -> None:
+    home = baby(session)
+    answered(session, home, 7, {"a_meals": "3", "action_taken": "भेजा"}, FULL)
+    cells = " ".join(cell for row in grid(form(session, home)).values() for cell in row)
+    assert "भरा" not in cells and "बोली" not in cells
+
+
+def test_an_answer_she_cleared_leaves_the_square_empty(session) -> None:
+    home = baby(session)
+    row = answered(session, home, 7, {"a_meals": "3"})
+    row.form_answers = None
+    session.add(row)
+    session.commit()
+    assert filled(form(session, home)) == {}
+
+
+def test_typed_markup_in_an_answer_cannot_reach_the_page(session) -> None:
+    home = baby(session)
+    answered(session, home, 7, {"extra_note": "<img src=x onerror=1>"})
+    assert "<img" not in to_html(form(session, home))
+
+
+@needs_pdftotext
+def test_the_pdf_holds_the_entered_answers(session, tmp_path) -> None:
+    home = baby(session)
+    answered(session, home, 7, {"a_meals": "3", "extra_note": "grandmother was there"})
+    text = text_of(render_pdf(to_html(form(session, home, "en"))), tmp_path)
+    assert "3 times" in text and "grandmother was there" in text
+
+
+EVERY_ANSWER = {key: "na" if key == "a_warm" else "9" if key in ("a_meals", "a_pads") else "yes" for key in (
+    "a_meals", "a_pads", "a_warm", "a_crying", "b_discharge", "b_speech_fits", "b_milk", "b_breast",
+    "c_pustules", "c_skin_fold", "c_jaundice", "d_limp", "d_feeding_less", "d_cry_weak", "d_abdomen_vomit",
+    "d_cold_or_fever", "d_chest_indrawing", "d_umbilicus_pus")}
+
+
+@needs_pdftotext
+@pytest.mark.parametrize("lang", ["hi", "en"])
+def test_a_grid_full_of_answers_still_fits_on_the_first_page(session, tmp_path, lang) -> None:
+    home = baby(session, days_old=60)
+    for day in DAYS:
+        answered(session, home, day, EVERY_ANSWER, FULL)
+    pages = text_of(render_pdf(to_html(form(session, home, lang))), tmp_path).split("\f")
+    numbers = {int(line.split(".")[0]) for line in map(str.strip, pages[0].splitlines())
+               if line.split(".")[0].isdigit() and "." in line}
+    assert set(range(1, 24)) <= numbers

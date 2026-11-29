@@ -1,9 +1,11 @@
 """The home visit form as a PDF, laid out like the handbook's table. Plain code, no AI, reads only.
 
 A day column is filled only from a saved visit of this baby on that day. A cell holds a number
-with its unit, the yes or no that was saved for that very row, or a mark pointing to her own
-words below the table. Everything else is left empty, to be filled by hand: a sentence is never
-turned into yes or no, and the app's one danger-sign answer fills no single sign.
+with its unit, the yes or no that was saved or that she entered for that very row, or a mark
+pointing to words below the table. Everything else is left empty, to be filled by hand: a
+sentence is never turned into yes or no, and the app's one danger-sign answer fills no single
+sign. Text is only tidied (cleanup.py), never rewritten. Who gave an answer is said in the
+Notes table; the squares stay clean.
 
 The form's "Action by the ASHA" column is not printed: beside a value it would read as advice
 from the app. What she said about a referral is kept in the second table.
@@ -18,10 +20,12 @@ from pathlib import Path
 from sqlmodel import Session, select
 
 from app.models import Asha, FollowUp, Household, Visit
-from app.services.annexure import FormRow, load_form
+from app.services.annexure import EXTRA_NOTE, FormRow, load_form
+from app.services.cleanup import clean_text
 from app.services.extraction import DANGER_SIGN_FIELD
+from app.services.form_answers import answers_of
 from app.services.names import household_names, person
-from app.services.record_words import Lang, Saved, Value, baby_name, long_date, quoted, say
+from app.services.record_words import Lang, Saved, Value, answer_words, baby_name, long_date, quoted, say
 from app.services.records import local_time
 from app.services.rules import Rules
 
@@ -56,6 +60,7 @@ class Note:
     day: int
     row: str
     words: str
+    who: str  # "from what was said" or "filled in by the ASHA"
 
 
 @dataclass
@@ -79,9 +84,33 @@ class FormData:
     other: list[Other] = field(default_factory=list)
 
 
+def _tidy(value: Value) -> Value:
+    return Value(value.answer, tuple((clean_text(words), tag) for words, tag in value.words))
+
+
 def _said(value: Value, lang: Lang) -> str:
+    value = _tidy(value)
     words = f"{say(lang, 'your_words')}: {value.quotes()}" if value.words else None
     return " · ".join(part for part in (value.answer, words) if part)
+
+
+def _note(data: FormData, day: int, item: str, words: str, who: str) -> str:
+    """Adds a line to the Notes table and returns the mark that points to it."""
+    data.notes.append(Note(len(data.notes) + 1, day, item, words, say(data.lang, who)))
+    return say(data.lang, "pdf.note", number=len(data.notes))
+
+
+def _entered(answers: dict, row: FormRow, day: int, data: FormData) -> str:
+    """The square for a row she answers herself: only her own answer to that row."""
+    value, lang = answers.get(row.key, {}).get("value"), data.lang
+    if value is None:
+        return ""
+    if row.answer_type == "text":
+        words = quoted(clean_text(value))
+        return _note(data, day, f"{row.number}. {_row_label(row, lang)}", words, "pdf.by_asha")
+    if value == "na":
+        return say(lang, "pdf.na")
+    return answer_words(row, value, lang)
 
 
 def _cell(saved: Saved, row: FormRow, day: int, data: FormData) -> str:
@@ -98,9 +127,7 @@ def _cell(saved: Saved, row: FormRow, day: int, data: FormData) -> str:
         return say(lang, "yes" if stored.polarity == "present" else "no")
     if not value.words:
         return ""
-    note = Note(len(data.notes) + 1, day, f"{row.number}. {_row_label(row, lang)}", value.quotes())
-    data.notes.append(note)
-    return say(lang, "pdf.note", number=note.number)
+    return _note(data, day, f"{row.number}. {_row_label(row, lang)}", _tidy(value).quotes(), "pdf.by_speech")
 
 
 def _row_label(row: FormRow, lang: Lang) -> str:
@@ -119,7 +146,6 @@ def build_form(
         Visit.household_id == home.id, Visit.asha_id == home.asha_id, Visit.status == "saved"
     ).order_by(Visit.visit_day, Visit.saved_at, Visit.id)
     visits = [(visit, Saved(session, visit, rules, lang)) for visit in session.exec(query)]
-    by_day = {visit.visit_day: saved for visit, saved in visits}
     printed = [row for row in form.rows if not row.is_action]
 
     names = household_names(session, home, lang)
@@ -142,11 +168,21 @@ def build_form(
     )
 
     cells = {row.number: [""] * len(data.days) for row in printed}
-    # Day by day, so the note numbers run in the order of the visits.
-    for index, day in enumerate(data.days):
-        if saved := by_day.get(day):
+    # Visit by visit, so the note numbers run in the order of the visits.
+    for visit, saved in visits:
+        day, answers = visit.visit_day, answers_of(visit)
+        if day in data.days:
+            index = data.days.index(day)
             for row in printed:
-                cells[row.number][index] = _cell(saved, row, day, data)
+                cells[row.number][index] = (
+                    _entered(answers, row, day, data) if row.answerable else _cell(saved, row, day, data)
+                )
+        # What has no square: her action, and the note she added at the end.
+        for row in form.rows:
+            if row.is_action and row.answerable and (value := answers.get(row.key, {}).get("value")):
+                _note(data, day, say(lang, "pdf.action_item"), quoted(clean_text(value)), "pdf.by_asha")
+        if extra := answers.get(EXTRA_NOTE, {}).get("value"):
+            _note(data, day, say(lang, "pdf.added_note"), quoted(clean_text(extra)), "pdf.by_asha")
     groups: dict[str, list[GridRow]] = {}
     for row in printed:
         groups.setdefault(row.group, []).append(
@@ -182,7 +218,8 @@ def build_form(
         FollowUp.kind != "next_visit",
     ).order_by(FollowUp.due_date, FollowUp.id)
     data.other += [
-        Other(None, say(lang, "pdf.follow_up"), f"{long_date(item.due_date, lang)} · {quoted(item.note or item.kind)}")
+        Other(None, say(lang, "pdf.follow_up"),
+              f"{long_date(item.due_date, lang)} · {quoted(clean_text(item.note or item.kind))}")
         for item in session.exec(follow_ups)
     ]
     return data
@@ -256,8 +293,8 @@ def to_html(data: FormData) -> str:
         parts.append(f"<h2>{escape(say(lang, 'pdf.notes'))}</h2>")
         parts.append(_table(
             [(say(lang, "pdf.note_head"), "small"), (say(lang, "day"), "small"), (say(lang, "pdf.item"), ""),
-             (say(lang, "your_words"), "")],
-            [[str(n.number), str(n.day), n.row, n.words] for n in data.notes],
+             (say(lang, "pdf.written"), ""), (say(lang, "pdf.who"), "check")],
+            [[str(n.number), str(n.day), n.row, n.words, n.who] for n in data.notes],
         ))
     parts.append(
         '<div class="sign">'

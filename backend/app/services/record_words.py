@@ -21,6 +21,13 @@ from app.services.rules import FieldSpec, Rules, field_specs
 
 TEXT: dict[str, dict[str, str]] = {
     "hi": {
+        "pdf.na": "लागू नहीं",
+        "pdf.written": "लिखा हुआ",
+        "pdf.who": "किसने भरा",
+        "pdf.by_asha": "ASHA ने भरा",
+        "pdf.by_speech": "बोली हुई बात से",
+        "pdf.action_item": "क्या किया गया",
+        "pdf.added_note": "जोड़ी गई टिप्पणी",
         "na": "लागू नहीं",
         "unit.meals": "बार",
         "unit.pads": "पैड",
@@ -95,6 +102,13 @@ TEXT: dict[str, dict[str, str]] = {
         "note.month": "आज तक की गिनती · यह सरकारी रिपोर्ट नहीं है",
     },
     "en": {
+        "pdf.na": "NA",
+        "pdf.written": "Written",
+        "pdf.who": "Filled by",
+        "pdf.by_asha": "ASHA filled this in",
+        "pdf.by_speech": "From what was said",
+        "pdf.action_item": "What was done",
+        "pdf.added_note": "Added note",
         "na": "Does not apply",
         "unit.meals": "times",
         "unit.pads": "pads",
