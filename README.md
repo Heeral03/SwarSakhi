@@ -5,6 +5,10 @@
 Voice-first HBNC (newborn home visit) record for ASHA workers. The ASHA dictates a recap with
 Wispr Flow, and the app turns it into a checked form and copy-paste blocks.
 
+## Demo video
+
+▶ [Watch the SwarSakhi demo on YouTube](https://youtu.be/03_AD5PCyuk)
+
 ## Screenshots
 
 Taken on an Android phone, in English view, with made-up demo data.
