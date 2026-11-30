@@ -5,6 +5,16 @@
 Voice-first HBNC (newborn home visit) record for ASHA workers. The ASHA dictates a recap with
 Wispr Flow, and the app turns it into a checked form and copy-paste blocks.
 
+## Screenshots
+
+Taken on an Android phone, in English view, with made-up demo data.
+
+| Login | Home | Speak | Check |
+|---|---|---|---|
+| <img src="docs/screenshots/1-login.png" alt="Login screen with two demo ASHAs" width="200"> | <img src="docs/screenshots/2-home.png" alt="Home screen with four choices" width="200"> | <img src="docs/screenshots/3-speak.png" alt="Visit recap typed into one text box" width="200"> | <img src="docs/screenshots/4-check.png" alt="A doubtful field shown for checking" width="200"> |
+
+## Features
+
 What works now (hackathon prototype, mock data only):
 
 - Demo login with a 4-digit PIN. Each ASHA sees only their own babies.
