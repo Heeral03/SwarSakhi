@@ -16,8 +16,13 @@ import { useLoad } from '../lib/useLoad';
 
 const MAX_RECAP_CHARS = 5000; // same limit as the API
 
-const isDailyCap = (error: unknown) =>
-  error instanceof ApiError && (error.detail as { code?: string } | null)?.code === 'daily_cap';
+/** The two refusals that leave only the sample: today's limit is used up, or no AI key is set. */
+const SAMPLE_ONLY = { daily_cap: 'recap.dailyCap', key_not_set: 'recap.keyNotSet' } as const;
+
+function sampleOnlyReason(error: unknown) {
+  const code = error instanceof ApiError ? (error.detail as { code?: string } | null)?.code : undefined;
+  return code === 'daily_cap' || code === 'key_not_set' ? SAMPLE_ONLY[code] : null;
+}
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 429 && error.waitSeconds !== null) {
@@ -33,7 +38,7 @@ export default function Recap() {
   const { draft, setRecapText, setResult } = useDraft();
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [capped, setCapped] = useState(false);
+  const [sampleOnly, setSampleOnly] = useState<ReturnType<typeof sampleOnlyReason>>(null);
   const request = useRef<AbortController | null>(null);
 
   // Coming back from the sample: her own words return, and the made-up result is dropped.
@@ -55,7 +60,7 @@ export default function Recap() {
     request.current = controller;
     setWaiting(true);
     setError(null);
-    setCapped(false);
+    setSampleOnly(null);
     try {
       const result = await api.extract(text, visitDay, controller.signal);
       if (controller.signal.aborted) return;
@@ -63,7 +68,8 @@ export default function Recap() {
       navigate(`/visit/${householdId}/review`);
     } catch (failure) {
       if (controller.signal.aborted) return;
-      if (isDailyCap(failure)) setCapped(true);
+      const reason = sampleOnlyReason(failure);
+      if (reason) setSampleOnly(reason);
       else setError(errorMessage(failure));
     } finally {
       if (request.current === controller) setWaiting(false);
@@ -136,9 +142,9 @@ export default function Recap() {
             {error}
           </p>
         )}
-        {capped && (
+        {sampleOnly && (
           <div role="alert" className="space-y-3 rounded-card border border-attention bg-attention-bg p-3 text-attention-text">
-            <p>{t('recap.dailyCap')}</p>
+            <p>{t(sampleOnly)}</p>
             <Button variant="secondary" onClick={() => openSample(household.next_visit_day, babyName(household))}>
               {t('recap.openSample')}
             </Button>

@@ -719,3 +719,4 @@ Screen text from `frontend/src/lib/i18n.ts`, new or changed. The questions thems
 | रीता कुमारी | Reeta Kumari | TODO(verify) |
 | मीना देवी | Meena Devi | TODO(verify) |
 | ज्योति कुमारी | Jyoti Kumari | TODO(verify) |
+| recap.keyNotSet | AI key not set (LLM_API_KEY). Try the sample recap. | AI की key (LLM_API_KEY) सेट नहीं है। नमूना रिकैप आज़माओ। | TODO(verify) |

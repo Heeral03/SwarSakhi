@@ -23,6 +23,26 @@ What works now (hackathon prototype, mock data only):
 Not built yet: the week page. See also `docs/product.md`, the known limits below and the
 [roadmap](docs/roadmap.md) (ideas only).
 
+## Run with Docker
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:3000**. Tap a name and enter its demo PIN (`1111` or `2222`, also shown
+on the login screen). No `.env` file and no keys are needed: the demo babies are made on the first
+start, and a session secret is made and kept in the Docker volume.
+
+- **Without an AI key**, checking a new recap says "AI key not set (LLM_API_KEY)" and offers the
+  built-in sample, which can be reviewed and saved (marked as made up). Today, Records, Report,
+  the form questions and the form PDF work without a key.
+- **With a key:** `cp .env.example .env`, fill in `LLM_API_KEY` (the address and model default to
+  Groq), then run the same command again.
+- The data stays in a Docker volume, and the demo babies get older each day. For a set dated from
+  today: `docker compose down -v`, then start again. This deletes everything saved in Docker.
+- Port 3000 serves the app and passes `/api` to the API, which has no public port of its own.
+- This is a demo setup with mock data and public demo PINs, not a way to run it with real data.
+
 ## Today and the visit schedule
 
 **Today** (`GET /api/today`) shows the date, four counts, then the houses in this order: late, due
@@ -124,11 +144,11 @@ database keeps the original.
 For the form PDF, WeasyPrint also needs the **Pango** libraries. On Debian or Ubuntu:
 `sudo apt install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0`. The first two draw and
 shape the text; without the third it still works but warns. The fonts are bundled
-(`backend/assets/fonts`, OFL licence). The [Dockerfile](Dockerfile) (backend API only) installs
-these packages: `docker build -t swarsakhi-api .`. Without Pango the rest of the app still runs,
+(`backend/assets/fonts`, OFL licence). The [Dockerfile](Dockerfile) installs these packages.
+Without Pango the rest of the app still runs,
 and a PDF download shows an error line.
 
-## Setup
+## Setup without Docker
 
 ```bash
 cp .env.example .env          # fill in LLM_API_KEY, LLM_BASE_URL, LLM_MODEL

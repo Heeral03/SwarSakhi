@@ -13,7 +13,7 @@ from app.db import create_db_and_tables, get_session
 from app.main import app
 from app.models import ExtractUsage
 from app.routers.households import get_today
-from app.services.llm_client import ExtractionError, get_llm_client
+from app.services.llm_client import ExtractionError, LLMClient, get_llm_client
 from tests.conftest import FakeClient, sign_in
 from tests.test_auth import clock, fail, login, session, world  # noqa: F401
 
@@ -92,6 +92,14 @@ def test_a_call_that_fails_still_counts(ask, db) -> None:
     ask.llm.error = ExtractionError("provider broke")
     assert ask().status_code == 502
     assert counted(db) == {"2026-03-20": 1}
+
+
+def test_with_no_key_it_says_so_and_counts_nothing(ask, db) -> None:
+    app.dependency_overrides[get_llm_client] = lambda: LLMClient(api_key="", base_url="http://x", model="m")
+    for n in range(5):  # more than the cap: the message must not turn into "limit used up"
+        reply = ask(f"baat {n}")
+        assert (reply.status_code, reply.json()) == (503, {"detail": {"code": "key_not_set"}})
+    assert counted(db) == {}
 
 
 def test_a_cap_of_zero_stops_every_real_call(ask, monkeypatch) -> None:

@@ -30,6 +30,10 @@ class ExtractionError(Exception):
     """The model could not be reached or did not return a usable answer."""
 
 
+class KeyNotSet(ExtractionError):
+    """No key, address or model is set, so no call can be made."""
+
+
 class RateLimited(Exception):
     """The provider kept answering 429."""
 
@@ -105,13 +109,17 @@ class LLMClient:
         self.reasoning_effort = reasoning_effort  # not sent when None
         self.reasoning_effort_rejected = False
 
+    @property
+    def configured(self) -> bool:
+        return bool(self._api_key and self._base_url and self.model)
+
     def complete(self, system_prompt: str, user_message: str, output_model: type[Output]) -> Output:
         """One JSON reply that matches `output_model`. Invalid output is retried once.
 
         Raises ExtractionError or RateLimited.
         """
-        if not (self._api_key and self._base_url and self.model):
-            raise ExtractionError("LLM is not configured: set LLM_API_KEY, LLM_BASE_URL and LLM_MODEL")
+        if not self.configured:
+            raise KeyNotSet("LLM is not configured: set LLM_API_KEY, LLM_BASE_URL and LLM_MODEL")
 
         problem: str | None = None
         for _attempt in range(2):

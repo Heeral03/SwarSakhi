@@ -29,7 +29,7 @@ from app.services.form_answers import BadAnswer, set_answer, warnings_for
 from app.services.confirm import check_confirmation
 from app.services.daily_cap import CappedClient, DailyCapReached
 from app.services.extraction import extract
-from app.services.llm_client import ExtractionClient, ExtractionError, RateLimited, get_llm_client
+from app.services.llm_client import ExtractionClient, ExtractionError, KeyNotSet, RateLimited, get_llm_client
 from app.services.output_blocks import Lang
 from app.services.names import Lang as RecordLang
 from app.services.rules import load_rules
@@ -64,6 +64,8 @@ def extract_visit(
             detail=f"Rate limit reached. Please wait {wait} seconds.",
             headers={"Retry-After": str(wait)},
         ) from None
+    except KeyNotSet:
+        raise HTTPException(status_code=503, detail={"code": "key_not_set"}) from None
     except ExtractionError as exc:
         logger.error("extraction failed: %s", exc)  # these messages hold no recap text
         raise HTTPException(

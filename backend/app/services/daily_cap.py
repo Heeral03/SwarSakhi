@@ -41,5 +41,6 @@ class CappedClient:
         return getattr(self._client, name)  # model, reasoning_effort: part of the cache key
 
     def complete(self, system_prompt, user_message, output_model):
-        _take_one(self._session, self._today)
+        if getattr(self._client, "configured", True):  # with no key no call is made
+            _take_one(self._session, self._today)
         return self._client.complete(system_prompt, user_message, output_model)

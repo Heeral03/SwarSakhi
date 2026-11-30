@@ -5,6 +5,11 @@
 !backend/assets
 !backend/scripts
 !docs/formats
+!docker
+!frontend
+frontend/node_modules
+frontend/dist
 **/__pycache__
 **/*.db
 **/.env*
+**/*.tsbuildinfo

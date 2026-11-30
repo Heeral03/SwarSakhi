@@ -36,8 +36,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function capped(typed = 'meri apni baat') {
-  vi.spyOn(api, 'extract').mockRejectedValue(new ApiError(429, null, { code: 'daily_cap' }));
+async function capped(typed = 'meri apni baat', refusal = new ApiError(429, null, { code: 'daily_cap' })) {
+  vi.spyOn(api, 'extract').mockRejectedValue(refusal);
   render(
     <MemoryRouter initialEntries={['/visit/4']}>
       <DraftProvider>
@@ -109,6 +109,13 @@ test('a saved sample is sent as made up, not as an AI answer', async () => {
 
   await waitFor(() => expect(send).toHaveBeenCalled());
   expect(send.mock.calls[0][0].ai_source).toBe('mock');
+});
+
+test('with no AI key it says the key is not set and offers the sample', async () => {
+  const alert = await capped('meri apni baat', new ApiError(503, null, { code: 'key_not_set' }));
+  expect(alert.textContent).toContain(t('recap.keyNotSet'));
+  expect(alert.textContent).toContain('LLM_API_KEY');
+  expect(screen.getByRole('button', { name: t('recap.openSample') })).toBeTruthy();
 });
 
 test('the usual rate limit still says how long to wait', async () => {

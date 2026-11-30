@@ -32,11 +32,13 @@ frontend/src/pages/     Login Home Today AddNew Register Records Baby Mother Mot
 frontend/src/components/ Button PageHeader BackPill TopBar MenuRow StepBar PersonCard Avatar StatusPill FieldCard FieldValue FieldMessages FieldEditor NumberChoices YesNoButtons DangerSignNote AddedSigns ReviewList DemoNotice CopyBlock CopyButton Collapsible SayList Choices BabyProfile AddNote EntryForm DetailList SavedBanner MotherChooser RecordCard RecordTable PdfButton SummaryCard StillToFill VisitSchedule
 frontend/src/lib/       api.ts mock.ts types.ts i18n.ts draft.tsx auth.tsx register.ts review.ts cards.ts confirm.ts clipboard.ts format.ts useLoad.ts download.ts
 frontend/src/styles/    index.css
+docker/                 start-api.sh nginx.conf (with docker-compose.yml and Dockerfile)
 docs/                   product.md architecture.md decisions.md eval_format.md eval_results.md hindi_review.md known_limits.md roadmap.md formats/annexure9.md
 ```
 
 ## Commands
 
+- `docker compose up --build`: the whole app on http://localhost:3000, no `.env` needed.
 - `make install`: create `backend/.venv`, install backend deps, install frontend deps.
 - `make backend`: run the API on http://localhost:8000.
 - `make frontend`: run the Vite dev server on http://localhost:5173.

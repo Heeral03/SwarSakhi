@@ -1,0 +1,43 @@
+# Start the whole app with one command, then open http://localhost:3000
+#   docker compose up --build
+# No .env file and no keys are needed. Without LLM_API_KEY, checking a new recap says the key
+# is not set and offers the built-in sample. To use your own settings, copy .env.example to .env.
+services:
+  api:
+    build:
+      context: .
+      target: api
+    environment:
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.groq.com/openai/v1}
+      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-120b}
+      LLM_REASONING_EFFORT: ${LLM_REASONING_EFFORT-low}
+      LLM_CACHE: ${LLM_CACHE:-1}
+      EXTRACT_DAILY_CAP: ${EXTRACT_DAILY_CAP:-40}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Kolkata}
+      FORM_QUESTION_LIMIT: ${FORM_QUESTION_LIMIT:-5}
+      # Empty: a random one is made on the first start (docker/start-api.sh).
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # Fixed here, not read from .env: the database lives in the volume below.
+      DATABASE_URL: sqlite:////data/asha.db
+      SEED_DEMO: "1"
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  data:

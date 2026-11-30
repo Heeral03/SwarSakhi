@@ -924,3 +924,6 @@ Replaces items 290, 291, 294 and 296 where they differ.
 319. **"Nothing preselected"** also for earlier answers: they are written above the buttons. The note box alone starts with the saved note, so adding to it cannot wipe it.
 320. **PDF:** her answers fill their own row and day. Who gave an answer is said only in the Notes table's last column; yes/no and number squares are unmarked. Her typed action goes to Notes, as the Action column is still not printed. English "does not apply" prints as "NA".
 321. **Cleanup** (`cleanup.py`) is fixed rules at print time. A hyphen counts as a list mark only before a space, so "-5" stays. A run of closing punctuation keeps its first mark, so "..." prints as ".".
+322. **Docker:** `docker compose up --build` serves the app on port 3000: nginx serves the built app and proxies `/api` to the API, so there is one address and the login cookie needs no setup. The app code did not need to serve files itself.
+323. **Start without `.env`:** the Docker start script makes a random session secret on first start when none (or the example placeholder) is set, keeps it in the data volume, and seeds the demo. The app's own refusal of a weak secret is unchanged.
+324. **No AI key:** extraction replies 503 `key_not_set`, not counted against the daily limit, and the recap page says so and offers the sample.
