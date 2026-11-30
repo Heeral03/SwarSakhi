@@ -7,7 +7,7 @@ Wispr Flow, and the app turns it into a checked form and copy-paste blocks.
 
 ## Demo video
 
-▶ [Watch the SwarSakhi demo on YouTube](https://youtu.be/03_AD5PCyuk)
+▶ [Watch the SwarSakhi demo on YouTube](https://youtu.be/cA2BZbiHKgA)
 
 ## Screenshots
 
@@ -57,6 +57,14 @@ start, and a session secret is made and kept in the Docker volume.
 - The screens fit both phones and laptops: from 1024px wide, lists and records use columns.
 - Port 3000 serves the app and passes `/api` to the API, which has no public port of its own.
 - This is a demo setup with mock data and public demo PINs, not a way to run it with real data.
+
+## Deploy on Render (demo only)
+
+Create a Web Service from this repo with the Docker runtime and `./Dockerfile`. That one container
+serves both the app and the API. Set the health check path to `/api/health`. The demo accounts and
+mock babies are made on start. Add `LLM_API_KEY` in Render's environment settings to check new
+recaps. Without a persistent disk, saved records are lost on a restart or redeploy. The link is
+public and so are the demo PINs: use made-up data only.
 
 ## Today and the visit schedule
 

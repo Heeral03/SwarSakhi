@@ -1,6 +1,7 @@
 """FastAPI application entry point. Run with: uvicorn app.main:app (from backend/)."""
 
 import logging
+from pathlib import Path
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -16,6 +17,7 @@ from app.routers import auth, followups, form, households, mothers, numbers, rep
 from app.schemas import HealthResponse
 from app.services.auth import check_secret
 from app.services.mothers import link_mothers
+from app.web import serve_app
 
 # Shows INFO lines such as LLM token usage. Recap text is never logged.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -66,3 +68,6 @@ app.include_router(form.router)
 app.include_router(numbers.router)
 app.include_router(reports.router)
 app.include_router(today.router)
+
+# Last, so the API routes above come first. The Docker image has the build here.
+serve_app(app, Path(__file__).resolve().parents[2] / "web")

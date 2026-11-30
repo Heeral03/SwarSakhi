@@ -1,6 +1,7 @@
 # Two images, built from the repo root. `docker compose up --build` runs both.
 #   web: the built app and an /api proxy (nginx, port 3000)
-#   api: the backend. It is the last stage, so a plain `docker build .` gives this one.
+#   api: the backend, which can also serve the built app by itself. It is the last stage, so a
+#        plain `docker build .` (and a one-container host such as Render) gives the whole app.
 FROM node:24-slim AS web-build
 WORKDIR /srv/frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -33,6 +34,8 @@ COPY backend/assets assets
 COPY backend/scripts scripts
 # The form PDF and the form record read the format file from here.
 COPY docs/formats /srv/docs/formats
+# The built app, for when this container runs on its own.
+COPY --from=web-build /srv/frontend/dist /srv/web
 
 COPY docker/start-api.sh /srv/start-api.sh
 
@@ -40,6 +43,8 @@ COPY docker/start-api.sh /srv/start-api.sh
 RUN useradd --create-home api && mkdir /data && chown api /srv/backend /data
 USER api
 
-# Settings come from the environment at run time; none are built into the image.
+# This is a demo image: it makes the mock accounts in an empty database. SEED_DEMO=0 turns it off.
+ENV SEED_DEMO=1
+# No keys are built into the image; they come from the environment at run time.
 EXPOSE 8000
 CMD ["sh", "/srv/start-api.sh"]
