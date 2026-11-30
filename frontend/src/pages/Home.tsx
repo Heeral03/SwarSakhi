@@ -12,7 +12,7 @@ export default function Home() {
   const due = data?.filter((visit) => visit.due_state !== 'later').length ?? null;
 
   return (
-    <main>
+    <main className="lg:max-w-[880px]">
       <div className="flex items-center gap-3 rounded-card bg-[#FEFAEF] px-3 py-1 shadow-card">
         <img src="/logo-mark.png" alt="" className="h-12 w-12 shrink-0" />
         <div className="min-w-0">
@@ -20,7 +20,7 @@ export default function Home() {
           <p className="text-[13px] italic leading-normal text-primary">{t('brand.tagline')}</p>
         </div>
       </div>
-      <nav aria-label={t('home.menu')} className="mt-3 space-y-3 max-[359px]:space-y-2">
+      <nav aria-label={t('home.menu')} className="mt-3 space-y-3 max-[359px]:space-y-2 lg:mt-5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
         <MenuRow main icon={CalendarCheck} title={t('menu.today')} hint={t('menu.todayHint')} count={due} onClick={() => navigate('/today')} />
         <MenuRow icon={FolderOpen} title={t('menu.records')} hint={t('menu.recordsHint')} onClick={() => navigate('/records')} />
         <MenuRow icon={BarChart3} title={t('menu.report')} hint={t('menu.reportHint')} onClick={() => navigate('/report')} />

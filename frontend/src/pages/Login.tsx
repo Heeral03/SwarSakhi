@@ -62,13 +62,16 @@ export default function Login() {
   );
 
   return (
-    <main>
+    <main className="lg:grid lg:max-w-[920px] lg:grid-cols-2 lg:items-start lg:gap-12 lg:pt-6">
+      <div>
       <img src="/logo.png" alt={t('brand.logo')} width={720} height={536} className="mx-auto mb-2 h-auto w-full max-w-[260px]" />
       <h1 className="text-center">{t('login.help')}</h1>
       <p className="my-3 rounded-card bg-soft px-3 py-2 text-center text-small text-primary">
         {t('login.demo')}
       </p>
       <DemoNotice />
+      </div>
+      <div>
       {!accounts.data && !accounts.failed && <p className="text-muted">{t('loading')}</p>}
       {accounts.failed && (
         <div className="space-y-3">
@@ -146,6 +149,7 @@ export default function Login() {
           ))}
         </section>
       )}
+      </div>
     </main>
   );
 }

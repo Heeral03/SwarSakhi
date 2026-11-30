@@ -97,10 +97,10 @@ export default function App() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-content px-4">
+    <div className="mx-auto min-h-screen max-w-content px-4 lg:max-w-[1120px] lg:px-8">
       <TopBar onToggle={toggle} />
       {/* The key redraws the screen in the new language. The draft lives above and is kept. */}
-      <div key={lang} className="pb-6">
+      <div key={lang} className="pb-6 lg:pt-2">
         <Screens />
       </div>
     </div>

@@ -24,6 +24,12 @@
     @apply bg-bg text-ink font-sans text-base leading-normal antialiased;
   }
 
+  /* On a laptop, one-task pages (forms, checking, questions) stay a narrow centred column.
+     Pages with lists or two columns widen themselves. Phones are not affected. */
+  main {
+    @apply lg:mx-auto lg:max-w-[640px];
+  }
+
   h1 {
     @apply text-heading-md font-bold text-primary;
   }

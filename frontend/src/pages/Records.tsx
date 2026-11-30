@@ -76,8 +76,9 @@ export default function Records() {
   );
 
   return (
-    <main>
+    <main className="lg:max-w-none">
       <PageHeader title={t('menu.records')} backTo="/" />
+      <div className="lg:max-w-[560px]">
       <Choices
         options={[
           { value: 'mothers', label: counted(t('cat.mothers'), mothers.data?.length) },
@@ -97,6 +98,7 @@ export default function Records() {
         spellCheck={false}
         className="mt-3 block min-h-tap w-full min-w-0 rounded-card border border-border bg-surface p-3 text-base placeholder:text-muted"
       />
+      </div>
       {!source.data && !source.failed && <p className="mt-3 text-muted">{t('loading')}</p>}
       {source.failed && (
         <div className="mt-3 space-y-3">
@@ -110,7 +112,7 @@ export default function Records() {
       {Boolean(source.data?.length) && nothingFound && (
         <p className="mt-3 text-muted">{t(showing === 'mothers' ? 'records.noMotherMatch' : 'records.noMatch')}</p>
       )}
-      <ul aria-label={t(showing === 'mothers' ? 'cat.mothers' : 'cat.babies')} className="mt-3 space-y-3">
+      <ul aria-label={t(showing === 'mothers' ? 'cat.mothers' : 'cat.babies')} className="mt-3 space-y-3 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
         {showing === 'mothers' ? shownMothers.map(motherCard) : shownBabies.map(babyCard)}
       </ul>
     </main>

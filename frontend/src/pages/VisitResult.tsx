@@ -71,7 +71,7 @@ export default function VisitResult() {
   const failed = visit.failed || records.failed;
 
   return (
-    <main>
+    <main className="lg:max-w-[960px]">
       <header>
         {found && <p className="text-small text-muted">{formatFullDate(found.saved_on)}</p>}
         {data && <h1 className="break-words">{babyName(data)}</h1>}
@@ -90,18 +90,24 @@ export default function VisitResult() {
       )}
       {!failed && !(data && found) && <p className="mt-3 text-muted">{t('loading')}</p>}
       {!failed && data && found && (
-        <>
+        <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-6">
+          <div className="lg:col-start-1 lg:row-start-1">
           <SummaryCard summary={found.summary} />
+          </div>
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <StillToFill visitId={visitId} records={found} />
           <div className="mt-4 space-y-3">
             <PdfButton householdId={data.household_id} variant="primary" />
             <CopyButton variant="secondary" text={found.summary.text} label={t('result.copySummary')} />
           </div>
+          </div>
+          <div className="lg:col-start-1 lg:row-start-2">
           <MoreRecords records={found.blocks} />
-        </>
+          </div>
+        </div>
       )}
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-5 space-y-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
         {next && (
           <Button variant="secondary" className="min-h-[56px] break-words" onClick={() => navigate(`/visit/${next.id}`)}>
             {t('five.nextHouse', { name: motherTitle(next) })}

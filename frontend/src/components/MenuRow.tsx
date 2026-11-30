@@ -17,7 +17,7 @@ export default function MenuRow({ icon: Icon, title, hint, count, main = false, 
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-[84px] w-full items-center gap-3 rounded-card border-2 px-3 py-2 max-[359px]:min-h-[68px] max-[359px]:gap-2 max-[359px]:py-1 text-left shadow-card transition-colors ${
+      className={`flex min-h-[84px] w-full items-center gap-3 rounded-card border-2 px-3 py-2 max-[359px]:min-h-[68px] max-[359px]:gap-2 max-[359px]:py-1 text-left shadow-card transition-colors lg:min-h-[128px] lg:px-5 ${
         main ? 'border-primary bg-primary text-white' : 'border-transparent bg-surface text-primary hover:border-primary'
       }`}
     >

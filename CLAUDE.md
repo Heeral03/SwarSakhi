@@ -97,7 +97,9 @@ docs/                   product.md architecture.md decisions.md eval_format.md e
   The danger-sign card also has "add" and one "remove" per added sign (item 200).
 - Optional fields she did not mention are grey, never orange. Every status has a word.
 - Tap targets at least 48px high. One main action per screen, full width at the bottom on mobile.
-- Content max width 480px, centred. Radius 16px. Soft shadows only.
+- Below 1024px: content max width 480px, centred. Radius 16px. Soft shadows only.
+- 1024px and up (laptop): lists and records use columns (up to 1120px); forms, checking and questions
+  stay a 640px centred column. Use only `lg:` classes for this, so phones never change.
 - No modals, no tables, no icon-only buttons. Every button has a text label. Icons are small and support the text.
 - Dictation box at least 40% of screen height. Placeholder: "बोलिए या लिखिए".
 - Every visible string goes through `t()` in `lib/i18n.ts`. Field labels go through `fieldLabel()`.

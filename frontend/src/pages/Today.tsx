@@ -48,7 +48,7 @@ function Card({ card, kind }: { card: TodayCard; kind: Kind }) {
   const navigate = useNavigate();
   const name = motherTitle(card);
   return (
-    <li className="space-y-2 rounded-card border border-border bg-surface p-3 shadow-card">
+    <li className="space-y-2 rounded-card border border-border bg-surface p-3 shadow-card lg:flex lg:flex-col lg:justify-between">
       <div className="flex items-start gap-3">
         <Avatar name={motherName(card)} />
         <div className="min-w-0 flex-1">
@@ -75,7 +75,7 @@ function Card({ card, kind }: { card: TodayCard; kind: Kind }) {
 
 function Cards({ view, bucket }: { view: TodayView; bucket: Bucket }) {
   return (
-    <ul aria-label={t(KINDS[bucket].title)} className="mt-2 space-y-3">
+    <ul aria-label={t(KINDS[bucket].title)} className="mt-2 space-y-3 lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
       {view[bucket].map((card) => <Card key={card.household_id} card={card} kind={KINDS[bucket]} />)}
     </ul>
   );
@@ -87,7 +87,7 @@ export default function Today() {
   useEffect(() => window.scrollTo(0, 0), []);
 
   return (
-    <main>
+    <main className="lg:max-w-none">
       <PageHeader title={data ? formatWeekdayDate(data.date) : t('menu.today')} backTo="/" />
       {!data && !failed && <p className="text-muted">{t('loading')}</p>}
       {failed && (
@@ -98,7 +98,7 @@ export default function Today() {
       )}
       {data && !failed && (
         <>
-          <ul aria-label={t('today.counts')} className="grid grid-cols-2 gap-2">
+          <ul aria-label={t('today.counts')} className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
             {ORDER.map((bucket) => (
               <li
                 key={bucket}

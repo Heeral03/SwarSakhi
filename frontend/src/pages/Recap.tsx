@@ -108,9 +108,11 @@ export default function Recap() {
   }
 
   return (
-    <main>
+    <main className="lg:max-w-none">
       <StepBar at={1} />
       <PageHeader title={t('recap.title')} backTo="/today" />
+      <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-6">
+      <div>
       {/* Whose house this is, kept in sight: a recap must not go to the wrong baby. */}
       <div className="mb-3 flex items-center gap-3 rounded-card bg-soft p-3">
         <Avatar name={motherName(household)} />
@@ -126,6 +128,8 @@ export default function Recap() {
       </div>
       <DemoNotice />
       <SayList visitDay={household.next_visit_day} />
+      </div>
+      <div>
       <textarea
         autoFocus
         aria-label={t('recap.label')}
@@ -171,6 +175,8 @@ export default function Recap() {
             </button>
           )
         )}
+      </div>
+      </div>
       </div>
     </main>
   );

@@ -115,7 +115,8 @@ function Record({ mother, reload }: { mother: MotherDetail; reload: () => void }
   const moments = history(mother);
 
   return (
-    <>
+    <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div>
       {open && (
         <div className="mt-3 rounded-card bg-soft p-4">
           <p className="font-semibold text-primary">{t('mother.eddLabel')}</p>
@@ -164,7 +165,9 @@ function Record({ mother, reload }: { mother: MotherDetail; reload: () => void }
         </section>
       )}
 
-      <section className="mt-5">
+      </div>
+      <div>
+      <section className="mt-5 lg:mt-3">
         <h2>{t('mother.history')}</h2>
         <AddNote kinds={kinds} onSaved={reload} />
         {moments.length === 0 && <p className="mt-2 text-muted">{t('mother.noHistory')}</p>}
@@ -198,7 +201,8 @@ function Record({ mother, reload }: { mother: MotherDetail; reload: () => void }
           </ul>
         )}
       </section>
-    </>
+      </div>
+    </div>
   );
 }
 
@@ -212,7 +216,7 @@ export default function Mother() {
   useEffect(() => window.scrollTo(0, 0), []);
 
   return (
-    <main>
+    <main className="lg:max-w-none">
       <BackPill onClick={() => navigate('/records?show=mothers')} />
       {justSaved && <SavedBanner place={t('cat.mothers')} />}
       {data && (

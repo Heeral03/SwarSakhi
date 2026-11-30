@@ -123,6 +123,8 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
         <h1 className="min-w-0 break-words">{babyName(baby)}</h1>
       </div>
 
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div>
       <div className="mt-3 rounded-card bg-soft p-4">
         {past && <p className="mb-1"><StatusPill status="over42" /></p>}
         {next ? (
@@ -150,6 +152,8 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
         </section>
       )}
 
+      </div>
+      <div>
       <DetailList
         title={t('saved.details')}
         rows={[
@@ -178,6 +182,8 @@ export default function BabyProfile({ baby }: { baby: BabyDetail }) {
         <PdfButton householdId={baby.id} />
       </div>
       <Notes babyId={baby.id} />
+      </div>
+      </div>
     </>
   );
 }

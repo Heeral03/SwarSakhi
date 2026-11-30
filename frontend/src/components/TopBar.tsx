@@ -27,7 +27,7 @@ export default function TopBar({ onToggle }: { onToggle: () => void }) {
   }
 
   return (
-    <header data-testid="top-bar" className="-mx-4 mb-4 flex flex-wrap items-center gap-2 rounded-b-3xl bg-primary px-4 py-3 text-white shadow-card">
+    <header data-testid="top-bar" className="-mx-4 mb-4 flex flex-wrap items-center gap-2 lg:mx-0 lg:gap-3 lg:px-6 rounded-b-3xl bg-primary px-4 py-3 text-white shadow-card">
       {/* The logo's own cream behind it, so the dark artwork shows on the green bar. */}
       <img
         src="/logo-mark.png"
@@ -42,7 +42,7 @@ export default function TopBar({ onToggle }: { onToggle: () => void }) {
         {t('lang.switch')}
       </button>
       {asha && (
-        <button type="button" onClick={leave} disabled={leaving} className={`${button} flex-col px-2 text-[14px] leading-normal`}>
+        <button type="button" onClick={leave} disabled={leaving} className={`${button} flex-col px-2 text-[14px] leading-normal lg:flex-row lg:gap-2 lg:px-4 lg:text-small`}>
           <LogOut aria-hidden="true" size={18} />
           {t('top.logout')}
         </button>

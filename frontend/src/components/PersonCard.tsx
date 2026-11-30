@@ -18,7 +18,7 @@ export default function PersonCard({ name, children, chip, urgent = false, onCli
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-start gap-3 rounded-card border bg-surface p-3 text-left shadow-card transition-colors hover:border-primary ${
+      className={`flex w-full items-start gap-3 rounded-card border bg-surface p-3 text-left shadow-card transition-colors hover:border-primary lg:h-full ${
         urgent ? 'border-l-4 border-attention/60 border-l-attention' : 'border-border'
       }`}
     >

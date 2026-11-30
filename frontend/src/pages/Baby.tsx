@@ -38,7 +38,7 @@ export default function Baby() {
 
   if (!justSaved && data) {
     return (
-      <main>
+      <main className="lg:max-w-none">
         <BabyProfile baby={data} />
       </main>
     );

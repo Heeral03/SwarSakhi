@@ -57,7 +57,7 @@ export default function Report() {
   const summary = counts.data?.month === month ? counts.data : null;
 
   return (
-    <main>
+    <main className="lg:max-w-none">
       <PageHeader title={t('menu.report')} backTo="/" />
       <DemoNotice />
       <Choices
@@ -70,6 +70,8 @@ export default function Report() {
       />
       <p className="mt-2 font-bold text-primary">{formatMonth(month)}</p>
 
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div>
       <h2 className="mt-3">{t('report.visitsTitle')}</h2>
       <p className="text-small text-muted">{t('report.visitsHint')}</p>
       {!visits.data && !visits.failed && <p className="text-muted">{t('loading')}</p>}
@@ -92,7 +94,9 @@ export default function Report() {
         ))}
       </ul>
 
-      <h2 className="mt-6">{t('report.title')}</h2>
+      </div>
+      <div>
+      <h2 className="mt-6 lg:mt-3">{t('report.title')}</h2>
       {!summary && !counts.failed && <p className="text-muted">{t('loading')}</p>}
       {counts.failed && <Failed text={t('report.loadError')} onRetry={counts.reload} />}
       {summary && (
@@ -113,6 +117,8 @@ export default function Report() {
         </>
       )}
       <p className="mt-3 text-center text-small text-muted">{t('report.notOfficial')}</p>
+      </div>
+      </div>
     </main>
   );
 }

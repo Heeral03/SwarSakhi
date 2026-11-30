@@ -40,6 +40,7 @@ start, and a session secret is made and kept in the Docker volume.
   Groq), then run the same command again.
 - The data stays in a Docker volume, and the demo babies get older each day. For a set dated from
   today: `docker compose down -v`, then start again. This deletes everything saved in Docker.
+- The screens fit both phones and laptops: from 1024px wide, lists and records use columns.
 - Port 3000 serves the app and passes `/api` to the API, which has no public port of its own.
 - This is a demo setup with mock data and public demo PINs, not a way to run it with real data.
 
